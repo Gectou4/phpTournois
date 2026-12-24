@@ -40,8 +40,10 @@ if (preg_match("/e.php/i", $_SERVER['PHP_SELF'])) {
  */
 //Module export
 
-if (is_file("include/export/$id.html")) {
-    include("include/export/$id.html");
+$id = isset($id) ? phpt_basename($id) : '';
+
+if (preg_match('/^f_[0-9]+$/', $id) && is_file("include/export/$id.html")) {
+    readfile("include/export/$id.html");
 } else {
     include("include/files/404.php");
 }

@@ -151,7 +151,7 @@ if ($op == 'admin') {
         if ($modeequipe_tournois == 'E') {
             $mesequipes = equipes_joueur($s_joueur);
 
-            for ($i = 0; $i < count($mesequipes); $i++) {
+            for ($i = 0; $i < count((array)$mesequipes); $i++) {
                 echo " | <a href=\"?page=matchs_liste&status=$status&id=" . $mesequipes[$i]['id'] . "\">" . $mesequipes[$i]['tag'] . "</a>";
             }
         } else {
@@ -175,11 +175,11 @@ if ($type_tournois == 'T' || $type_tournois == 'C') {
     $last_tour = 0;
 
     $db->select("id,tour,poule,date");
-    $db->from("${dbprefix}matchs");
+    $db->from("{$dbprefix}matchs");
     $db->where("type = 'P'");
     $db->where("status = '$status'");
-    $db->where("tournois = $s_tournois");
-    if (is_numeric($id)) $db->where("(equipe1 = $id or equipe2 = $id)");
+    $db->where("tournois = '$s_tournois'");
+    if (is_numeric($id)) $db->where("(equipe1 = '$id' or equipe2 = '$id')");
     $db->order_by("tour asc, poule asc, id asc");
     $res = $db->exec();
 
@@ -233,13 +233,13 @@ if ($type_tournois == 'T' || $type_tournois == 'E') {
     $last_type = 0;
 
     $db->select("id,finale,numero,type,date");
-    $db->from("${dbprefix}matchs");
+    $db->from("{$dbprefix}matchs");
     $db->where("(type = 'W' or type = 'L')");
     $db->where("status = '$status'");
-    $db->where("tournois = $s_tournois");
+    $db->where("tournois = '$s_tournois'");
     $db->where("finale <> 0"); // pas la grande finale
-    $db->where("tournois = $s_tournois");
-    if (isset($id) && is_numeric($id)) $db->where("(equipe1 = $id or equipe2 = $id)");
+    $db->where("tournois = '$s_tournois'");
+    if (isset($id) && is_numeric($id)) $db->where("(equipe1 = '$id' or equipe2 = '$id')");
     $db->order_by("finale desc, type, numero asc, id asc");
     $res = $db->exec();
 
@@ -296,13 +296,13 @@ if ($type_tournois == 'T' || $type_tournois == 'E') {
     if ($modeelimination_tournois == 'D') {
 
         $db->select("id,date");
-        $db->from("${dbprefix}matchs");
+        $db->from("{$dbprefix}matchs");
         $db->where("type = 'W'");
         $db->where("status = '$status'");
-        $db->where("tournois = $s_tournois");
+        $db->where("tournois = '$s_tournois'");
         $db->where("finale = 0"); //la grande finale
-        $db->where("tournois = $s_tournois");
-        if (isset($id) && is_numeric($id)) $db->where("(equipe1 = $id or equipe2 = $id)");
+        $db->where("tournois = '$s_tournois'");
+        if (isset($id) && is_numeric($id)) $db->where("(equipe1 = '$id' or equipe2 = '$id')");
         $res = $db->exec();
 
         if ($db->num_rows($res) == 1) {

@@ -128,10 +128,10 @@ if ($op == "modify") {
     }
 
 
-    $db->update("${dbprefix}joueurs");
+    $db->update("{$dbprefix}joueurs");
 
     $db->set("grade='$grade_end'");
-    $db->where("id=$id_j");
+    $db->where("id='$id_j'");
     $db->exec();
 
     /*** redirection ***/
@@ -169,7 +169,7 @@ else if ($op == "edit") {
 
     /*** chargement de la variable des 'gardes' de l'utilisateur à modifier  ***/
     $db->select("id,grade");
-    $db->from("${dbprefix}joueurs");
+    $db->from("{$dbprefix}joueurs");
     $db->where("id = '$id_j'");
     $res = $db->exec();
 
@@ -200,7 +200,7 @@ else if ($op == "edit") {
 
         for ($g1 = 0; $g1 <= 25; $g1++) {
             $affich = "strRang_" . $g_array[$g1];
-            echo "<tr><td class=titlefichemods>${$affich} : </td>";
+            echo "<tr><td class=titlefichemods>{${$affich}} : </td>";
             echo "<td class=textfichemods>";
             echo "<input type=radio name=champ_" . $g_array[$g1] . " value=1 style=\"border: 0px;background-color:#66CC66;\"";
             if (preg_match('/' . $g_array[$g1] . '/', $whiled)) echo " CHECKED";

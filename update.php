@@ -44,7 +44,9 @@ $filenamem4 = 'config.m4.php';
 $filenameab = 'config.ab.php';
 
 /*** inclusion des globals ***/
+define('PHPT_INSTALL', true);
 include('globals.php');
+include('include/security.inc.php');
 
 /*** chargement de la classe base de donnée ***/
 include("db/mysql.inc.php");
@@ -819,15 +821,20 @@ elseif ($stage == 3) {
             include("db/up_g4.php");
         }
 
+        /* schéma attendu par la version PHP 8.5 */
+        foreach (require 'db/up_php85.php' as $up_erreur) {
+            show_erreur(htmlspecialchars($up_erreur));
+        }
+
 
         /* update des newseurs */
-        $db->update("${dbprefix}joueurs");
+        $db->update("{$dbprefix}joueurs");
         $db->set("grade='nz'");
         $db->where("newseur = 'O'");
         $db->exec();
 
         /* update des admins */
-        $db->update("${dbprefix}joueurs");
+        $db->update("{$dbprefix}joueurs");
         $db->set("grade='abcdefghijklmnopqrstuvwxyz'");
         $db->where("admin = 'O'");
         $db->exec();
@@ -859,7 +866,7 @@ elseif ($stage == 3) {
         if (!file_exists("g4.g4")) {
             try {
                 fwrite(fopen("g4.g4", "w"), "phpTG4 installed");
-            } catch (Eception $e) {
+            } catch (Throwable $e) {
                 echo "can't create g4.g4 files on root to prevent install exploit";
             }
         }

@@ -42,8 +42,8 @@ if (preg_match("/dotations.php/i", $_SERVER['PHP_SELF'])) {
 if (!is_numeric($id)) js_goto("?page=index");
 
 $db->select("dotation");
-$db->from("${dbprefix}tournois");
-$db->where("id = $id");
+$db->from("{$dbprefix}tournois");
+$db->where("id = '$id'");
 $res = $db->exec();
 $tournois = $db->fetch($res);
 $dotation = $tournois->dotation;
@@ -52,7 +52,7 @@ echo "<p class=title>.:: $strDotations $nom_tournois ::.</p>";
 
 echo "<table cellspacing=2 cellpadding=2 border=0>";
 echo "<tr>";
-$dotation = str_replace("..", "", $dotation);
+$dotation = phpt_basename($dotation);
 if (file_exists("./include/html/dotations/$s_lang/$dotation") && !is_dir("./include/html/dotations/$s_lang/$dotation")) {
     echo "<td>";
     include("include/html/dotations/$s_lang/$dotation");

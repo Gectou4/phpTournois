@@ -46,7 +46,7 @@ theme_openblock_enligne();
 	$sess_out = time() - 120;	
 	//normalement la db est cleaner par member.class.php
     $db->select("distinct joueur");
-	$db->from("${dbprefix}sessions");
+	$db->from("{$dbprefix}sessions");
 	$db->where("date >= '$sess_out'");
 	$res = $db->exec();
 	

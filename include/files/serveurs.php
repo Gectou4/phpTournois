@@ -78,8 +78,8 @@ if ($op == "add") {
 
 		if($stats=='http://') $stats='';
 
-		$db->insert("${dbprefix}serveurs (nom,adresse,port,origine,jeux,protocole,rcon)");
-		$db->values("'$nom','$adresse','$port','$origine',$jeux,'$protocole','$rcon'");
+		$db->insert("{$dbprefix}serveurs (nom,adresse,port,origine,jeux,protocole,rcon)");
+		$db->values("'$nom','$adresse','$port','$origine','$jeux','$protocole','$rcon'");
 		$db->exec();
 
 		$id=$db->insert_id();
@@ -91,12 +91,12 @@ if ($op == "add") {
 
 			/*** delete du serveur dans m4 ***/
 			$dbm4->delete("m4_serveur");
-			$dbm4->where("numero = $id");
+			$dbm4->where("numero = '$id'");
 			$dbm4->exec();
 
 			/*** insertion du serveur dans m4 ***/
 			$dbm4->insert("m4_serveur (numero,adresse,port,hostname)");
-			$dbm4->values("$id,'$adresse','$port','$nom'");
+			$dbm4->values("'$id','$adresse','$port','$nom'");
 			$dbm4->exec();
 
 			$dbm4->close();
@@ -109,7 +109,7 @@ if ($op == "add") {
 
 			/*** delete du serveur dans adminbot ***/
 			$dbab->delete("gameserver");
-			$dbab->where("ServerId= $id");
+			$dbab->where("ServerId= '$id'");
 			$dbab->exec();
 
 			/*** insertion du serveur dans adminbot ***/
@@ -161,9 +161,9 @@ elseif ($op == "do_modify") {
 		
 		if($stats=='http://') $stats='';
 
-		$db->update("${dbprefix}serveurs");
-		$db->set("nom='$nom',adresse='$adresse',port='$port',origine='$origine',jeux=$jeux,protocole='$protocole',rcon='$rcon',stats='$stats'");
-		$db->where("id = $id");
+		$db->update("{$dbprefix}serveurs");
+		$db->set("nom='$nom',adresse='$adresse',port='$port',origine='$origine',jeux='$jeux',protocole='$protocole',rcon='$rcon',stats='$stats'");
+		$db->where("id = '$id'");
 		$db->exec();
 
 		if($insert_m4) {
@@ -173,12 +173,12 @@ elseif ($op == "do_modify") {
 
 			/*** delete du serveur dans m4 ***/
 			$dbm4->delete("m4_serveur");
-			$dbm4->where("numero = $id");
+			$dbm4->where("numero = '$id'");
 			$dbm4->exec();
 
 			/*** insertion du serveur dans m4 ***/
 			$dbm4->insert("m4_serveur (numero,adresse,port,hostname)");
-			$dbm4->values("$id,'$adresse','$port','$nom'");
+			$dbm4->values("'$id','$adresse','$port','$nom'");
 			$dbm4->exec();
 
 			$dbm4->close();
@@ -191,7 +191,7 @@ elseif ($op == "do_modify") {
 
 			/*** delete du serveur dans adminbot ***/
 			$dbab->delete("gameserver");
-			$dbab->where("ServerId = $id");
+			$dbab->where("ServerId = '$id'");
 			$dbab->exec();
 
 			/*** insertion du serveur dans adminbot ***/
@@ -215,8 +215,8 @@ elseif ($op == "delete") {
 	/*** verification securite ***/
 	if ($grade['a']!='a'&&$grade['b']!='b'&&$grade['r']!='r') {js_goto($PHP_SELF);} 
 
-	$db->delete("${dbprefix}serveurs");
-	$db->where("id = $id");
+	$db->delete("{$dbprefix}serveurs");
+	$db->where("id = '$id'");
 	$db->exec();
 
 	/*** redirection ***/
@@ -273,9 +273,9 @@ elseif ($op == "delete") {
  */
 elseif ($op == "voir") {
 
- 	$db->select("${dbprefix}serveurs.id, ${dbprefix}serveurs.nom,adresse,port,origine,protocole,sigle,icone");
-	$db->from("${dbprefix}serveurs LEFT JOIN ${dbprefix}jeux ON (${dbprefix}serveurs.jeux = ${dbprefix}jeux.id)");
-	$db->where("${dbprefix}serveurs.id = $id");
+ 	$db->select("{$dbprefix}serveurs.id, {$dbprefix}serveurs.nom,adresse,port,origine,protocole,sigle,icone");
+	$db->from("{$dbprefix}serveurs LEFT JOIN {$dbprefix}jeux ON ({$dbprefix}serveurs.jeux = {$dbprefix}jeux.id)");
+	$db->where("{$dbprefix}serveurs.id = '$id'");
 	$serveurs = $db->exec();
 	$serveur = $db->fetch($serveurs);
 
@@ -369,8 +369,8 @@ elseif($op == "modify") {
 	echo "<p class=title>.:: $strAdminServeurs ::.</p>";
 
 	$db->select("*");
-	$db->from("${dbprefix}serveurs");
-	$db->where("${dbprefix}serveurs.id = $id");
+	$db->from("{$dbprefix}serveurs");
+	$db->where("{$dbprefix}serveurs.id = '$id'");
 	$db->exec();
 	$serveur = $db->fetch();
 
@@ -388,7 +388,7 @@ elseif($op == "modify") {
 
 	$tab_countrys = file("images/flags/country");
 
-	for($i=0;$i<count($tab_countrys);$i++)
+	for($i=0;$i<count((array)$tab_countrys);$i++)
 	{
 		$tab_country=preg_split('/,/',$tab_countrys[$i]);
 		$country_code=$tab_country[0];
@@ -403,7 +403,7 @@ elseif($op == "modify") {
 	echo "<td class=textfiche><select name=jeux>";
 
 	$db->select("id, sigle");
-	$db->from("${dbprefix}jeux");
+	$db->from("{$dbprefix}jeux");
 	$db->order_by("sigle");
 	$db->exec();
 	while($jeux = $db->fetch()) {
@@ -418,7 +418,7 @@ elseif($op == "modify") {
 	echo "<option value=''>";
 	$tab_protos = file("qstat/protocoles");
 
-	for($i=0;$i<count($tab_protos);$i++)
+	for($i=0;$i<count((array)$tab_protos);$i++)
 	{
 		$tab_proto=preg_split('/,/',$tab_protos[$i]);
 		$proto_code=$tab_proto[0];
@@ -459,9 +459,9 @@ else {
 	if($op=='admin') echo "<p class=title>.:: $strAdminServeurs ::.</p>";
 	else echo "<p class=title>.:: $strServeurs ::.</p>";
 
-	$db->select("${dbprefix}serveurs.id, ${dbprefix}serveurs.nom,adresse,port,origine,protocole,sigle,icone,stats");
-	$db->from("${dbprefix}serveurs LEFT JOIN ${dbprefix}jeux ON (${dbprefix}serveurs.jeux = ${dbprefix}jeux.id)");
-	$db->order_by("${dbprefix}serveurs.id");
+	$db->select("{$dbprefix}serveurs.id, {$dbprefix}serveurs.nom,adresse,port,origine,protocole,sigle,icone,stats");
+	$db->from("{$dbprefix}serveurs LEFT JOIN {$dbprefix}jeux ON ({$dbprefix}serveurs.jeux = {$dbprefix}jeux.id)");
+	$db->order_by("{$dbprefix}serveurs.id");
 	$res = $db->exec();
 
 	if ($db->num_rows($res) != 0) {
@@ -486,7 +486,7 @@ else {
 			echo "<table cellspacing=1 cellpadding=2 border=0>";
 			echo "<tr><td class=headerliste>#</td><td class=headerliste>$strJeu</td><td class=headerliste>$strNom</td><td class=headerliste>$strAdresse</td><td class=headerliste>$strEtat</td><td class=headerliste>$strJoueurs</td><td class=headerliste>$strMap</td><td class=headerliste>$strPing</td><td class=headerliste>$strStats</td><td class=headerliste></td></tr>";
 
-			for($j=$i;$j<count($tab_serveurs);$j=$j+$config['col_serveurs']) {
+			for($j=$i;$j<count((array)$tab_serveurs);$j=$j+$config['col_serveurs']) {
 
 				$Qstat = new phpQStat($tab_serveurs[$j]->protocole, $tab_serveurs[$j]->adresse . ":" . $tab_serveurs[$j]->port, false, false);
 
@@ -582,7 +582,7 @@ else {
 
 		$tab_countrys = file("images/flags/country");
 
-		for($i=0;$i<count($tab_countrys);$i++)
+		for($i=0;$i<count((array)$tab_countrys);$i++)
 		{
 			$tab_country=preg_split('/,/',$tab_countrys[$i]);
 			$country_code=$tab_country[0];
@@ -597,7 +597,7 @@ else {
 		echo "<td class=textfiche><select name=jeux>";
 
 		$db->select("id, sigle");
-		$db->from("${dbprefix}jeux");		
+		$db->from("{$dbprefix}jeux");		
 		$db->order_by("sigle");
 		$db->exec();
 		while($jeux = $db->fetch()) {
@@ -610,7 +610,7 @@ else {
 		echo "<option value=''>";
 		$tab_protos = file("qstat/protocoles");
 
-		for($i=0;$i<count($tab_protos);$i++)
+		for($i=0;$i<count((array)$tab_protos);$i++)
 		{
 			$tab_proto=preg_split('/,/',$tab_protos[$i]);
 			$proto_code=$tab_proto[0];

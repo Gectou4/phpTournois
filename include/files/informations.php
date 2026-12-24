@@ -41,11 +41,11 @@ if (preg_match("/informations.php/i", $_SERVER['PHP_SELF'])) {
 $isntafile_usesql = "no";
 if ($id != null) {
     $db->select("information");
-    $db->from("${dbprefix}tournois");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}tournois");
+    $db->where("id = '$id'");
 } else {
     $db->select("information");
-    $db->from("${dbprefix}config");
+    $db->from("{$dbprefix}config");
 }
 
 $res = $db->exec();
@@ -56,14 +56,15 @@ echo "<p class=title>.:: $strInformations / $strPresentation ::.</p>";
 
 echo "<table cellspacing=2 cellpadding=2 border=0>";
 echo "<tr>";
-$information = str_replace("..", "", $information);
+$texte_brut = $information;
+$information = phpt_basename($information);
 if ($isntafile_usesql == "no" && file_exists("./include/html/informations/$s_lang/$information") && !is_dir("./include/html/informations/$s_lang/$information")) {
     echo "<td>";
     include("include/html/informations/$s_lang/$information");
     echo "</td>";
 } else {
 
-    $information = BBCode($information);
+    $information = BBCode($texte_brut);
 
 
     if ($information != NULL || $information != "") {

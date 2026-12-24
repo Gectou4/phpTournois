@@ -62,8 +62,8 @@ if ($op == "add") {
 		
 		$nom=remove_XSS($nom);
 
-		$db->insert("${dbprefix}tournois (nom,type,jeux,poules,winner,looser,elimination,modeequipe,modescore,modematchscore,modeinscription,status,places)");
-		$db->values("'$nom','$type',$jeux,0,0,0,'S','$modeequipe','A','$modematchscore','A','I',$nbplaces");
+		$db->insert("{$dbprefix}tournois (nom,type,jeux,poules,winner,looser,elimination,modeequipe,modescore,modematchscore,modeinscription,status,places)");
+		$db->values("'$nom','$type','$jeux',0,0,0,'S','$modeequipe','A','$modematchscore','A','I','$nbplaces'");
 		$db->exec();
 		$id=$db->insert_id();
 	
@@ -77,14 +77,14 @@ if ($op == "add") {
  */
 elseif($op == "do_modify") {
 	
-	/*** verification securite ***/
-	verif_admin_tournois($s_joueur,$s_tournois,$grade['a'],$grade['b'],$grade['t']);
+	/*** verification securite : sur le tournoi modifié, pas sur le tournoi courant ***/
+	verif_admin_tournois($s_joueur,(int)$id,$grade['a'],$grade['b'],$grade['t']);
 
 	if(is_numeric($id)) {
 
 		if($stats=='http://') $stats='';
 		
-		$db->update("${dbprefix}tournois");
+		$db->update("{$dbprefix}tournois");
 		$db->set("modescore = '$modescore'");
 		$db->set("modeinscription = '$modeinscription'");
 		$db->set("modefichier = '$modefichier'");
@@ -95,8 +95,8 @@ elseif($op == "do_modify") {
 		$db->set("dotation = '$dotation'");
 		$db->set("reglement = '$reglement'");
 		$db->set("stats = '$stats'");
-		$db->set("jeux = $jeux");
-		$db->where("id = $id");
+		$db->set("jeux = '$jeux'");
+		$db->where("id = '$id'");
 		$db->exec();
 	}
 
@@ -128,16 +128,16 @@ elseif ($op == "delete") {
 
 		/*** select de tous les matchs ***/
 		$db->select("id");
-		$db->from("${dbprefix}matchs");
-		$db->where("tournois = $id");
+		$db->from("{$dbprefix}matchs");
+		$db->where("tournois = '$id'");
 		$res=$db->exec();
 
 		while($match = $db->fetch($res)) {
 
 			/*** select de toute les manches ***/
 			$db->select("id");
-			$db->from("${dbprefix}manches");
-			$db->where("matchi = $match->id");
+			$db->from("{$dbprefix}manches");
+			$db->where("matchi = '$match->id'");
 			$res2=$db->exec();
 
 			while($manche = $db->fetch($res2)) {
@@ -145,51 +145,51 @@ elseif ($op == "delete") {
 				// suppression de la manche dans m4
 				if(modescore_tournois($id)=='M4') {
 					$dbm4->delete("m4_match");
-					$dbm4->where("numero = $manche->id");
+					$dbm4->where("numero = '$manche->id'");
 					$dbm4->exec();
 				}
 
 				// suppression de la manche dans AB
 				if(modescore_tournois($id)=='AB') {
 					$dbm4->delete("adb_match_tbl");
-					$dbm4->where("match_id = $manche->id");
+					$dbm4->where("match_id = '$manche->id'");
 					$dbm4->exec();
 				}
 
 				// suppression de la manche dans phptournois
-				$db->delete("${dbprefix}manches");
-				$db->where("id = $manche->id");
+				$db->delete("{$dbprefix}manches");
+				$db->where("id = '$manche->id'");
 				$db->exec();
 			}
 
 		}
 
-		$db->delete("${dbprefix}participe");
-		$db->where("tournois = $id");
+		$db->delete("{$dbprefix}participe");
+		$db->where("tournois = '$id'");
 		$db->exec();
 
-		$db->delete("${dbprefix}administre");
-		$db->where("tournois = $id");
+		$db->delete("{$dbprefix}administre");
+		$db->where("tournois = '$id'");
 		$db->exec();
 
-		$db->delete("${dbprefix}matchs");
-		$db->where("tournois = $id");
+		$db->delete("{$dbprefix}matchs");
+		$db->where("tournois = '$id'");
 		$db->exec();
 
-		$db->delete("${dbprefix}maps_tournois");
-		$db->where("tournois = $id");
+		$db->delete("{$dbprefix}maps_tournois");
+		$db->where("tournois = '$id'");
 		$db->exec();
 
-		$db->delete("${dbprefix}serveurs_tournois");
-		$db->where("tournois = $id");
+		$db->delete("{$dbprefix}serveurs_tournois");
+		$db->where("tournois = '$id'");
 		$db->exec();
 
-		$db->delete("${dbprefix}tournois");
-		$db->where("id = $id");
+		$db->delete("{$dbprefix}tournois");
+		$db->where("id = '$id'");
 		$db->exec();
 
 		if ($id == $s_tournois) {
-			session_unregister("s_tournois");
+			$Sess->tournois(0, $s_joueur);
 			unset($s_tournois);
 		}
 	}
@@ -209,33 +209,33 @@ elseif ($op == "poules") {
 	if(is_numeric($id)) {
 
 		/*** mise a jour des poules ***/
-		$db->update("${dbprefix}tournois");
+		$db->update("{$dbprefix}tournois");
 		$db->set("poules = '$value'");
-		$db->where("id = $id");
+		$db->where("id = '$id'");
 		$db->exec();
 
 		/*** effacement des matchs de poules ***/
 		$db->select("id");
-		$db->from("${dbprefix}matchs");
+		$db->from("{$dbprefix}matchs");
 		$db->where("type = 'P'");
-		$db->where("tournois = $id");
+		$db->where("tournois = '$id'");
 		$res=$db->exec();
 
 		while($match = $db->fetch($res)) {
-			$db->delete("${dbprefix}manches");
-			$db->where("matchi = $match->id");
+			$db->delete("{$dbprefix}manches");
+			$db->where("matchi = '$match->id'");
 			$db->exec();
 		}
 
-		$db->delete("${dbprefix}matchs");
-		$db->where("tournois = $id");
+		$db->delete("{$dbprefix}matchs");
+		$db->where("tournois = '$id'");
 		$db->where("type = 'P'");
 		$db->exec();
 
 		/*** effacement des poules ***/
-		$db->update("${dbprefix}participe");
+		$db->update("{$dbprefix}participe");
 		$db->set("poule = null");
-		$db->where("tournois = $id");
+		$db->where("tournois = '$id'");
 		$db->exec();
 	}
 
@@ -255,27 +255,27 @@ elseif ($op == "winner") {
 	if(is_numeric($id)) {
 
 		/*** mise a jour du winner ***/
-		$db->update("${dbprefix}tournois");
+		$db->update("{$dbprefix}tournois");
 		$db->set("winner = '$value'");
-		$db->where("id = $id");
+		$db->where("id = '$id'");
 		$db->exec();
 		
 
 		/*** effacement des match de la phase finale winner ***/
 		$db->select("id");
-		$db->from("${dbprefix}matchs");
+		$db->from("{$dbprefix}matchs");
 		$db->where("type = 'W' and finale != 0");
-		$db->where("tournois = $id");
+		$db->where("tournois = '$id'");
 		$res=$db->exec();
 
 		while($match = $db->fetch($res)) {
-			$db->delete("${dbprefix}manches");
-			$db->where("matchi = $match->id");
+			$db->delete("{$dbprefix}manches");
+			$db->where("matchi = '$match->id'");
 			$db->exec();
 		}
 
-		$db->delete("${dbprefix}matchs");
-		$db->where("tournois = $id");
+		$db->delete("{$dbprefix}matchs");
+		$db->where("tournois = '$id'");
 		$db->where("type = 'W' and finale!=0");
 		$db->exec();
 	}
@@ -295,27 +295,27 @@ elseif ($op == "looser") {
 	if(is_numeric($id)) {
 
 		/*** mise a jour du looser ***/
-		$db->update("${dbprefix}tournois");
+		$db->update("{$dbprefix}tournois");
 		$db->set("looser = '$value'");
-		$db->where("id = $id");
+		$db->where("id = '$id'");
 		$db->exec();
 
 		/*** effacement des match de la phase finale looser ***/
 		$db->select("id");
-		$db->from("${dbprefix}matchs");
+		$db->from("{$dbprefix}matchs");
 		$db->where("(type = 'L' or (type = 'W' and finale=0))");
-		$db->where("tournois = $id");
+		$db->where("tournois = '$id'");
 		$db->exec();
 
 		while($match = $db->fetch()) {
-			$db->delete("${dbprefix}manches");
-			$db->where("matchi = $match->id");
+			$db->delete("{$dbprefix}manches");
+			$db->where("matchi = '$match->id'");
 			$db->exec();
 		}
 
-		$db->delete("${dbprefix}matchs");
+		$db->delete("{$dbprefix}matchs");
 		$db->where("(type = 'L'  or (type = 'W' and finale=0))");
-		$db->where("tournois = $id");
+		$db->where("tournois = '$id'");
 		$db->exec();
 	}
 
@@ -333,9 +333,9 @@ elseif ($op == "elimination") {
 
 	if(is_numeric($id)) {
 
-		$db->update("${dbprefix}tournois");
+		$db->update("{$dbprefix}tournois");
 		$db->set("elimination = '$value'");
-		$db->where("id = $id");
+		$db->where("id = '$id'");
 		$db->exec();
 	}
 
@@ -352,9 +352,9 @@ elseif ($op == "status") {
 	if ($grade['a']!='a'&&$grade['b']!='b'&&$grade['t']!='t') {js_goto($PHP_SELF);} 
 
 	if(is_numeric($id)) {
-		$db->update("${dbprefix}tournois");
+		$db->update("{$dbprefix}tournois");
 		$db->set("status = '$value'");
-		$db->where("id = $id");
+		$db->where("id = '$id'");
 		$db->exec();
 	}
 
@@ -383,9 +383,9 @@ elseif ($op == "cloturer_inscriptions") {
 	if($type_tournois == 'E') $new_status='H';
 	else $new_status='G';
 
-	$db->update("${dbprefix}tournois");
+	$db->update("{$dbprefix}tournois");
 	$db->set("status = '$new_status'");
-	$db->where("id = $s_tournois");
+	$db->where("id = '$s_tournois'");
 	$db->exec();
 
 	/*** inscription des teams dans m4 ***/
@@ -395,9 +395,9 @@ elseif ($op == "cloturer_inscriptions") {
 		$dbm4->connect($m4dbhost,$m4dbuser,$m4dbpass,$m4dbname);
 		
 		$db->select("id, tag");
-		$db->from("${dbprefix}equipes, ${dbprefix}participe");
-		$db->where("${dbprefix}equipes.id = ${dbprefix}participe.equipe");
-		$db->where("tournois = $s_tournois");
+		$db->from("{$dbprefix}equipes, {$dbprefix}participe");
+		$db->where("{$dbprefix}equipes.id = {$dbprefix}participe.equipe");
+		$db->where("tournois = '$s_tournois'");
 		$db->order_by("id");
 		$res = $db->exec();
 
@@ -405,12 +405,12 @@ elseif ($op == "cloturer_inscriptions") {
 
 			/*** suppression de l'equipe dans m4 (eviter les conflits d'id) ***/
 			$dbm4->delete("m4_clan");
-			$dbm4->where("numero = $equipes->id");
+			$dbm4->where("numero = '$equipes->id'");
 			$dbm4->exec();
 			
 			/*** insertion de l'equipe inscrites dans m4 ***/
 			$dbm4->insert("m4_clan (numero,nom)");
-			$dbm4->values("$equipes->id,'$equipes->tag'");
+			$dbm4->values("'$equipes->id','" . addslashes($equipes->tag) . "'");
 			$dbm4->exec();
 		}
 	}
@@ -432,9 +432,9 @@ elseif ($op == "valider_poules") {
 	/*** verification securite ***/
 	verif_admin_tournois($s_joueur,$s_tournois,$grade['a'],$grade['b'],$grade['t']);
 
-	$db->update("${dbprefix}tournois");
+	$db->update("{$dbprefix}tournois");
 	$db->set("status = 'P'");
-	$db->where("id = $s_tournois");
+	$db->where("id = '$s_tournois'");
 	$db->exec();
 
 	/*** redirection ***/
@@ -452,9 +452,9 @@ elseif ($op == "terminer_poules") {
 	/*** verification securite ***/
 	verif_admin_tournois($s_joueur,$s_tournois,$grade['a'],$grade['b'],$grade['t']);
 
-	$db->update("${dbprefix}tournois");
+	$db->update("{$dbprefix}tournois");
 	$db->set("status = 'H'");
-	$db->where("id = $s_tournois");
+	$db->where("id = '$s_tournois'");
 	$db->exec();
 
 	/*** redirection ***/
@@ -472,9 +472,9 @@ elseif ($op == "valider_finales") {
 	/*** verification securite ***/
 	verif_admin_tournois($s_joueur,$s_tournois,$grade['a'],$grade['b'],$grade['t']);
 
-	$db->update("${dbprefix}tournois");
+	$db->update("{$dbprefix}tournois");
 	$db->set("status = 'F'");
-	$db->where("id = $s_tournois");
+	$db->where("id = '$s_tournois'");
 	$db->exec();
 
 	/*** redirection ***/
@@ -492,9 +492,9 @@ elseif ($op == "terminer_tournois") {
 	/*** verification securite ***/
 	verif_admin_tournois($s_joueur,$s_tournois,$grade['a'],$grade['b'],$grade['t']);
 
-	$db->update("${dbprefix}tournois");
+	$db->update("{$dbprefix}tournois");
 	$db->set("status = 'T'");
-	$db->where("id = $s_tournois");
+	$db->where("id = '$s_tournois'");
 	$db->exec();
 
 	/*** redirection ***/
@@ -507,11 +507,11 @@ elseif ($op == "terminer_tournois") {
 elseif ($op == "modify") {
 
 	/*** verification securite ***/
-	verif_admin_tournois($s_joueur,$s_tournois,$grade['a'],$grade['b'],$grade['t']);
+	verif_admin_tournois($s_joueur,(int)$id,$grade['a'],$grade['b'],$grade['t']);
 
-	$db->select("${dbprefix}tournois.*,sigle,icone");
-	$db->from("${dbprefix}tournois LEFT JOIN ${dbprefix}jeux on (${dbprefix}tournois.jeux = ${dbprefix}jeux.id)");
-	$db->where("${dbprefix}tournois.id = $id");
+	$db->select("{$dbprefix}tournois.*,sigle,icone");
+	$db->from("{$dbprefix}tournois LEFT JOIN {$dbprefix}jeux on ({$dbprefix}tournois.jeux = {$dbprefix}jeux.id)");
+	$db->where("{$dbprefix}tournois.id = '$id'");
 	$db->exec();
 	$tournois = $db->fetch();
 				
@@ -551,7 +551,7 @@ elseif ($op == "modify") {
 	if($tournois->status=='I') {
 		echo "<td class=textfiche><select name=jeux>";
 		$db->select("id, sigle");
-		$db->from("${dbprefix}jeux");
+		$db->from("{$dbprefix}jeux");
 		$db->order_by("sigle");
 		$jeux=$db->exec();
 		while($jeu = $db->fetch($jeux)) {
@@ -727,8 +727,8 @@ else {
 	if($op == "admin") echo "<p class=title>.:: $strAdminTournois ::.</p>";
 	else echo "<p class=title>.:: $strTournois ::.</p>";
 
-	$db->select("${dbprefix}tournois.*,sigle,icone");
-	$db->from("${dbprefix}tournois LEFT JOIN ${dbprefix}jeux on (${dbprefix}tournois.jeux= ${dbprefix}jeux.id)");
+	$db->select("{$dbprefix}tournois.*,sigle,icone");
+	$db->from("{$dbprefix}tournois LEFT JOIN {$dbprefix}jeux on ({$dbprefix}tournois.jeux= {$dbprefix}jeux.id)");
 	$db->order_by("nom");
 	$res=$db->exec();
 
@@ -770,9 +770,9 @@ else {
 			echo "<td class=textliste align=center>$tournois->sigle</td>";
 
 			$db->select("id");
-			$db->from("${dbprefix}joueurs,${dbprefix}administre");
-			$db->where("${dbprefix}joueurs.id = ${dbprefix}administre.joueur");
-			$db->where("tournois = $tournois->id");
+			$db->from("{$dbprefix}joueurs,{$dbprefix}administre");
+			$db->where("{$dbprefix}joueurs.id = {$dbprefix}administre.joueur");
+			$db->where("tournois = '$tournois->id'");
 			$db->order_by("pseudo");
 			$res2 = $db->exec();
 
@@ -863,7 +863,7 @@ else {
 		echo "<td class=titlefiche>$strJeu :</td>";
 		echo "<td class=textfiche><select name=jeux>";
 		$db->select("id, sigle");
-		$db->from("${dbprefix}jeux");
+		$db->from("{$dbprefix}jeux");
 		$db->order_by("sigle");
 		$db->exec();
 		while($jeux = $db->fetch()) {

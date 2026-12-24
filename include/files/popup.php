@@ -50,12 +50,12 @@ echo 'test';
 		$pseudodrrX=''.nom_joueur($s_joueur).'';
 		$pev='';
 		
-		$sqln12X = "SELECT article_config FROM ${dbprefix}config"; 
+		$sqln12X = "SELECT article_config FROM {$dbprefix}config"; 
 		$reqn12X = $db->query($sqln12X) or die('Erreur SQL !<br>'.$sqln12X.'<br>'.$db->getError());
 		while($datad12X = $db->fetch_array($reqn12X))
    	 				{$ccidX = $datad12X['article_config'];}
 	
-		$sqlnX = "SELECT * FROM ${dbprefix}article ORDER BY id"; 
+		$sqlnX = "SELECT * FROM {$dbprefix}article ORDER BY id"; 
 		$reqnX = $db->query($sqlnX) or die('Erreur SQL !<br>'.$sqlnX.'<br>'.$db->getError());
 		$iX=0;
 		$okX="no";
@@ -77,7 +77,7 @@ echo 'test';
 							if ($datadX['pev'] != "a")
 							{
 							echo ''.$name_articleX.' - '.$datadX['article'].' <font color=red>'.$strAC_regle.'</font><br>';
-							$sqlupdating1 = "UPDATE ${dbprefix}article SET pev='a' WHERE id='$didX'"; 
+							$sqlupdating1 = "UPDATE {$dbprefix}article SET pev='a' WHERE id='$didX'"; 
 							$requpdating1 = $db->query($sqlupdating1) or die('Erreur SQL !<br>'.$sqlupdating1.'<br>'.$db->getError());
 							}
 							}
@@ -89,7 +89,7 @@ echo 'test';
 							echo ''.$name_articleX.' - <font color=red>'.$datadX['article'].'';
 							echo " $strAc_areg";
 							echo '</font><br>';
-							$sqlupdating2 = "UPDATE ${dbprefix}article SET pev='a' WHERE id='$didX'"; 
+							$sqlupdating2 = "UPDATE {$dbprefix}article SET pev='a' WHERE id='$didX'"; 
 							$requpdating2 = $db->query($sqlupdating2) or die('Erreur SQL !<br>'.$sqlupdating2.'<br>'.$db->getError());
 							} 
 							}	

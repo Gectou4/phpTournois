@@ -50,40 +50,40 @@ if ($op == "generate") {
 
     /*** effacement des manches match de la phase finale winner ***/
     $db->select("id");
-    $db->from("${dbprefix}matchs");
+    $db->from("{$dbprefix}matchs");
     $db->where("type = 'W'");
-    $db->where("tournois = $s_tournois");
+    $db->where("tournois = '$s_tournois'");
     $res = $db->exec();
 
     while ($match = $db->fetch($res)) {
-        $db->delete("${dbprefix}manches");
-        $db->where("matchi = $match->id");
+        $db->delete("{$dbprefix}manches");
+        $db->where("matchi = '$match->id'");
         $db->exec();
     }
 
     /*** effacement des match de la phase finale winner - la 1ere***/
-    $db->delete("${dbprefix}matchs");
+    $db->delete("{$dbprefix}matchs");
     $db->where("type = 'W'");
-    $db->where("finale != $finale");
-    $db->where("tournois = $s_tournois");
+    $db->where("finale != '$finale'");
+    $db->where("tournois = '$s_tournois'");
     $db->exec();
 
     /*** effacement des manches de la phase finale looser + gf***/
     $db->select("id");
-    $db->from("${dbprefix}matchs");
+    $db->from("{$dbprefix}matchs");
     $db->where("(type = 'L' or (type = 'W' and finale=0))");
-    $db->where("tournois = $s_tournois");
+    $db->where("tournois = '$s_tournois'");
     $res = $db->exec();
 
     while ($match = $db->fetch($res)) {
-        $db->delete("${dbprefix}manches");
-        $db->where("matchi = $match->id");
+        $db->delete("{$dbprefix}manches");
+        $db->where("matchi = '$match->id'");
         $db->exec();
     }
 
     /*** effacement des matchs de la phase finale looser + gf ***/
-    $db->delete("${dbprefix}matchs");
-    $db->where("tournois = $s_tournois");
+    $db->delete("{$dbprefix}matchs");
+    $db->where("tournois = '$s_tournois'");
     $db->where("(type = 'L'  or (type = 'W' and finale=0))");
     $db->exec();
 
@@ -93,8 +93,8 @@ if ($op == "generate") {
 
     while ($finales_winner >= 1) {
         for ($i = 1; $i <= $finales_winner; $i++) {
-            $db->insert("${dbprefix}matchs (type,finale,numero,tournois,status)");
-            $db->values("'W',$finales_winner,$i,$s_tournois,'C'");
+            $db->insert("{$dbprefix}matchs (type,finale,numero,tournois,status)");
+            $db->values("'W','$finales_winner','$i','$s_tournois','C'");
             $db->exec();
         }
         $finales_winner = $finales_winner / 2;
@@ -109,8 +109,8 @@ if ($op == "generate") {
 
                 //if($serveur>$finales_looser*2) $serveur=$finales_looser+1;
 
-                $db->insert("${dbprefix}matchs (type,finale,numero,tournois,status)");
-                $db->values("'L',$finales_looser,$i,$s_tournois,'C'");
+                $db->insert("{$dbprefix}matchs (type,finale,numero,tournois,status)");
+                $db->values("'L','$finales_looser','$i','$s_tournois','C'");
                 $db->exec();
 
                 //$serveur++;
@@ -119,8 +119,8 @@ if ($op == "generate") {
         }
 
         /*** creation de la grand final***/
-        $db->insert("${dbprefix}matchs (type,finale,numero,tournois,status)");
-        $db->values("'W',0,1,$s_tournois,'C'");
+        $db->insert("{$dbprefix}matchs (type,finale,numero,tournois,status)");
+        $db->values("'W',0,1,'$s_tournois','C'");
         $db->exec();
 
     }

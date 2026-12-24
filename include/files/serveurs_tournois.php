@@ -48,15 +48,15 @@ if ($op == "modify") {
 	/*** verification securite ***/
 	verif_admin_tournois($s_joueur,$s_tournois,$grade['a'],$grade['b'],$grade['t']);
 	
-	$db->delete("${dbprefix}serveurs_tournois");
-	$db->where("tournois = $s_tournois");
+	$db->delete("{$dbprefix}serveurs_tournois");
+	$db->where("tournois = '$s_tournois'");
 	$db->exec();
 	
-	if(count($tab_serveurs)!=0) {
+	if(count((array)$tab_serveurs)!=0) {
 	
 		foreach ($tab_serveurs as $idserveur) {
-			$db->insert("${dbprefix}serveurs_tournois (serveur,tournois)");
-			$db->values("$idserveur,$s_tournois");
+			$db->insert("{$dbprefix}serveurs_tournois (serveur,tournois)");
+			$db->values("'$idserveur','$s_tournois'");
 			$db->exec();
 		}
 	}
@@ -75,24 +75,24 @@ if ($op == "modify") {
 			$index_srv_poule=$index_srv;
 
 			$db->select("id");
-			$db->from("${dbprefix}matchs");
+			$db->from("{$dbprefix}matchs");
 			$db->where("type = 'P'");
-			$db->where("poule = $p");
-			$db->where("tour = $t");
-			$db->where("tournois = $s_tournois");
+			$db->where("poule = '$p'");
+			$db->where("tour = '$t'");
+			$db->where("tournois = '$s_tournois'");
 			$db->order_by("id");
 			$res1 = $db->exec();
 
 			while($match = $db->fetch($res1)) {
 				$index_srv_poule++;
 
-				$index_real_srv=$index_srv_poule % count($tab_serveurs);
-				if($index_real_srv==0) $index_real_srv=count($tab_serveurs);
+				$index_real_srv=$index_srv_poule % count((array)$tab_serveurs);
+				if($index_real_srv==0) $index_real_srv=count((array)$tab_serveurs);
 
 				$serveur=$tab_serveurs[$index_real_srv-1];
 
 				/*** update du serveur du match  ***/
-				$db->update("${dbprefix}matchs");
+				$db->update("{$dbprefix}matchs");
 				$db->set("serveur = '$serveur'");
 				$db->where("id = ".$match->id);
 				$db->where("(status = 'C' or status = 'A')");
@@ -107,17 +107,17 @@ if ($op == "modify") {
 	while ($finales_winner>=1) {		
 		for($i=1;$i<=$finales_winner;$i++) {
 			
-			$index_real_srv =$i % count($tab_serveurs);
-			if($index_real_srv==0) $index_real_srv=count($tab_serveurs);
+			$index_real_srv =$i % count((array)$tab_serveurs);
+			if($index_real_srv==0) $index_real_srv=count((array)$tab_serveurs);
 
 			$serveur=$tab_serveurs[$index_real_srv-1];
 			
-			$db->update("${dbprefix}matchs");
+			$db->update("{$dbprefix}matchs");
 			$db->set("serveur = '$serveur'");
 			$db->where("type = 'W'");
-			$db->where("finale = $finales_winner");
-			$db->where("numero = $i");
-			$db->where("tournois = $s_tournois");
+			$db->where("finale = '$finales_winner'");
+			$db->where("numero = '$i'");
+			$db->where("tournois = '$s_tournois'");
 			$db->where("(status = 'C' or status = 'A')");
 			$db->exec();
 		}
@@ -130,17 +130,17 @@ if ($op == "modify") {
 	while ($finales_looser>=1) {
 		for($i=1;$i<=($finales_looser)*2;$i++) {
 							
-			$index_real_srv=($i+$finales_looser) % count($tab_serveurs);
-			if($index_real_srv==0) $index_real_srv=count($tab_serveurs);
+			$index_real_srv=($i+$finales_looser) % count((array)$tab_serveurs);
+			if($index_real_srv==0) $index_real_srv=count((array)$tab_serveurs);
 			
 			$serveur=$tab_serveurs[$index_real_srv-1];
 			
-			$db->update("${dbprefix}matchs");
+			$db->update("{$dbprefix}matchs");
 			$db->set("serveur = '$serveur'");
 			$db->where("type = 'L'");
-			$db->where("finale = $finales_looser");
-			$db->where("numero = $i");
-			$db->where("tournois = $s_tournois");
+			$db->where("finale = '$finales_looser'");
+			$db->where("numero = '$i'");
+			$db->where("tournois = '$s_tournois'");
 			$db->where("(status = 'C' or status = 'A')");
 			$db->exec();		
 		}
@@ -150,12 +150,12 @@ if ($op == "modify") {
 	/*** modification des serveurs dans le match de grand final ***/
 	$serveur=$tab_serveurs[0];
 	
-	$db->update("${dbprefix}matchs");
+	$db->update("{$dbprefix}matchs");
 	$db->set("serveur = '$serveur'");
 	$db->where("type = 'W'");
 	$db->where("finale = 0");
 	$db->where("numero = 1");
-	$db->where("tournois = $s_tournois");
+	$db->where("tournois = '$s_tournois'");
 	$db->where("(status = 'C' or status = 'A')");
 	$db->exec();	
 	
@@ -177,12 +177,12 @@ else {
 	echo "</table>";
 
 	/*** Inscription des serveurs au tournois***/
-	$db->select("${dbprefix}serveurs.id, ${dbprefix}serveurs.nom,adresse,port,origine,protocole,sigle,icone");
-	$db->from("${dbprefix}serveurs, ${dbprefix}jeux, ${dbprefix}tournois");
-	$db->where("${dbprefix}serveurs.jeux = ${dbprefix}jeux.id");
-	$db->where("${dbprefix}serveurs.jeux = ${dbprefix}tournois.jeux");
-	$db->where("${dbprefix}tournois.id = $s_tournois");
-	$db->order_by("${dbprefix}serveurs.id");
+	$db->select("{$dbprefix}serveurs.id, {$dbprefix}serveurs.nom,adresse,port,origine,protocole,sigle,icone");
+	$db->from("{$dbprefix}serveurs, {$dbprefix}jeux, {$dbprefix}tournois");
+	$db->where("{$dbprefix}serveurs.jeux = {$dbprefix}jeux.id");
+	$db->where("{$dbprefix}serveurs.jeux = {$dbprefix}tournois.jeux");
+	$db->where("{$dbprefix}tournois.id = '$s_tournois'");
+	$db->order_by("{$dbprefix}serveurs.id");
 	$serveurs = $db->exec();
 
 	/** reinit des colonne a 1 ***/
@@ -205,7 +205,7 @@ else {
 			echo "<table cellspacing=1 cellpadding=2 border=0>";
 			echo "<td class=headerliste>#</td><td class=headerliste>$strJeu</td><td class=headerliste>$strNom</td><td class=headerliste>$strAdresse</td><td class=headerliste>$strInscrit</td>";
 
-			for($j=$i;$j<count($tab_serveurs);$j=$j+$config['col_serveurs']) {
+			for($j=$i;$j<count((array)$tab_serveurs);$j=$j+$config['col_serveurs']) {
 				
 				/** nom **/
 				if($tab_serveurs[$j]->nom)

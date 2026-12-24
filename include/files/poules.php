@@ -40,7 +40,7 @@ if(empty($s_tournois)) js_goto("?page=index");
  */
 
 	$db->select("poulewin, poulenull, pouleloose");
-	$db->from("${dbprefix}config");
+	$db->from("{$dbprefix}config");
 	$res = $db->exec();
 	
 		while ($poulepts = $db->fetch($res)) {
@@ -63,10 +63,10 @@ if ($op == "add") {
 	/*** verification securite ***/
 	verif_admin_tournois($s_joueur,$s_tournois,$grade['a'],$grade['b'],$grade['t']);
 	
-	$db->update("${dbprefix}participe");
-	$db->set("poule = $poule");
-	$db->where("equipe = $idequipeX");
-	$db->where("tournois = $s_tournois");
+	$db->update("{$dbprefix}participe");
+	$db->set("poule = '$poule'");
+	$db->where("equipe = '$idequipeX'");
+	$db->where("tournois = '$s_tournois'");
 	$db->exec();
 	
 	/*** redirection ***/
@@ -82,10 +82,10 @@ if ($op == "delete") {
 	/*** verification securite ***/
 	verif_admin_tournois($s_joueur,$s_tournois,$grade['a'],$grade['b'],$grade['t']);
 	
-	$db->update("${dbprefix}participe");
+	$db->update("{$dbprefix}participe");
 	$db->set("poule = null");
-	$db->where("equipe = $idequipeX");
-	$db->where("tournois = $s_tournois");
+	$db->where("equipe = '$idequipeX'");
+	$db->where("tournois = '$s_tournois'");
 	$db->exec();
 	
 	/*** redirection ***/
@@ -104,18 +104,18 @@ elseif ($op == "random") {
 	$poule = 1;
 	
 	$db->select("equipe");
-	$db->from("${dbprefix}participe");
+	$db->from("{$dbprefix}participe");
 	$db->where("status = 'P'");
 	$db->where("poule is null");
-	$db->where("tournois = $s_tournois");
+	$db->where("tournois = '$s_tournois'");
 	$db->order_by("rand()");
 	$res = $db->exec();
 	
 	while ($equipe = $db->fetch($res)) {
-		$db->update("${dbprefix}participe");
-		$db->set("poule = $poule");
-		$db->where("equipe = $equipe->equipe");
-		$db->where("tournois = $s_tournois");
+		$db->update("{$dbprefix}participe");
+		$db->set("poule = '$poule'");
+		$db->where("equipe = '$equipe->equipe'");
+		$db->where("tournois = '$s_tournois'");
 		$db->exec();
 		
 		if ($poule == $nb_poules_tournois)
@@ -141,10 +141,10 @@ elseif ($op == "seed") {
 	$sens='+';
 	
 	$db->select("equipe, IFNULL(seed,10000) as seed");
-	$db->from("${dbprefix}participe");
+	$db->from("{$dbprefix}participe");
 	$db->where("status = 'P'");
 	$db->where("poule is null");
-	$db->where("tournois = $s_tournois");
+	$db->where("tournois = '$s_tournois'");
 	$db->order_by("seed,rand()");
 	$res = $db->exec();
 	
@@ -152,10 +152,10 @@ elseif ($op == "seed") {
 		if ($sens=='+') $poule++;
 		if ($sens=='-') $poule--;
 
-		$db->update("${dbprefix}participe");
-		$db->set("poule = $poule");
-		$db->where("equipe = $equipe->equipe");
-		$db->where("tournois = $s_tournois");
+		$db->update("{$dbprefix}participe");
+		$db->set("poule = '$poule'");
+		$db->where("equipe = '$equipe->equipe'");
+		$db->where("tournois = '$s_tournois'");
 		$db->exec();
 		
 		if ($poule == 1 && $sens=='-') {
@@ -181,9 +181,9 @@ elseif ($op == "reset") {
 	/*** verification securite ***/
 	verif_admin_tournois($s_joueur,$s_tournois,$grade['a'],$grade['b'],$grade['t']);
 	
-	$db->update("${dbprefix}participe");
+	$db->update("{$dbprefix}participe");
 	$db->set("poule = null");
-	$db->where("tournois = $s_tournois");
+	$db->where("tournois = '$s_tournois'");
 	$db->exec();
 	
 	/*** redirection ***/
@@ -237,11 +237,11 @@ elseif ($op == "admin") {
 			echo "<tr><td class=headerliste width=120+>".${"str$EquipesX"}."</td></tr>";
 	
 			$db->select("id, IFNULL(seed,10000) as seed");
-			$db->from("${dbprefix}$equipesX, ${dbprefix}participe");
-			$db->where("${dbprefix}$equipesX.id = ${dbprefix}participe.equipe");
-			$db->where("poule = $p");
+			$db->from("{$dbprefix}$equipesX, {$dbprefix}participe");
+			$db->where("{$dbprefix}$equipesX.id = {$dbprefix}participe.equipe");
+			$db->where("poule = '$p'");
 			$db->where("status = 'P'");
-			$db->where("tournois = $s_tournois");
+			$db->where("tournois = '$s_tournois'");
 			$db->order_by("seed, $champX");
 			$res=$db->exec();
 		
@@ -253,11 +253,11 @@ elseif ($op == "admin") {
 			}
 			
 			$db->select("id, $champX, IFNULL(seed,10000) as seed");
-			$db->from("${dbprefix}$equipesX, ${dbprefix}participe");
-			$db->where("${dbprefix}$equipesX.id = ${dbprefix}participe.equipe");
+			$db->from("{$dbprefix}$equipesX, {$dbprefix}participe");
+			$db->where("{$dbprefix}$equipesX.id = {$dbprefix}participe.equipe");
 			$db->where("poule IS null");
 			$db->where("status = 'P'");
-			$db->where("tournois = $s_tournois");
+			$db->where("tournois = '$s_tournois'");
 			$db->order_by("seed,$champX");
 			$lists=$db->exec();
 			
@@ -329,11 +329,11 @@ else {
 
 		// contruction du tableau de poules non trié
 		$db->select("id, $champX, status, IFNULL(seed,10000) as seed");
-		$db->from("${dbprefix}$equipesX, ${dbprefix}participe");
-		$db->where("${dbprefix}$equipesX.id = ${dbprefix}participe.equipe");
-		$db->where("poule = $p");
+		$db->from("{$dbprefix}$equipesX, {$dbprefix}participe");
+		$db->where("{$dbprefix}$equipesX.id = {$dbprefix}participe.equipe");
+		$db->where("poule = '$p'");
 		$db->where("status = 'P'");	
-		$db->where("tournois = $s_tournois");
+		$db->where("tournois = '$s_tournois'");
   		$db->order_by("seed,$champX");
 		$res1 = $db->exec();
 
@@ -343,11 +343,11 @@ else {
 		while($participant = $db->fetch($res1)) {
 
 			$db->select("id");
-			$db->from("${dbprefix}matchs");
-			$db->where("${dbprefix}matchs.status = 'T'");
-			$db->where("poule = $p");
-			$db->where("tournois = $s_tournois");
-			$db->where("(equipe1 = $participant->id OR equipe2 = $participant->id)");
+			$db->from("{$dbprefix}matchs");
+			$db->where("{$dbprefix}matchs.status = 'T'");
+			$db->where("poule = '$p'");
+			$db->where("tournois = '$s_tournois'");
+			$db->where("(equipe1 = '$participant->id' OR equipe2 = '$participant->id')");
 			$matchsid=$db->exec();
 
 			$nb_joues = $nb_gagnes = $nb_nuls = $nb_perdus = $avg = $nb_pts = 0;
@@ -357,7 +357,7 @@ else {
 
 				$moi = $adv = $score_moi = $score_adv = $frags_moi = $frags_adv = 0;
 				
-				$match=match($matchid->id);
+				$match=get_match($matchid->id);
 
 				if($match->statusequipe=="F1" || $match->statusequipe=="D1") $perdant=1;
 				elseif($match->statusequipe=="F2" || $match->statusequipe=="D2") $perdant=2;
@@ -452,7 +452,7 @@ else {
 		echo "<tr><td class=title>$strPoule $p [<a class=action href=\"?page=matchs_poules&status=T&x=$p$op\">$strMatchs</a>]</td></tr>";
 		echo "</table>";
 		
-		if(count($tab_poule)>0) {
+		if(count((array)$tab_poule)>0) {
 			echo "<table border=0 cellpadding=0 cellspacing=0 class=bordure1><tr><td>";
 			echo "<table cellspacing=1 cellpadding=2 border=0>";
 			echo "<tr>";
@@ -466,7 +466,7 @@ else {
 			echo "<td class=headerliste>$strAvg</td>";
 			echo "</tr>";
 	
-			for($k=0;$k<count($tab_poule['id']);$k++) {
+			for($k=0;$k<count((array)$tab_poule['id']);$k++) {
 				echo "<tr>";
 				echo "<td class=textliste align=center>";
 				if($k+1 == 1) echo "<img src=images/p1.gif height=12>";

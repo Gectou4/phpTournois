@@ -41,7 +41,7 @@ $config['download_path'] = "matchs";
 $config['download_max_filesize'] = 2000000;
 
 /*** upload des fichier ***/
-$matchobj = match($match);
+$matchobj = get_match($match);
 $upload = 0;
 
 $modefichier_tournois = modefichier_tournois($matchobj->tournois);
@@ -56,8 +56,8 @@ if ($modefichier_tournois != 'N' && ($grade['a'] == 'a' || $grade['b'] == 'b' ||
 } elseif ($modefichier_tournois == 'N') js_goto("?page=index");
 
 
-$directory = str_replace(array("..", "//"), "", $directory);
-$match = str_replace(array("..", "//"), "", $match);
+$directory = phpt_safe_path($directory ?? '');
+$match = (int)$match;
 
 
 function create_dirs($matchs)
@@ -126,7 +126,7 @@ function p_level($file_name, $level, $directory)
         closedir($handle);
         if ($dirlist) sort($dirlist);
 
-        for ($d = 0; $d < count($dirlist); $d++) {
+        for ($d = 0; $d < count((array)$dirlist); $d++) {
             $dir = $dirlist[$d];
             $dirlast = 0;
             if ($dir == $arr_dir[$i]) $dirlast = 1;
@@ -252,7 +252,7 @@ function p_get_dir($match, $directory, $level, $dir_no)
     if ($filelist) sort($filelist);
 
 
-    for ($f = 0; $f < count($filelist); $f++) {
+    for ($f = 0; $f < count((array)$filelist); $f++) {
         $file = $filelist[$f];
 
         if ($file != "." && $file != "..") {
@@ -309,7 +309,7 @@ function p_get_file($match, $directory, $level)
     closedir($handle);
     if ($filelist) sort($filelist);
 
-    for ($f = 0; $f < count($filelist); $f++) {
+    for ($f = 0; $f < count((array)$filelist); $f++) {
         $file = $filelist[$f];
 
         if (p_is_file($file)) {
@@ -351,14 +351,14 @@ if ($op == 'upload') {
 
     //$directory=str_replace( array(".","//"), "", $directory);
     //$match=str_replace ( array(".","//"), "", $match);
-    if (!is_dir($config['download_path'] . "/$match/$directory") || $directory == "") $directory = "/";
+    if (!is_dir($config['download_path'] . "/$match/$directory") || $directory == "") $directory = "";
 
     if ($upload == 1) {
 
         include_once("include/class.upload.php");
         $uploadc = new Upload();
         $uploadc->maxupload_size = $config['download_max_filesize'];
-        $destination = $config['download_path'] . "/$match/$directory";
+        $destination = $config['download_path'] . "/$match/$directory/";
         $field_filename = trim($uploadc->getFileName("userfile"));
 
         if ($field_filename) {
@@ -383,9 +383,9 @@ if ($op == 'delete') {
         js_goto($PHP_SELF);
     }
 
-    $filename = str_replace("/", "", $filename);
+    $filename = phpt_basename($filename);
 
-    if (!is_dir($config['download_path'] . "/$match/$directory") || $directory == "") $directory = "/";
+    if (!is_dir($config['download_path'] . "/$match/$directory") || $directory == "") $directory = "";
 
     @unlink($config['download_path'] . "/$match/$directory/$filename");
 
@@ -407,7 +407,7 @@ else {
     // barre navig
     $arr_nav_dir = explode("/", $directory);
     $nav_bar = '';
-    $taille = sizeof($arr_nav_dir) - 2;
+    $taille = sizeof((array)$arr_nav_dir) - 2;
 
     for ($i = 0; $i <= $taille; $i++) {
         $nav_lnk = "";
@@ -428,7 +428,7 @@ else {
 
     $arr_dir = explode("/", $directory);
     $dir_cur = '';
-    $level = sizeof($arr_dir) - 2;
+    $level = sizeof((array)$arr_dir) - 2;
     $j = 0;
     while ($j <= $level) {
         $dir_cur .= $arr_dir[$j] . "/";

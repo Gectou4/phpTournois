@@ -53,7 +53,7 @@ $flag="images/flags/UK.gif";
 if ($_GET['op']!="admin") {
  
    $db->select("categorie,idcat");
-   $db->from("${dbprefix}faq ORDER by idcat");
+   $db->from("{$dbprefix}faq ORDER by idcat");
    $res = $db->exec();
          echo "<p class=title>.:: $strFaq:.</p>";
   echo "$str_faq_choose";
@@ -96,7 +96,7 @@ if ($_GET['op']=="seecat") {
    $idcat=$_POST['catf']; 
   
   $db->select("*");
-  $db->from("${dbprefix}faq WHERE idcat='$idcat' ORDER by rang");
+  $db->from("{$dbprefix}faq WHERE idcat='$idcat' ORDER by rang");
   $resr = $db->exec();
 
 
@@ -148,7 +148,7 @@ if ($_GET['op']=="admin")
 {
 /*** verification securite ***/
 //verif_admin_general($s_joueur);
-if (($grade['a']!='a' && $grade['b']!='b' && $grade['f']!='f') && $config['faq'] == 1) {js_goto('?page=index');}
+if (($grade['a']!='a' && $grade['b']!='b' && $grade['f']!='f')) {js_goto('?page=index');}
 
   echo '<p align= center><b>';
   echo "$str_faq_admin";
@@ -163,15 +163,15 @@ if (($grade['a']!='a' && $grade['b']!='b' && $grade['f']!='f') && $config['faq']
   if ($_GET['alerte']=="i") {echo "$str_faq_al7";}
 
    echo '<select name="act">';
-  echo "<option value='A'";if($act==A) echo " SELECTED";echo">$str_faq_actA</option>";
-  echo "<option value='B'";if($act==B) echo " SELECTED";echo">$str_faq_actB</option>";
-  echo "<option value='C'";if($act==C) echo " SELECTED";echo">$str_faq_actC</option>";
-  echo "<option value='D'";if($act==D) echo " SELECTED";echo">$str_faq_actD</option>";
-  echo "<option value='E'";if($act==E) echo " SELECTED";echo">$str_faq_actE</option>";
-  echo "<option value='F'";if($act==F) echo " SELECTED";echo">$str_faq_actF</option>";
-  echo "<option value='G'";if($act==G) echo " SELECTED";echo">$str_faq_actG</option>";
-  echo "<option value='H'";if($act==H) echo " SELECTED";echo">$str_faq_actH</option>";
-  echo "<option value='I'";if($act==I) echo " SELECTED";echo">$str_faq_actI</option>";
+  echo "<option value='A'";if($act=='A') echo " SELECTED";echo">$str_faq_actA</option>";
+  echo "<option value='B'";if($act=='B') echo " SELECTED";echo">$str_faq_actB</option>";
+  echo "<option value='C'";if($act=='C') echo " SELECTED";echo">$str_faq_actC</option>";
+  echo "<option value='D'";if($act=='D') echo " SELECTED";echo">$str_faq_actD</option>";
+  echo "<option value='E'";if($act=='E') echo " SELECTED";echo">$str_faq_actE</option>";
+  echo "<option value='F'";if($act=='F') echo " SELECTED";echo">$str_faq_actF</option>";
+  echo "<option value='G'";if($act=='G') echo " SELECTED";echo">$str_faq_actG</option>";
+  echo "<option value='H'";if($act=='H') echo " SELECTED";echo">$str_faq_actH</option>";
+  echo "<option value='I'";if($act=='I') echo " SELECTED";echo">$str_faq_actI</option>";
   echo '</select>';
   echo '&nbsp;&nbsp;<input type="submit" name="Button1" value="';
   echo "- $strOK -";
@@ -197,7 +197,7 @@ echo'</form>';
 if ($_GET['act']=="Aup")
 {
   $db->select("*");
-  $db->from("${dbprefix}faq WHERE categorie!='' ORDER by id");
+  $db->from("{$dbprefix}faq WHERE categorie!='' ORDER by id");
   $res = $db->exec();
   while ($data = $db->fetch($res))
      $idcat=$data->idcat;
@@ -208,7 +208,7 @@ if ($_GET['act']=="Aup")
 
   $addcat=htmlentities($addcat);$addcat=str_replace("nowhere","nowhere",$addcat);$addcat=str_replace("NOWHERE","nowhere",$addcat);
 
-$sql = "INSERT INTO ${dbprefix}faq (id,question,reponse,categorie,rang,date,idcat) Values('','','','$addcat','-1','','$idcat')";
+$sql = "INSERT INTO {$dbprefix}faq (id,question,reponse,categorie,rang,date,idcat) Values('','','','$addcat','-1','','$idcat')";
 $req = $db->query($sql) or die('Erreur SQL !<br>'.$sql.'<br>'.$db->getError());
 
 js_goto("?page=faq&op=admin&act=B");
@@ -220,7 +220,7 @@ js_goto("?page=faq&op=admin&act=B");
 if ($_POST['act']=="B" || $_GET['act']=="B")
 {
   $db->select("categorie,idcat");
-  $db->from("${dbprefix}faq ORDER by id");
+  $db->from("{$dbprefix}faq ORDER by id");
   $res = $db->exec();
 
 if ($_GET['v']=="o") {echo'<br><br><font size="2" color ="green"><b>'; echo"$str_faq_addq"; echo'</b></fonT><br>';}
@@ -274,7 +274,7 @@ if ($_GET['act']=="Bup")
 {
          $idcat=$_POST['catf'];
   $db->select("*");
-  $db->from("${dbprefix}faq WHERE idcat='$idcat' order by rang");
+  $db->from("{$dbprefix}faq WHERE idcat='$idcat' order by rang");
   $res = $db->exec();
   while ($data = $db->fetch($res))
   {
@@ -289,7 +289,7 @@ if ($_GET['act']=="Bup")
   $addq=htmlentities($addq);$addq=str_replace("nowhere","nowhere",$addq);$addq=str_replace("NOWHERE","nowhere",$addq);
   $addr=htmlentities($addr);$addr=str_replace("nowhere","nowhere",$addr);$addr=str_replace("NOWHERE","nowhere",$addr);
 
-$sql = "INSERT INTO ${dbprefix}faq (id,question,reponse,categorie,rang,date,idcat) Values('','$addq','$addr','','$rang','','$idcat')";
+$sql = "INSERT INTO {$dbprefix}faq (id,question,reponse,categorie,rang,date,idcat) Values('','$addq','$addr','','$rang','','$idcat')";
 $req = $db->query($sql) or die('Erreur SQL !<br>'.$sql.'<br>'.$db->getError());
 
 js_goto("?page=faq&op=admin&act=B&v=o");
@@ -301,7 +301,7 @@ js_goto("?page=faq&op=admin&act=B&v=o");
 if ($_POST['act']=="C"  || $_GET['act']=="C")
 {
   $db->select("categorie,idcat");
-  $db->from("${dbprefix}faq ORDER by id");
+  $db->from("{$dbprefix}faq ORDER by id");
   $res = $db->exec();
 
  
@@ -343,7 +343,7 @@ if ($_GET['act']=="Cup")
 
   $modifcat=htmlentities($modifcat);$modifcat=str_replace("nowhere","nowhere",$modifcat);$modifcat=str_replace("NOWHERE","nowhere",$modifcat);
  
-$sqldel = "UPDATE `${dbprefix}faq` SET categorie='$modifcat' WHERE idcat='$idcat' and categorie!=''";
+$sqldel = "UPDATE `{$dbprefix}faq` SET categorie='$modifcat' WHERE idcat='$idcat' and categorie!=''";
 $reqdel = $db->query($sqldel) or die('Erreur SQL !<br>'.$sqldel.'<br>'.$db->getError());
 
 js_goto("?page=faq&op=admin");
@@ -356,7 +356,7 @@ js_goto("?page=faq&op=admin");
 if ($_POST['act']=="D" || $_GET['act']=="D")
   {
   $db->select("categorie,idcat");
-  $db->from("${dbprefix}faq ORDER by id");
+  $db->from("{$dbprefix}faq ORDER by id");
   $res = $db->exec();
 
  
@@ -389,7 +389,7 @@ if ($_POST['act']=="D2"  || $_GET['act']=="D2")
 {
 $idcat=$_POST['catf'];
   $db->select("id,question");
-  $db->from("${dbprefix}faq WHERE idcat='$idcat' ORDER by id");
+  $db->from("{$dbprefix}faq WHERE idcat='$idcat' ORDER by id");
   $res = $db->exec();
 
  
@@ -425,7 +425,7 @@ if ($_GET['act']=="Dup")
  
  
   $db->select("question,reponse");
-  $db->from("${dbprefix}faq WHERE id='$modifqr'");
+  $db->from("{$dbprefix}faq WHERE id='$modifqr'");
   $res = $db->exec();
 
  
@@ -495,7 +495,7 @@ $modifr=$_POST['contenu'];
 $modifq=htmlentities($modifq);$modifq=str_replace("nowhere","nowhere",$modifq);$modifq=str_replace("NOWHERE","nowhere",$modifq);
 $modifr=htmlentities($modifr);$modifr=str_replace("nowhere","nowhere",$modifr);$modifr=str_replace("NOWHERE","nowhere",$modifr);
 
-$sqldel = "UPDATE `${dbprefix}faq` SET question='$modifq', reponse='$modifr' WHERE id='$modifqr'";
+$sqldel = "UPDATE `{$dbprefix}faq` SET question='$modifq', reponse='$modifr' WHERE id='$modifqr'";
 $reqdel = $db->query($sqldel) or die('Erreur SQL !<br>'.$sqldel.'<br>'.$db->getError());
 
 
@@ -509,7 +509,7 @@ js_goto("?page=faq&op=admin&act=Dup&v=o&modifqr=$modifqr");
 if ($_POST['act']=="E" || $_GET['act']=="E")
   { 
   $db->select("categorie,idcat");
-  $db->from("${dbprefix}faq WHERE categorie!='' ORDER by idcat");
+  $db->from("{$dbprefix}faq WHERE categorie!='' ORDER by idcat");
   $resr = $db->exec();
  
 
@@ -520,7 +520,7 @@ if ($_POST['act']=="E" || $_GET['act']=="E")
   $p_test=1;
   $m_test=1;
  
-  $req = $db->query("SELECT COUNT(*) AS categorie FROM ${dbprefix}faq WHERE categorie!=''");
+  $req = $db->query("SELECT COUNT(*) AS categorie FROM {$dbprefix}faq WHERE categorie!=''");
   $t_max = $db->fetch_array($req);
   $cat_max=$t_max['categorie'];
   $select_test2=0;
@@ -566,17 +566,17 @@ if ($_GET['act']=="Eup")
 {
 $idcat=$_GET['idcat'];
 $id=$_GET['id'];
-  $req = $db->query("SELECT COUNT(*) AS categorie FROM ${dbprefix}faq WHERE categorie!=''");
+  $req = $db->query("SELECT COUNT(*) AS categorie FROM {$dbprefix}faq WHERE categorie!=''");
   $t_max = $db->fetch_array($req);
   $id_max=$t_max['categorie']+1;
 
-   $sql = "UPDATE `${dbprefix}faq` SET idcat='$id_max' WHERE idcat='$idcat'";
+   $sql = "UPDATE `{$dbprefix}faq` SET idcat='$id_max' WHERE idcat='$idcat'";
    $req = $db->query($sql) or die('Erreur SQL 1 !<br>'.$sql.'<br>'.$db->getError());
 
-   $sql = "UPDATE `${dbprefix}faq` SET idcat='$idcat' WHERE idcat='$id'";
+   $sql = "UPDATE `{$dbprefix}faq` SET idcat='$idcat' WHERE idcat='$id'";
    $req = $db->query($sql) or die('Erreur SQL 2 !<br>'.$sql.'<br>'.$db->getError());
 
-   $sql = "UPDATE `${dbprefix}faq` SET idcat='$id' WHERE idcat='$id_max'";
+   $sql = "UPDATE `{$dbprefix}faq` SET idcat='$id' WHERE idcat='$id_max'";
    $req = $db->query($sql) or die('Erreur SQL 3 !<br>'.$sql.'<br>'.$db->getError());
 
 js_goto("?page=faq&op=admin&act=E");
@@ -587,7 +587,7 @@ js_goto("?page=faq&op=admin&act=E");
 if ($_POST['act']=="F")
   {
   $db->select("categorie,idcat");
-  $db->from("${dbprefix}faq ORDER by id");
+  $db->from("{$dbprefix}faq ORDER by id");
   $res = $db->exec();
 
 
@@ -623,11 +623,11 @@ if ($_POST['act']=="F2"  || $_GET['act']=="F2")
                 if($_GET['catf']=='')
                 $catf=$_POST['catf'];
   $db->select("question,rang");
-  $db->from("${dbprefix}faq WHERE question!='' and idcat='$catf' ORDER by rang");
+  $db->from("{$dbprefix}faq WHERE question!='' and idcat='$catf' ORDER by rang");
   $resr = $db->exec();
 
   $db->select("categorie");
-  $db->from("${dbprefix}faq WHERE categorie!='' and idcat='$catf'");
+  $db->from("{$dbprefix}faq WHERE categorie!='' and idcat='$catf'");
   $resc = $db->exec();
                 $datac = $db->fetch($resc);
                 $categ=$datac->categorie;
@@ -639,7 +639,7 @@ if ($_POST['act']=="F2"  || $_GET['act']=="F2")
   $m_test=1;
   $select_test2=0;
  
-  $req = $db->query("SELECT COUNT(*) AS question FROM ${dbprefix}faq WHERE question!='' and idcat='$catf'");
+  $req = $db->query("SELECT COUNT(*) AS question FROM {$dbprefix}faq WHERE question!='' and idcat='$catf'");
   $t_max = $db->fetch_array($req);
   $cat_max=$t_max['question'];
 
@@ -685,17 +685,17 @@ if ($_GET['act']=="Fup")
 $idrang=$_GET['idrang'];
 $id=$_GET['id'];
 $catf=$_GET['idcat'];
-  $req = $db->query("SELECT COUNT(*) AS question FROM ${dbprefix}faq WHERE question!='' and idcat='$catf'");
+  $req = $db->query("SELECT COUNT(*) AS question FROM {$dbprefix}faq WHERE question!='' and idcat='$catf'");
   $t_max = $db->fetch_array($req);
   $id_max=$t_max['question']+1;
 
-   $sql = "UPDATE `${dbprefix}faq` SET rang='$id_max' WHERE rang='$idrang' and idcat='$catf'";
+   $sql = "UPDATE `{$dbprefix}faq` SET rang='$id_max' WHERE rang='$idrang' and idcat='$catf'";
    $req = $db->query($sql) or die('Erreur SQL !<br>'.$sql.'<br>'.$db->getError());
 
-   $sql = "UPDATE `${dbprefix}faq` SET rang='$idrang' WHERE rang='$id' and idcat='$catf'";
+   $sql = "UPDATE `{$dbprefix}faq` SET rang='$idrang' WHERE rang='$id' and idcat='$catf'";
    $req = $db->query($sql) or die('Erreur SQL !<br>'.$sql.'<br>'.$db->getError());
 
-   $sql = "UPDATE `${dbprefix}faq` SET rang='$id' WHERE rang='$id_max' and idcat='$catf'";
+   $sql = "UPDATE `{$dbprefix}faq` SET rang='$id' WHERE rang='$id_max' and idcat='$catf'";
    $req = $db->query($sql) or die('Erreur SQL !<br>'.$sql.'<br>'.$db->getError());
 
 
@@ -708,7 +708,7 @@ js_goto("?page=faq&op=admin&act=F2&catf=$catf");
 if ($_POST['act']=="G" || $_GET['act']=="G")
   {
   $db->select("categorie,idcat");
-  $db->from("${dbprefix}faq ORDER by id");
+  $db->from("{$dbprefix}faq ORDER by id");
   $res = $db->exec();
 
  
@@ -739,7 +739,7 @@ if ($_GET['act']=="Gup")
 $idcat=$_POST['catf'];
 
 
-   $sql = "DELETE FROM `${dbprefix}faq` WHERE idcat='$idcat'";
+   $sql = "DELETE FROM `{$dbprefix}faq` WHERE idcat='$idcat'";
    $req = $db->query($sql) or die('Erreur SQL !<br>'.$sql.'<br>'.$db->getError());
 
   
@@ -752,7 +752,7 @@ js_goto("?page=faq&op=admin&alerte=g");
 if ($_POST['act']=="H" || $_GET['act']=="H")
   {
   $db->select("categorie,idcat");
-  $db->from("${dbprefix}faq ORDER by id");
+  $db->from("{$dbprefix}faq ORDER by id");
   $res = $db->exec();
 
    if ($_GET['v']=="o") {echo '<br><br><font size="2" color="red"><b>'; echo "$str_faq_nothing"; echo '</b></font>';}
@@ -786,7 +786,7 @@ if ($_GET['act']=="H2")
 {
   if ($_POST['catf']=='' || $_POST['catf'] == NULL) {$catid=$_GET['catid'];}else {$catid=$_POST['catf'];}
   $db->select("question,id");
-  $db->from("${dbprefix}faq WHERE idcat='$catid' ORDER by id");
+  $db->from("{$dbprefix}faq WHERE idcat='$catid' ORDER by id");
   $res = $db->exec();
 
   echo'<br><br><form name="formX" method="post" action="?page=faq&op=admin&act=Hup"><font size="2" color ="green">';
@@ -820,7 +820,7 @@ $id=$_POST['catf'];
 $catid=$_POST['idcat'];
 
 
-   $sql = "DELETE FROM `${dbprefix}faq` WHERE id='$id'";
+   $sql = "DELETE FROM `{$dbprefix}faq` WHERE id='$id'";
    $req = $db->query($sql) or die('Erreur SQL !<br>'.$sql.'<br>'.$db->getError());
 
   
@@ -833,7 +833,7 @@ js_goto("?page=faq&op=admin&act=H2&catid=$catid");
 if ($_POST['act']=="I" || $_GET['act']=="I")
   {
   $db->select("categorie,idcat");
-  $db->from("${dbprefix}faq ORDER by id");
+  $db->from("{$dbprefix}faq ORDER by id");
   $res = $db->exec();
 
    if ($_GET['v']=="o") {echo '<br><br><font size="2" color="red"><b>'; echo "$str_faq_nothing"; echo '</b></font>';}
@@ -867,7 +867,7 @@ if ($_GET['act']=="I2")
 {
   if ($_POST['catf']=='' || $_POST['catf'] == NULL) {$catid=$_GET['catid'];}else {$catid=$_POST['catf'];}
   $db->select("question,id");
-  $db->from("${dbprefix}faq WHERE idcat='$catid' ORDER by id");
+  $db->from("{$dbprefix}faq WHERE idcat='$catid' ORDER by id");
   $res = $db->exec();
 
   if ($_GET['v']=='o'){echo'<br><br><font size="2" color ="green">'; echo "$str_faq_inter"; echo '</fonT><br>';}
@@ -894,7 +894,7 @@ if ($_GET['act']=="I2")
 echo '</select></td><td>';
 
 $db->select("categorie,idcat");
-$db->from("${dbprefix}faq ORDER by id");
+$db->from("{$dbprefix}faq ORDER by id");
 $res = $db->exec();
 
 echo '<font size="2" color ="blue"><b>';
@@ -925,7 +925,7 @@ $id=$_POST['catf1'];
 $catidx=$_POST['catidx'];
 
 
-  $sql = "UPDATE `${dbprefix}faq` SET idcat='$catid' WHERE id='$id'";
+  $sql = "UPDATE `{$dbprefix}faq` SET idcat='$catid' WHERE id='$id'";
   $req = $db->query($sql) or die('Erreur SQL !<br>'.$sql.'<br>'.$db->getError());
 
   

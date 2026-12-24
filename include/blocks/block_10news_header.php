@@ -48,7 +48,7 @@ if (!isset($start) || !is_numeric($start)) $start = 0;
 
 
 $db->select("*");
-$db->from("${dbprefix}news");
+$db->from("{$dbprefix}news");
 $db->order_by("id DESC LIMIT 5");
 $res = $db->exec();
 

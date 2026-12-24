@@ -64,10 +64,10 @@ class Upload
 	 * @access public
 	 * @return void
 	 */
-	function Upload()
+	function __construct()
 	{
-		global $HTTP_POST_FILES;
-		
+		$HTTP_POST_FILES = $_FILES;
+
 		$this->HTTP_POST_FILES = $HTTP_POST_FILES;
 		
 		if ( empty($HTTP_POST_FILES) )
@@ -91,7 +91,7 @@ class Upload
 	 * @param integer $mode The unix mode to change the files permissions to (see www.slopycode.net/nix) default is 0777
 	 * @return boolean indicates whether the upload was successful or not
 	 */
-	function save($directory, $field, $overwrite,$mode=0777)
+	function save($directory, $field, $overwrite,$mode=0644)
 	{
 		$this->isPosted = true;
 		if ($this->HTTP_POST_FILES[$field]['size'] < $this->maxupload_size && $this->HTTP_POST_FILES[$field]['size'] >0)
@@ -100,7 +100,12 @@ class Upload
 			$this->isPosted = true;
 			// Get names
 			$tempName  = $this->HTTP_POST_FILES[$field]['tmp_name'];
-			$file      = $this->HTTP_POST_FILES[$field]['name'];
+			$file      = phpt_basename($this->HTTP_POST_FILES[$field]['name']);
+			// Liste blanche : un fichier déposé ne doit jamais être exécutable par le serveur ou le navigateur.
+			if (!preg_match('/^[^.][^.]*(\.[0-9a-z_-]+)*\.(jpe?g|png|gif|bmp|txt|log|cfg|dem|rep|w3g|sc2replay|gbx|zip|rar|7z|gz)$/i', $file) || preg_match('/\.(php[0-9]*|phtml|phar|cgi|pl|py|s?html?|svg|htaccess)(\.|$)/i', $file)) {
+				$this->errors = 'File type not allowed';
+				return false;
+			}
 			$all       = $directory.$file;
 
 			// Copy to directory
@@ -110,7 +115,7 @@ class Upload
 				{
 					@unlink($all)         || $noerrors=false; $this->errors  = "Upload class save error: unable to overwrite ".$all."<BR>";
 					@move_uploaded_file($tempName,$all) || $noerrors=false; $this->errors .= "Upload class save error: unable to copy to ".$all."<BR>";
-					@chmod($all,$mode)    || $ernoerrorsrors=false; $this->errors .= "Upload class save error: unable to change permissions for: ".$all."<BR>";
+					@chmod($all,$mode)    || $noerrors=false; $this->errors .= "Upload class save error: unable to change permissions for: ".$all."<BR>";
 				}
 			} else{
 				@move_uploaded_file($tempName,$all)   || $noerrors=false;$this->errors  = "Upload class save error: unable to copy to ".$all."<BR>";
@@ -140,7 +145,7 @@ class Upload
 	 * @param integer $mode The unix mode to change the files permissions to (see www.slopycode.net/nix) default is 0777
 	 * @return boolean indicates whether the upload was successful or not.
 	 */
-	function saveAs($filename, $directory, $field, $overwrite,$mode=0777)
+	function saveAs($filename, $directory, $field, $overwrite,$mode=0644)
 	{
 		$this->isPosted = true;
 		if ($this->HTTP_POST_FILES[$field]['size'] < $this->maxupload_size && $this->HTTP_POST_FILES[$field]['size'] >0)
@@ -166,7 +171,7 @@ class Upload
 			}
 			return $noerrors;
 		} elseif ($this->HTTP_POST_FILES[$field]['size'] > $this->maxupload_size) {
-			$this->errors = "File size exceeds maximum file size of ".$this->maxuploadsize." bytes";
+			$this->errors = "File size exceeds maximum file size of ".$this->maxupload_size." bytes";
 			return false;
 		} elseif ($this->HTTP_POST_FILES[$field]['size'] == 0) {
 			$this->errors = "File size is 0 bytes";

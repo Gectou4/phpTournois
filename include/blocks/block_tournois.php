@@ -57,10 +57,10 @@ else {
 }
 
 $db->select("id,status,reglement,information,dotation,stats");
-$db->from("${dbprefix}tournois");
+$db->from("{$dbprefix}tournois");
 if($status=='T') $db->where("status = 'T'");
 if($status=='E') $db->where("status <> 'T'");
-$db->order_by("${dbprefix}tournois.nom");
+$db->order_by("{$dbprefix}tournois.nom");
 
 $res = $db->exec();
 
@@ -102,7 +102,7 @@ if($db->num_rows($res)!=0) {
 					if($modeequipe_tournois == 'E' && $s_joueur) {
 						$mesequipes=equipes_manager($s_joueur);
 											
-						for($i=0;$i<count($mesequipes);$i++) {
+						for($i=0;$i<count((array)$mesequipes);$i++) {
 							if(!participe($mesequipes[$i]['id'],$s_tournois) && equipe_valide($mesequipes[$i]['id'])) {
 								echo "<li class=\"lib\"><a href=\"?page=inscriptions&amp;op=sinscire&amp;id=$s_tournois&amp;equipe=".$mesequipes[$i]['id']."\" onclick=\"return confirm('$strConfirmIncrireTeam');\"><span style=\"color:red\">$strInscrire ".$mesequipes[$i]['tag']."</span></a></li>";
 							}
@@ -128,7 +128,7 @@ if($db->num_rows($res)!=0) {
 			if($modeequipe_tournois == 'E' && !empty($s_joueur)) {
 				$equipes = equipes_joueur($s_joueur);
 	
-				for($i=0;$i<count($equipes);$i++) {
+				for($i=0;$i<count((array)$equipes);$i++) {
 					$p='';
 					$p=poule_participe($equipes[$i]['id'],$s_tournois);
 					if($p) break;

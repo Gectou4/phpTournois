@@ -50,7 +50,7 @@ if (empty($id)) {
 
 
     $db->select("*");
-    $db->from("${dbprefix}news");
+    $db->from("{$dbprefix}news");
     $nb_maxx = 10;
     $db->order_by("id DESC LIMIT 10");
     $res = $db->exec();

@@ -90,7 +90,7 @@ if ($op == "add_news") {
     } else {
         $date = time();
 
-        $db->insert("${dbprefix}news (auteur,titre,contenu,date,icone,icone2,titre_2,contenu_2)");
+        $db->insert("{$dbprefix}news (auteur,titre,contenu,date,icone,icone2,titre_2,contenu_2)");
         $db->values("'$s_joueur','$titre','$contenu','$date','$icone','$icone2','$titre_2','$contenu_2'");
         $db->exec();
 
@@ -124,8 +124,8 @@ elseif ($op == "add_commentaire") {
         $date = time();
         $contenu = remove_XSS($contenu);
 
-        $db->insert("${dbprefix}news_commentaires (auteur,contenu,date,news)");
-        $db->values("'$s_joueur','$contenu','$date',$id");
+        $db->insert("{$dbprefix}news_commentaires (auteur,contenu,date,news)");
+        $db->values("'$s_joueur','$contenu','$date','$id'");
         $db->exec();
 
         /*** redirection ***/
@@ -143,12 +143,12 @@ elseif ($op == "delete_news") {
 
 
     if (is_numeric($id)) {
-        $db->delete("${dbprefix}news");
-        $db->where("id = $id");
+        $db->delete("{$dbprefix}news");
+        $db->where("id = '$id'");
         $db->exec();
 
-        $db->delete("${dbprefix}news_commentaires");
-        $db->where("news = $id");
+        $db->delete("{$dbprefix}news_commentaires");
+        $db->where("news = '$id'");
         $db->exec();
     }
 
@@ -168,8 +168,8 @@ elseif ($op == "delete_commentaire") {
 
     if (is_numeric($id) && is_numeric($news)) {
 
-        $db->delete("${dbprefix}news_commentaires");
-        $db->where("id = $id and news = $news");
+        $db->delete("{$dbprefix}news_commentaires");
+        $db->where("id = '$id' and news = '$news'");
         $db->exec();
     }
 
@@ -190,7 +190,7 @@ elseif ($op == "modify_news") {
     if (is_numeric($id)) {
 
         $db->select("*");
-        $db->from("${dbprefix}news");
+        $db->from("{$dbprefix}news");
         $db->where("id = '$id'");
         $res = $db->exec();
         $news = $db->fetch($res);
@@ -334,14 +334,14 @@ elseif ($op == "do_modify_news") {
         show_erreur_saisie($str);
     } else {
 
-        $db->update("${dbprefix}news");
+        $db->update("{$dbprefix}news");
         $db->set("titre = '$titre'");
         $db->set("contenu = '$contenu'");
         $db->set("icone = '$icone'");
         $db->set("icone2 = '$icone2'");
         $db->set("titre_2 = '$titre_2'");
         $db->set("contenu_2 = '$contenu_2'");
-        $db->where("id = $id");
+        $db->where("id = '$id'");
         $db->exec();
 
         /*** redirection ***/
@@ -365,8 +365,8 @@ elseif ($op == "imprimer") {
     } else {
 
         $db->select("*");
-        $db->from("${dbprefix}news");
-        $db->where("id = $id");
+        $db->from("{$dbprefix}news");
+        $db->where("id = '$id'");
         $res = $db->exec();
         $news = $db->fetch($res);
 
@@ -607,8 +607,8 @@ else {
         $nb_total = nb_news();
 
         $db->select("*");
-        $db->from("${dbprefix}news");
-        $db->order_by("id DESC LIMIT $start,$nb_max");
+        $db->from("{$dbprefix}news");
+        $db->order_by("id DESC LIMIT " . max(0, (int)$start) . "," . max(0, (int)$nb_max));
         $res = $db->exec();
 
         if ($db->num_rows($res) == 0) {
@@ -771,8 +771,8 @@ else {
     else if (is_numeric($id)) {
 
         $db->select("*");
-        $db->from("${dbprefix}news");
-        $db->where("id = $id");
+        $db->from("{$dbprefix}news");
+        $db->where("id = '$id'");
         $res = $db->exec();
         $news = $db->fetch($res);
 
@@ -817,9 +817,9 @@ else {
         $nb_total = nb_news_commentaires($id);
 
         $db->select("*");
-        $db->from("${dbprefix}news_commentaires");
-        $db->where("news = $id");
-        $db->order_by("id ASC LIMIT $start,$nb_max");
+        $db->from("{$dbprefix}news_commentaires");
+        $db->where("news = '$id'");
+        $db->order_by("id ASC LIMIT " . max(0, (int)$start) . "," . max(0, (int)$nb_max));
         $res = $db->exec();
 
         if ($db->num_rows($res) != 0) {

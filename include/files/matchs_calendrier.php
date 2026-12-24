@@ -169,10 +169,10 @@ else {
                 $timestamp2 = mktime(23, 59, 59, $month, ($i + $d), $year);
 
                 $db->select("*");
-                $db->from("${dbprefix}matchs");
+                $db->from("{$dbprefix}matchs");
                 $db->where("(status = 'D' or status = 'A')");
-                $db->where("tournois = $s_tournois");
-                $db->where("(date > $timestamp1 and date < $timestamp2)");
+                $db->where("tournois = '$s_tournois'");
+                $db->where("(date > '$timestamp1' and date < '$timestamp2')");
                 $db->order_by("date");
                 $matchs = $db->exec();
 
@@ -182,8 +182,8 @@ else {
                     if ($modeequipe_tournois == 'E' && !empty($s_joueur)) {
                         $equipes = equipes_joueur($s_joueur);
 
-                        for ($f = 0; $f < count($equipes); $f++) {
-                            if (($equipes[$f][id] == $match->equipe1) || ($equipes[$f][id] == $match->equipe2)) {
+                        for ($f = 0; $f < count((array)$equipes); $f++) {
+                            if (($equipes[$f]['id'] == $match->equipe1) || ($equipes[$f]['id'] == $match->equipe2)) {
                                 echo "<img src=images/next.gif border=0><a href=\"#\" onclick=\"javascript:ouvrir_fenetre('?page=matchs_gestion&op=$op&id=$match->id&header=win','match',$hauteur,500)\">$date - #$match->id</a><br>";
                                 break;
 

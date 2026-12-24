@@ -48,6 +48,7 @@
 						of 19 fields.  Refer to test.php3 for an example of how to get the correct fileds. 
 	
 ********************************************************/
+#[AllowDynamicProperties]
 class phpQStat
 {
     var $game_type = "";
@@ -60,7 +61,7 @@ class phpQStat
     var $rules;
     var $players;
     
-    function phpQStat($game, $host, $do_rules = true, $do_players = true)
+    function __construct($game, $host, $do_rules = true, $do_players = true)
     {
 		if(!$game || !$host) { 
 			$this->server_name="N/A";
@@ -82,7 +83,7 @@ class phpQStat
 		if ($do_rules) $param = $param."-R ";
 		if ($do_players) $param = $param."-P ";
 
-		$param = $param."-".$game." ".$host." -retry 1 -interval 0.1 -timeout 1 -sort F -raw ,,,";
+		$param = $param.escapeshellarg("-".preg_replace("/[^a-z0-9]/i", "", $game))." ".escapeshellarg(ltrim($host, "-"))." -retry 1 -interval 0.1 -timeout 1 -sort F -raw ,,,";
 
 		$resultcode=@exec($param, $result);
 

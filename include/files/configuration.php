@@ -65,7 +65,7 @@ if ($op == "modify") {
 		if (!isset($inscription_joueur_pre) 	 && empty($inscription_joueur_pre))		$inscription_joueur_pre = '0'; 
 		if (!isset($inscription_equipe_pre) 	 && empty($inscription_equipe_pre))		$inscription_equipe_pre = '0'; 
 
-		$db->update("${dbprefix}config");
+		$db->update("{$dbprefix}config");
 		$db->set("support='$support',nomsite='$nomsite',urlsite='$urlsite',logo='$logo',pagestart='$pagestart',emailinscription='$emailinscription',emailcontact='$emailcontact',default_lang='$langue',default_theme='$theme'");
 		$db->set("inscription_joueur='$inscription_joueur',inscription_joueur_email='$inscription_joueur_email',inscription_joueur_pre='$inscription_joueur_pre',inscription_equipe='$inscription_equipe',inscription_equipe_pre='$inscription_equipe_pre',places='$places',reglement='$reglement',decharge='$decharge',information='$information',sponsors='$sponsors',partenaires='$partenaires'");
 		$db->set("galerie='$galerie',download='$download',liens='$liens',forum='$forum',contact='$contact',serveur='$serveur'");
@@ -93,7 +93,7 @@ else {
 	echo "<p class=title>.:: $strConfiguration ::.</p>";
 
 	$db->select("*");
-	$db->from("${dbprefix}config");
+	$db->from("{$dbprefix}config");
 	$db->exec();
 	$configuration = $db->fetch();
 
@@ -127,7 +127,7 @@ else {
 	echo "<tr><td class=titlefiche>$strPageDemarrage :</td>";
 	echo "<td class=textfiche>";
 	echo "<select name=pagestart>";
-	for($i=0;$i<count($tab_pagestart);$i++) {
+	for($i=0;$i<count((array)$tab_pagestart);$i++) {
 		echo '<option value='.$tab_pagestart[$i]['page'];
 		if($tab_pagestart[$i]['page'] == $configuration->pagestart) echo " SELECTED";
 		echo '>'.$tab_pagestart[$i]['nom'];	

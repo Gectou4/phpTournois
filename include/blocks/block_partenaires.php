@@ -41,7 +41,7 @@ global $db,$dbprefix,$config,$s_joueur,$s_theme,$strPartenaires,$strSuite;
 if($config['partenaires']) {
 		
 	$db->select("*");
-	$db->from("${dbprefix}partenaires");
+	$db->from("{$dbprefix}partenaires");
 	$db->order_by("rang LIMIT 5");
 	$partenaires=$db->exec();
 	

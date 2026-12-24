@@ -46,9 +46,9 @@ if (empty($s_joueur)) js_goto("?page=login");
 if ($op == "delete") {
 
     if (is_numeric($id)) {
-        $db->delete("${dbprefix}messages");
-        $db->where("id = $id");
-        $db->where("destinataire = $s_joueur");
+        $db->delete("{$dbprefix}messages");
+        $db->where("id = '$id'");
+        $db->where("destinataire = '$s_joueur'");
         $db->exec();
     }
 
@@ -69,7 +69,7 @@ elseif ($op == "envoi") {
         $erreur = 1;
         $str .= "- " . $strElementsContenuInvalide . "<br>";
     }
-    if (!$destinataire) {
+    if (!is_numeric($destinataire) || !nom_joueur($destinataire)) {
         $erreur = 1;
         $str .= "- " . $strElementsDestinataireInvalide . "<br>";
     }
@@ -80,9 +80,9 @@ elseif ($op == "envoi") {
 
         $date = time();
         $titre = remove_XSS($titre);
-        $contenu = remove_XSS(addslashes($contenu));
+        $contenu = remove_XSS($contenu);
 
-        $db->insert("${dbprefix}messages (emetteur,destinataire,titre,message,date)");
+        $db->insert("{$dbprefix}messages (emetteur,destinataire,titre,message,date)");
         $db->values("'$s_joueur','$destinataire','$titre','$contenu','$date'");
         $db->exec();
 
@@ -96,16 +96,16 @@ elseif ($op == "lire") {
     echo "<p class=title>.:: $strMessagerie ::.</p>";
 
     $db->select("*");
-    $db->from("${dbprefix}messages");
+    $db->from("{$dbprefix}messages");
     $db->where("id = '$id'");
-    $db->where("destinataire = $s_joueur");
+    $db->where("destinataire = '$s_joueur'");
     $res = $db->exec();
     $message = $db->fetch($res);
 
-    $db->update("${dbprefix}messages");
+    $db->update("{$dbprefix}messages");
     $db->set("lu = '1'");
     $db->where("id = '$id'");
-    $db->where("destinataire = $s_joueur");
+    $db->where("destinataire = '$s_joueur'");
     $res = $db->exec();
 
     if ($message) {
@@ -161,9 +161,9 @@ elseif ($op == "ecrire") {
 
     if (isset($message) && is_numeric($message)) {
         $db->select("*");
-        $db->from("${dbprefix}messages");
-        $db->where("id = $message");
-        $db->where("destinataire = $s_joueur");
+        $db->from("{$dbprefix}messages");
+        $db->where("id = '$message'");
+        $db->where("destinataire = '$s_joueur'");
         $res = $db->exec();
         $message = $db->fetch($res);
         $contenu = str_replace("", ">> ", $message->message);
@@ -205,7 +205,7 @@ elseif ($op == "ecrire") {
         echo "<input type=hidden name=destinataire value=\"$destinataire\">" . show_joueur($destinataire);
     } else {
         $db->select("id,pseudo");
-        $db->from("${dbprefix}joueurs");
+        $db->from("{$dbprefix}joueurs");
         $db->where("(etat = 'I' or etat = 'P')");
         $db->order_by("pseudo");
         $joueurs = $db->exec();
@@ -255,8 +255,8 @@ else {
     echo "</form>";
 
     $db->select("*");
-    $db->from("${dbprefix}messages");
-    $db->where("destinataire = $s_joueur");
+    $db->from("{$dbprefix}messages");
+    $db->where("destinataire = '$s_joueur'");
     $db->order_by("id DESC LIMIT 0,10");
     $res = $db->exec();
 

@@ -46,7 +46,7 @@ if ($config['sponsors'] && nb_sponsors() != 0) {
     echo '<div align="center"><marquee onmouseout="this.start()" onmouseover="this.stop()" width="110" scrolldelay="40" scrollamount="1" height="160" direction="up" behavior="scroll">';
 
     $db->select("*");
-    $db->from("${dbprefix}sponsors");
+    $db->from("{$dbprefix}sponsors");
     $db->order_by("rang");
     $sponsors = $db->exec();
 

@@ -47,7 +47,9 @@ $filenameab = 'config.ab.php';
 //
 
 /*** inclusion des globals ***/
+define('PHPT_INSTALL', true);
 include('globals.php');
+include('include/security.inc.php');
 
 /*** chargement de la classe base de donnée ***/
 include("db/mysql.inc.php");
@@ -676,13 +678,13 @@ elseif ($stage == 3) {
         /*** from http://www.php.net/manual/fr/function.mysql-query.php ***/
 
         /* update nom & site*/
-        $db->update("${dbprefix}config");
+        $db->update("{$dbprefix}config");
         $db->set("nomsite='$nomsite',urlsite='$urlsite'");
         $db->exec();
 
         /* update de l'admin */
-        $db->update("${dbprefix}joueurs");
-        $db->set("pseudo='$adminpseudo',passwd=md5('$adminpassword'),email='$adminemail'");
+        $db->update("{$dbprefix}joueurs");
+        $db->set("pseudo='$adminpseudo',passwd='" . phpt_password_hash($adminpassword) . "',email='$adminemail'");
         $db->where('id = 1');
         $db->exec();
 

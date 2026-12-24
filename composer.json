@@ -1,0 +1,14 @@
+{
+    "name": "gectou4/phptournois",
+    "description": "CMS d'aide à l'organisation de tournois de jeux vidéo",
+    "type": "project",
+    "license": "GPL-2.0-or-later",
+    "require": {
+        "php": ">=8.1",
+        "ext-mysqli": "*",
+        "phpmailer/phpmailer": "^7.0"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

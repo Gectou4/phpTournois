@@ -65,17 +65,17 @@ if ($_POST['commandes'] == "oui") {
     $article_pseudo = '' . nom_joueur($s_joueur) . '';
     if ($article_pseudo != "") {
         $c_id = $_POST['commandearticle'];
-        $sqlc3 = "SELECT id FROM ${dbprefix}joueurs WHERE pseudo='$article_pseudo'";
+        $sqlc3 = "SELECT id FROM {$dbprefix}joueurs WHERE pseudo='$article_pseudo'";
         $reqc3 = $db->query($sqlc3) or die('Erreur SQL !<br>' . $sqlc3 . '<br>' . $db->getError());
         while ($datacid3 = $db->fetch_array($reqc3)) {
             $idj = $datacid3['id'];
         }
-        $sqlc2 = "SELECT article_config FROM ${dbprefix}config";
+        $sqlc2 = "SELECT article_config FROM {$dbprefix}config";
         $reqc2 = $db->query($sqlc2) or die('Erreur SQL !<br>' . $sqlc2 . '<br>' . $db->getError());
         while ($datacid = $db->fetch_array($reqc2)) {
             $cid = $datacid['article_config'];
         }
-        $sqlc = "SELECT * FROM ${dbprefix}listarticle WHERE id='$c_id'";
+        $sqlc = "SELECT * FROM {$dbprefix}listarticle WHERE id='$c_id'";
         $reqc = $db->query($sqlc) or die('Erreur SQL !<br>' . $sqlc . '<br>' . $db->getError());
         while ($datac = $db->fetch_array($reqc)) {
             $article_id = $datac['id'];
@@ -83,7 +83,7 @@ if ($_POST['commandes'] == "oui") {
             $article_ingred = $datac['ingred'];
             $article_prix = $datac['prix'];
         }
-        $db->insert("${dbprefix}article (article, pseudo, regle, arrive, ingred, prix, cid, idj)");
+        $db->insert("{$dbprefix}article (article, pseudo, regle, arrive, ingred, prix, cid, idj)");
         $db->values("'$article_article','$article_pseudo','N','N','$article_ingred','$article_prix','$cid', '$idj'");
         $db->exec();
 
@@ -107,7 +107,7 @@ if ($_GET['del'] != "") {
     $del_pseudo = '' . nom_joueur($s_joueur) . '';
     if ($del_pseudo != "") {
         $del_id = $_GET['del'];
-        $sqldel = "DELETE FROM `${dbprefix}article` WHERE id='$del_id'";
+        $sqldel = "DELETE FROM `{$dbprefix}article` WHERE id='$del_id' AND idj='$s_joueur'";
         $reqdel = $db->query($sqldel) or die('Erreur SQL !<br>' . $sqldel . '<br>' . $db->getError());
         //exec(reqdel);
 
@@ -133,12 +133,12 @@ if ($_GET['del'] != "") {
 
 //-----// Formulaire
 $db->select("*");
-$db->from("${dbprefix}listarticle");
+$db->from("{$dbprefix}listarticle");
 $db->order_by('prix');
 $res = $db->exec();
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////
-$sqlst = "SELECT article FROM ${dbprefix}config";
+$sqlst = "SELECT article FROM {$dbprefix}config";
 $reqst = $db->query($sqlst) or die('Erreur SQL !<br>' . $sqlst . '<br>' . $db->getError());
 while ($datast = $db->fetch_array($reqst)) {
     $status = $datast['article'];
@@ -226,13 +226,13 @@ echo "$strAc_euro";
 echo '</b></font></div></td>';
 echo '</tr></form>';
 
-$sqln12 = "SELECT article_config FROM ${dbprefix}config";
+$sqln12 = "SELECT article_config FROM {$dbprefix}config";
 $reqn12 = $db->query($sqln12) or die('Erreur SQL !<br>' . $sqln12 . '<br>' . $db->getError());
 while ($datad12 = $db->fetch_array($reqn12)) {
     $ccid = $datad12['article_config'];
 }
 
-$sqln = "SELECT * FROM ${dbprefix}article ORDER BY id";
+$sqln = "SELECT * FROM {$dbprefix}article ORDER BY id";
 $reqn = $db->query($sqln) or die('Erreur SQL !<br>' . $sqln . '<br>' . $db->getError());
 $i = 0;
 $ok = "no";

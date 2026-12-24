@@ -62,6 +62,20 @@ if (!defined("PHPTOURNOIS_INSTALLED")) {
     die();
 }
 
+if (!isset($op) || !is_string($op)) $op = '';
+if (!isset($page) || !is_string($page)) $page = '';
+
+/** Langue ou thème installé, sinon la valeur par défaut : ces noms servent à inclure des fichiers. */
+function phpt_langue($lang, $defaut = 'francais')
+{
+    return is_string($lang) && preg_match('/^[a-z]+$/', $lang) && is_file("lang/$lang.inc.php") ? $lang : $defaut;
+}
+
+function phpt_theme($theme, $defaut = 'phpTG4')
+{
+    return is_string($theme) && preg_match('/^[a-zA-Z0-9_-]+$/', $theme) && is_file("themes/$theme/theme.php") ? $theme : $defaut;
+}
+
 /*** ouverture de la base de donnees ***/
 $db = new database($dbhost, $dbuser, $dbpass, $dbname, $dbport);
 $db->debug($dbdebug);
@@ -69,7 +83,7 @@ $db->connect();
 
 /*** chargement de la configuration dynamique***/
 $db->select("*");
-$db->from("${dbprefix}config");
+$db->from("{$dbprefix}config");
 $db->exec();
 $config = array_merge($config, $db->fetch_array());
 if (isset($m4url)) $config['m4url'] = $m4url;
@@ -79,20 +93,20 @@ else $config['aburl'] = '';
 
 /*** chargement de la configuration des mods***/
 $db->select("*");
-$db->from("${dbprefix}mods");
+$db->from("{$dbprefix}mods");
 $db->exec();
 $mods = array_merge($mods, $db->fetch_array());
 
 
 /*** compression pour les php > 4.0.4pl1 ***/
 $phpver = phpversion();
-$useragent = (isset($_SERVER["HTTP_USER_AGENT"])) ? $_SERVER["HTTP_USER_AGENT"] : $HTTP_USER_AGENT;
+$useragent = $HTTP_USER_AGENT;
 
 if ($config['gzip'] == 1 && $phpver >= '4.0.4pl1' && (strstr($useragent, 'compatible') || strstr($useragent, 'Gecko')) && extension_loaded('zlib')) {
     ob_start('ob_gzhandler');
 } else {
     ob_start();
-    $config['gzip'] == 0;
+    $config['gzip'] = 0;
 }
 /*** demarrage de la session ***/
 //include('sessions.inc.php');
@@ -102,11 +116,13 @@ include('include/Member.class.php');
 if ($op == 'logout') $logout = true;
 else $logout = false;
 
-$Sess = New Member($_POST['pseudo'], $_POST['passwd'], $_POST['remember'], $logout);
+// Les formulaires de la page « joueurs » (inscription, fiches) ont aussi un pseudo et un mot de passe.
+$connexion = ($page != 'joueurs');
+$Sess = new Member($connexion ? ($_POST['pseudo'] ?? null) : null, $connexion ? ($_POST['passwd'] ?? null) : null, $_POST['remember'] ?? null, $logout);
 
 $s_joueur = $Sess->m_id;
 $getLang = $Sess->getLang();
-$s_lang = $getLang->lang;
+$s_lang = $getLang->lang ?? '';
 
 if ($s_joueur == 0) {
     $s_theme = $config['default_theme'];
@@ -131,36 +147,23 @@ if ($s_joueur == 0) {
 }
 
 $getTournois = $Sess->getTournois();
-$s_tournois = $getTournois->tournois;
+$s_tournois = $getTournois->tournois ?? 0;
 //petit hack
 if (isset($_GET['id_tournois']) && is_numeric($_GET['id_tournois'])) {
-    $s_tournois = $_GET['id_tournois'];
-    $Sess->tournois($_GET['id_tournois'], $Sess->m_id);
+    $s_tournois = (int)$_GET['id_tournois'];
+    $Sess->tournois($s_tournois, $Sess->m_id);
 }
 /*** chargement de la langue ***/
+$s_lang = phpt_langue($s_lang, phpt_langue($config['default_lang']));
 if (isset($_GET['lang'])) {
-    $s_lang = $_GET['lang'];
-    $Sess->lang($_GET['lang'], $s_joueur);
+    $s_lang = phpt_langue($_GET['lang'], $s_lang);
+    $Sess->lang($s_lang, $s_joueur);
 }
-
-if (isset($s_lang)) {
-    include("lang/$s_lang.inc.php");
-} else {
-    include('lang/' . ($config['default_lang'] ?? 'francais') . '.inc.php');
-    $s_lang = $config['default_lang'];
-}
-
-/*** chargement du theme menu ***/
-if (isset($s_theme)) $s_theme = $Sess->theme;
+include("lang/$s_lang.inc.php");
 
 /*** chargement du theme ***/
-if (isset($s_theme) && $s_theme != NULL && $s_theme != '') {
-    include("themes/$s_theme/theme.php");
-} else {
-    include('themes/' . ($config['default_theme'] ?? 'phpTG4') . '/theme.php');
-    //SessionSetVar('s_theme',$config['default_theme']);
-    $s_theme = $config['default_theme'];
-}
+$s_theme = phpt_theme($Sess->theme ?? '', phpt_theme($config['default_theme']));
+include("themes/$s_theme/theme.php");
 
 if (isset($s_tournois) && !empty($s_tournois)) {
 
@@ -205,8 +208,8 @@ if (isset($s_tournois) && !empty($s_tournois)) {
 if ($s_joueur) {
 
     $db->select("id,grade");
-    $db->from("${dbprefix}joueurs");
-    $db->where("id = $s_joueur");
+    $db->from("{$dbprefix}joueurs");
+    $db->where("id = '$s_joueur'");
     $res = $db->exec();
 
 
@@ -322,6 +325,11 @@ if ($s_joueur) {
         if ($page != "banned") {
             js_goto("?page=banned");
         }
+        // js_goto termine le script ; sur la page « banned » elle-même, aucun droit ne subsiste.
+        $grade = array_fill_keys(range('a', 'z'), '');
+        if (!in_array($op, array('', 'logout'), true)) {
+            $op = '';
+        }
     }
 }
 
@@ -343,21 +351,23 @@ $xmlcurtag = "";
 
 
 /*** chargement des parametres du mail ***/
-require('include/class.phpmailer.php');
+require_once 'vendor/autoload.php';
 
-class phpTMailer extends PHPMailer
+class phpTMailer extends PHPMailer\PHPMailer\PHPMailer
 {
-
-    public $WordWrap = 75;
 
     public function __construct()
     {
         global $config;
+        parent::__construct();
+        $this->CharSet = 'UTF-8';
+        $this->WordWrap = 75;
         $this->IsHTML(true);
 
         if ($config['mail'] == 'S' && $config['smtpserver']) {
             $this->IsSMTP();
             $this->Host = $config['smtpserver'];
+            if (getenv('PHPT_SMTP_PORT')) $this->Port = (int)getenv('PHPT_SMTP_PORT');
         }
 
         if ($config['smtpuser'] && $config['smtppassword']) {
@@ -368,7 +378,7 @@ class phpTMailer extends PHPMailer
     }
 }
 
-$config['version'] = "v3.5 G4.3 php7";
+$config['version'] = "v3.5 G4.4 php8.5";
 
 if (!empty($db->winlogstring))
 {

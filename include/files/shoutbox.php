@@ -58,8 +58,8 @@ if ($op == "addshout") {
 
     $date = time();
     $contenu = remove_XSS($contenu);
-    $pseudo = nom_joueur($s_joueur);
-    $sqladd = "INSERT INTO ${dbprefix}shoutbox(pseudo,date,contenu) Values('$pseudo','$date','$contenu')";
+    $pseudo = addslashes((string)nom_joueur($s_joueur));
+    $sqladd = "INSERT INTO {$dbprefix}shoutbox(pseudo,date,contenu) Values('$pseudo','$date','$contenu')";
     $reqadd = $db->query($sqladd);
 
     if ($a == "o") {
@@ -81,7 +81,7 @@ if ($op == "del") {
         js_goto($PHP_SELF);
     }
 
-    $sqldel = "DELETE FROM `${dbprefix}shoutbox` WHERE id='$id'";
+    $sqldel = "DELETE FROM `{$dbprefix}shoutbox` WHERE id='$id'";
     $reqdel = $db->query($sqldel);
     //if a==o
     js_goto("?page=shoutbox&op=archive");
@@ -95,7 +95,7 @@ if ($op == "del") {
 if ($op == "archive") {
 
     $db->select("count(id)");
-    $db->from("${dbprefix}shoutbox");
+    $db->from("{$dbprefix}shoutbox");
     $res = $db->exec();
     $row = $db->fetch_array($res);
     $ptotal = $row[0];
@@ -201,7 +201,7 @@ if ($op == "archive") {
         $desc = "";
     }
     $nbshoutboxpage2 = ($nbshoutboxpage * $shoutlimit2) - $shoutlimit2;
-    $sqlx = "SELECT * FROM ${dbprefix}shoutbox ORDER BY id " . $desc . " LIMIT $nbshoutboxpage2,$shoutlimit2";
+    $sqlx = "SELECT * FROM {$dbprefix}shoutbox ORDER BY id " . $desc . " LIMIT " . max(0, (int)$nbshoutboxpage2) . "," . max(0, (int)$shoutlimit2);
     $reqx = $db->query($sqlx);
 
 
@@ -227,7 +227,7 @@ if ($op == "archive") {
                 echo "<a href=\"?page=shoutbox&op=del&a=o&id=" . $datax['id'] . "\"><img src='images/f.gif' border='0' align=RIGHT /></a>";
             }
 
-            echo "($date) <a href=\"?page=joueurs&id=" . id_joueur($datax['pseudo']) . "\"><b><font class=shoutpseudo>" . $datax['pseudo'] . "</font></b></a> :<br>$contenu</td>";
+            echo "($date) <a href=\"?page=joueurs&id=" . id_joueur(addslashes($datax['pseudo'])) . "\"><b><font class=shoutpseudo>" . $datax['pseudo'] . "</font></b></a> :<br>$contenu</td>";
             echo "</tr>";
             $i2++;
         } else if ($i2 == "2") {
@@ -238,7 +238,7 @@ if ($op == "archive") {
                 echo "<a href=\"?page=shoutbox&op=del&a=o&id=" . $datax['id'] . "\"><img src='images/f.gif' border='0' align=RIGHT /></a>";
             }
 
-            echo "($date)<a href=\"?page=joueurs&id=" . id_joueur($datax['pseudo']) . "\"><b><font class=shoutpseudo>" . $datax['pseudo'] . "</font></b></a> :<br>$contenu</td>";
+            echo "($date)<a href=\"?page=joueurs&id=" . id_joueur(addslashes($datax['pseudo'])) . "\"><b><font class=shoutpseudo>" . $datax['pseudo'] . "</font></b></a> :<br>$contenu</td>";
 
             $i2 = "1";
             echo "</tr>";

@@ -61,8 +61,8 @@ if ($op == "add") {
         show_erreur_saisie($str);
     } else {
 
-        $db->insert("${dbprefix}maps (nom, jeux)");
-        $db->values("'$nom',$jeux");
+        $db->insert("{$dbprefix}maps (nom, jeux)");
+        $db->values("'$nom','$jeux'");
         $db->exec();
 
         /*** redirection ***/
@@ -79,7 +79,7 @@ elseif ($op == "delete") {
     }
 
 
-    $db->delete("${dbprefix}maps");
+    $db->delete("{$dbprefix}maps");
     $db->where("id = '$id'");
     $db->exec();
 
@@ -90,9 +90,9 @@ elseif ($op == "delete") {
  */
 elseif ($op == "list") {
 
-    $db->select("DISTINCT ${dbprefix}maps.nom");
-    $db->from("${dbprefix}maps, ${dbprefix}tournois");
-    $db->where("${dbprefix}maps.jeux = ${dbprefix}tournois.jeux");
+    $db->select("DISTINCT {$dbprefix}maps.nom");
+    $db->from("{$dbprefix}maps, {$dbprefix}tournois");
+    $db->where("{$dbprefix}maps.jeux = {$dbprefix}tournois.jeux");
     //$db->where("${dbprefix}tournois.id = $s_tournois");
     $res1 = $db->exec();
 
@@ -109,9 +109,9 @@ elseif ($op == "list") {
     echo "<tr><td height=8><img src=images/spacer.gif></td></tr>";
     echo "</table>";
 
-    $db->select("${dbprefix}maps.nom");
-    $db->from("${dbprefix}maps, ${dbprefix}tournois");
-    $db->where("${dbprefix}maps.jeux = ${dbprefix}tournois.jeux");
+    $db->select("{$dbprefix}maps.nom");
+    $db->from("{$dbprefix}maps, {$dbprefix}tournois");
+    $db->where("{$dbprefix}maps.jeux = {$dbprefix}tournois.jeux");
     //$db->where("${dbprefix}tournois.id = $s_tournois");
     $db->order_by("rand()");
     $res1 = $db->exec();
@@ -136,10 +136,10 @@ else {
     echo "<tr><td class=title>" . nb_maps() . " $strMaps</td></tr>";
     echo "</table>";
 
-    $db->select("${dbprefix}maps.id, ${dbprefix}maps.nom,sigle,icone");
-    $db->from("${dbprefix}maps, ${dbprefix}jeux");
-    $db->where("${dbprefix}maps.jeux=" . "${dbprefix}jeux.id");
-    $db->order_by("sigle," . "${dbprefix}maps.nom");
+    $db->select("{$dbprefix}maps.id, {$dbprefix}maps.nom,sigle,icone");
+    $db->from("{$dbprefix}maps, {$dbprefix}jeux");
+    $db->where("{$dbprefix}maps.jeux=" . "{$dbprefix}jeux.id");
+    $db->order_by("sigle," . "{$dbprefix}maps.nom");
     $maps = $db->exec();
 
     /** reinit des colonne a 1 ***/
@@ -161,7 +161,7 @@ else {
             echo "<table cellspacing=1 cellpadding=2 border=0>";
             echo "<tr><td class=headerliste>$strJeu</td><td class=headerliste>$strNom</td></tr>";
 
-            for ($j = $i; $j < count($tab_maps); $j = $j + $config['col_maps']) {
+            for ($j = $i; $j < count((array)$tab_maps); $j = $j + $config['col_maps']) {
                 echo "<tr>";
                 echo "<td class=textliste>";
                 if ($tab_maps[$j]->icone) echo "<img src=\"images/jeux/" . $tab_maps[$j]->icone . "\" align=absmiddle> ";
@@ -188,7 +188,7 @@ else {
     echo "<tr><td class=titlefiche>$strNom <font color=red><b>*</b></font> :</td><td class=textfiche><input type=text name=nom></td>";
     echo "<tr><td class=titlefiche>$strJeu <font color=red><b>*</b></font> :</td><td class=textfiche><select name=jeux>";
     $db->select("id, sigle");
-    $db->from("${dbprefix}jeux");
+    $db->from("{$dbprefix}jeux");
     $db->order_by("sigle");
     $db->exec();
     while ($jeux = $db->fetch()) {

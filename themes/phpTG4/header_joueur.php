@@ -164,12 +164,12 @@ if (empty($s_joueur)){
 								
 								$mesequipes=equipes_joueur($s_joueur); 
 								
-								if(count($mesequipes)=="1") {
+								if(count((array)$mesequipes)=="1") {
 									?><td style="text-align: center; width: 25px;" background="themes/phpTG4/images/bck.png" height="26"><a href="?page=equipes&id=<?php echo $mesequipes[0]['id'];?>"><img src="themes/phpTG4/images/myteam.png" alt="my team" border="0" /></a> </td><?php
 								}
-								else if(count($mesequipes)>1) {//  A REVOIR ICI
+								else if(count((array)$mesequipes)>1) {//  A REVOIR ICI
 									
-									for($i=0;$i<count($mesequipes);$i++) {
+									for($i=0;$i<count((array)$mesequipes);$i++) {
 									?><td background="themes/phpTG4/images/bck.png" height="26"><a href="?page=equipes&id=<?php echo $mesequipes[$i]['id'];?>"><img src="themes/phpTG4/images/myteam.png" alt="<?php echo stripslashes($mesequipes[$i]['tag']); ?>" title="<?php echo stripslashes($mesequipes[$i]['tag']); ?>" border="0" /></a> </td><td><font style="color: rgb(204, 204, 204);" size="-2">(<?php echo stripslashes($mesequipes[$i]['tag']); ?>)</font></a>&nbsp; </td>
 									  <?php
 								

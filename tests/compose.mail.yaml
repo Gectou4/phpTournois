@@ -1,0 +1,7 @@
+# Faux serveur de courriel pour tests/equipes.php.
+services:
+  app:
+    environment:
+      PHPT_SMTP_PORT: "1025"
+  mail:
+    image: axllent/mailpit

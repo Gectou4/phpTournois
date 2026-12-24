@@ -1,0 +1,13 @@
+.git
+.gitattributes
+.gitignore
+.dockerignore
+.env
+.env.*
+Dockerfile
+compose.yaml
+compose.override.yaml
+config.php
+g4.g4
+vendor
+**/Thumbs.db

@@ -147,11 +147,11 @@ function create_pics_array($galid)
     }
     closedir($dir);
 
-    if (count($pics) > 0) {
+    if (count((array)$pics) > 0) {
         asort($pics);
         reset($pics);
-        while (list ($key, $val) = each($pics)) {
-            $picsk[count($picsk)] = $key;
+        foreach ($pics as $key => $val) {
+            $picsk[count((array)$picsk)] = $key;
         }
     }
 
@@ -243,12 +243,12 @@ function display_gallery_dir($galid, $picid = 0)
     while ($file = readdir($dir)) {
         // need management for unreadable dirs
         if ($file != "." && $file != ".." && is_dir("$galdir/$file")) {
-            $gals[count($gals)] = $file;
+            $gals[count((array)$gals)] = $file;
         }
     }
 
-    if (count($gals) > 0) sort($gals);
-    $max = count($gals);
+    if (count((array)$gals) > 0) sort($gals);
+    $max = count((array)$gals);
     $counter = 0;
 
     if ($galid || $max) {
@@ -263,7 +263,7 @@ function display_gallery_dir($galid, $picid = 0)
             $arraygal = explode("/", $galid);
             $linkgal = "$arraygal[0]";
 
-            for ($i = 0; $i < count($arraygal); $i++) {
+            for ($i = 0; $i < count((array)$arraygal); $i++) {
                 $labelgal = preg_replace("/_/", " ", $arraygal[$i]);
                 echo "<td><img src=\"images/next.gif\" align=absmidlle></td><td class=titlecategorie><a href=\"?page=galerie&g=$linkgal\">$labelgal</a></td>";
                 $linkgal .= "/" . $arraygal[$i + 1];
@@ -276,7 +276,7 @@ function display_gallery_dir($galid, $picid = 0)
             echo "$strSousCategories :<br>";
             echo "<table cellspacing=0 cellpadding=10 border=0>";
 
-            while (list ($key, $val) = each($gals)) {
+            foreach ($gals as $key => $val) {
 
                 $file = $val;
                 $gallery_name = preg_replace("/_/", " ", $file);
@@ -300,7 +300,7 @@ function display_gallery_dir($galid, $picid = 0)
                 $msg_file = "$galdir/$file/galerie.info";
                 if (check_perms($msg_file)) {
                     echo "<i>$strDescription</i> :";
-                    include_once($msg_file);
+                    echo nl2br(htmlspecialchars((string)file_get_contents($msg_file)));
                 }
                 echo "</td>";
                 echo "</tr></table>";
@@ -326,7 +326,7 @@ function display_pic($galid, $pcid, $start = 1)
 
     $zoom_factors = array(25, 50, 75, 100, 150);
     $pics = create_pics_array($galid);
-    $nb_pics = count($pics);
+    $nb_pics = count((array)$pics);
     $picture_path = $config['gallery_path'] . "/$galid/";
     $picture_name = $pics[$pcid];
     $picture_url = $picture_path . $picture_name;
@@ -351,10 +351,10 @@ function display_pic($galid, $pcid, $start = 1)
 
         echo "<table border=\"0\" cellspacing=5 align=\"center\">";
         // Client side zoom buttons
-        if (count($zoom_factors) > 0) {
+        if (count((array)$zoom_factors) > 0) {
             echo "<tr><td align=\"center\"><A NAME=\"pic\" id=\"id_picture_navi\"></a>";
 
-            for ($i = 0; $i < count($zoom_factors); $i++) {
+            for ($i = 0; $i < count((array)$zoom_factors); $i++) {
                 $new_height = (int)($dim[1] * $zoom_factors[$i] / 100);
                 $new_width = (int)($dim[0] * $zoom_factors[$i] / 100);
                 echo "<input type=\"button\" class=\"action\" value=\" " . $zoom_factors[$i] . "% \" ";
@@ -382,7 +382,7 @@ function display_pic($galid, $pcid, $start = 1)
         echo "<tr>";
         echo "<td align=\"center\" class=\"text2\">";
         if (check_perms($picture_msg)) {
-            include_once($picture_msg);
+            echo nl2br(htmlspecialchars((string)file_get_contents($picture_msg)));
         } else echo "&nbsp;";
         echo "</td>";
         echo "</tr>";
@@ -401,7 +401,7 @@ function display_thumbnails($galid, $picid, $start = 0)
 
     $picspath = $config['gallery_path'] . "/$galid/";
     $pics = create_pics_array($galid);
-    $nbpics = count($pics);
+    $nbpics = count((array)$pics);
 
     if ($nbpics != 0) {
 
@@ -501,11 +501,11 @@ function display_gal($galid, $start = 1)
         $linkgal = "$arraygal[0]"; // to avoid the first "/"
 
         if ($galid) {
-            for ($i = 1; $i < count($arraygal) - 1; $i++) {
+            for ($i = 1; $i < count((array)$arraygal) - 1; $i++) {
                 $linkgal .= "/" . $arraygal[$i];
             }
 
-            if (count($arraygal) == 1) $linkgal = "";
+            if (count((array)$arraygal) == 1) $linkgal = "";
 
             echo "<br><img src=\"images/back.gif\" border=0 align=align=absmiddle> <a href=\"?page=galerie&g=$linkgal\" class=action>$strRetour</a><br>";
         } else
@@ -523,6 +523,8 @@ echo "<p class=title>.:: $strGalerie ::.</p>";
 
 $param_galid = isset($_GET['g']) ? $_GET['g'] : '';
 $param_picid = isset($_GET['p']) ? $_GET['p'] : '';
+$param_galid = phpt_safe_path($param_galid);
+$param_picid = phpt_basename($param_picid);
 $param_page = isset($_GET['start']) ? $_GET['start'] : '';
 
 
@@ -543,7 +545,7 @@ if ($op == "upload") {
     $destination = $config['gallery_path'] . "/$param_galid/";
     $field_filename = trim($uploadc->getFileName("userfile"));
 
-    if ($field_filename && (preg_match("/.jpg$/i", $field_filename) || preg_match("/.png$/", $field_filename) || preg_match("/.gif$/i", $field_filename))) {
+    if ($field_filename && (preg_match('/\.(jpe?g|png|gif)$/i', $field_filename))) {
         if ($uploadc->save($destination, "userfile", true)) {
             is_picture($field_filename, $param_galid);
             js_goto("?page=galerie&g=$param_galid");
@@ -561,11 +563,11 @@ elseif ($op == 'delete') {
 
     /*** verification securite ***/
     //verif_admin_general($s_joueur);
-    if ($grade['a'] != 'a' && $grade['b'] != 'q' && $grade['c'] != 'q') {
+    if ($grade['a'] != 'a' && $grade['b'] != 'b' && $grade['q'] != 'q') {
         js_goto($PHP_SELF);
     }
 
-    $filename = str_replace("/", "", $filename);
+    $filename = phpt_basename($filename);
 
     @unlink($config['gallery_path'] . "/$param_galid/$filename");
     @unlink($config['gallery_path'] . "/$param_galid/_thb_$filename");

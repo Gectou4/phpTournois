@@ -62,8 +62,8 @@ if ($op == "addshout") {
 
     $date = time();
     $contenu = remove_XSS($contenu);
-    $pseudo = nom_joueur($s_joueur);
-    $sqladd = "INSERT INTO ${dbprefix}shoutbox(id,pseudo,date,contenu) Values(null,'$pseudo','$date','$contenu')";
+    $pseudo = addslashes((string)nom_joueur($s_joueur));
+    $sqladd = "INSERT INTO {$dbprefix}shoutbox(id,pseudo,date,contenu) Values(null,'$pseudo','$date','$contenu')";
     $reqadd = $db->query($sqladd);
 
     var_dump($reqadd);
@@ -87,7 +87,7 @@ if ($op == "del") {
         js_goto($PHP_SELF);
     }
 
-    $sqldel = "DELETE FROM `${dbprefix}shoutbox` WHERE id='$id'";
+    $sqldel = "DELETE FROM `{$dbprefix}shoutbox` WHERE id='$id'";
     $reqdel = $db->query($sqldel)   ;
 
     //if ($a=="o") {js_goto("?page=shoutbox&op=archive");}
@@ -126,7 +126,7 @@ if ($config['shoutlimit'] != "" || $config['shoutlimit'] != NULL) {
 } else {
     $shoutlimit = 15;
 }
-$sqlx = "SELECT * FROM ${dbprefix}shoutbox ORDER BY id DESC LIMIT 0,$shoutlimit";
+$sqlx = "SELECT * FROM {$dbprefix}shoutbox ORDER BY id DESC LIMIT 0,$shoutlimit";
 $reqx = $db->query($sqlx);
 
 
@@ -153,7 +153,7 @@ while ($datax = $db->fetch_array($reqx)) {
             echo "<a href=\"index.php?page=shoutbox&op=del&id=" . $datax['id'] . "\" target='_parent'><img src='images/f.gif' border='0' align=RIGHT /></a>";
         }
 
-        echo "($date) <a href=\"index.php?page=joueurs&id=" . id_joueur($datax['pseudo']) . "\" target='_parent'><b><font class=shoutpseudo>" . $datax['pseudo'] . "</font></b></a> :<br>$contenu</td>";
+        echo "($date) <a href=\"index.php?page=joueurs&id=" . id_joueur(addslashes($datax['pseudo'])) . "\" target='_parent'><b><font class=shoutpseudo>" . $datax['pseudo'] . "</font></b></a> :<br>$contenu</td>";
         echo "</tr>";
         $i2++;
     } else if ($i2 == "2") {
@@ -164,7 +164,7 @@ while ($datax = $db->fetch_array($reqx)) {
             echo "<a href=\"index.php?page=shoutbox&op=del&id=" . $datax['id'] . "\" target='_parent'><img src='images/f.gif' border='0' align=RIGHT /></a>";
         }
 
-        echo "($date) <a href=\"index.php?page=joueurs&id=" . id_joueur($datax['pseudo']) . "\" target='_parent'><b><font class=shoutpseudo>" . $datax['pseudo'] . "</font></b></a> :<br>$contenu</td>";
+        echo "($date) <a href=\"index.php?page=joueurs&id=" . id_joueur(addslashes($datax['pseudo'])) . "\" target='_parent'><b><font class=shoutpseudo>" . $datax['pseudo'] . "</font></b></a> :<br>$contenu</td>";
 
         $i2 = "1";
         echo "</tr>";

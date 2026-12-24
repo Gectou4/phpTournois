@@ -67,7 +67,7 @@ if ($op == "add") {
         show_erreur_saisie($str);
     } else {
 
-        $db->insert("${dbprefix}jeux (nom,sigle,icone)");
+        $db->insert("{$dbprefix}jeux (nom,sigle,icone)");
         $db->values("'$nom','$sigle','$icone'");
         $db->exec();
 
@@ -78,11 +78,11 @@ if ($op == "add") {
  * Suppression d'un jeux
  */
 elseif ($op == "delete") {
-    $db->delete("${dbprefix}jeux");
-    $db->where("id = $id");
+    $db->delete("{$dbprefix}jeux");
+    $db->where("id = '$id'");
     $db->exec();
-    $db->delete("${dbprefix}maps");
-    $db->where("jeux = $id");
+    $db->delete("{$dbprefix}maps");
+    $db->where("jeux = '$id'");
     $db->exec();
 
     /*** redirection ***/
@@ -99,7 +99,7 @@ else {
     echo "</table>";
 
     $db->select("*");
-    $db->from("${dbprefix}jeux");
+    $db->from("{$dbprefix}jeux");
     $db->where("id <> 1");
     $db->order_by("sigle");
     $jeux = $db->exec();
@@ -123,7 +123,7 @@ else {
             echo "<table cellspacing=1 cellpadding=2 border=0>";
             echo "<tr><td class=headerliste>$strIcone</td><td class=headerliste>$strSigle</td><td class=headerliste colspan=2>$strNom</td></tr>";
 
-            for ($j = $i; $j < count($tab_jeux); $j = $j + $config['col_jeux']) {
+            for ($j = $i; $j < count((array)$tab_jeux); $j = $j + $config['col_jeux']) {
                 echo "<tr>";
                 echo "<td class=textliste align=center><img src=\"images/jeux/" . $tab_jeux[$j]->icone . "\" border=0></td>";
                 echo "<td class=textliste align=center><b>" . $tab_jeux[$j]->sigle . "</b></td>";

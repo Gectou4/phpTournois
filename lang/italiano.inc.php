@@ -557,7 +557,7 @@ $strIp = 'IP';
 $strIcone = 'Icona';
 $strImage = 'Immagine';
 $strInformations = 'Informazioni';
-$strInscriptionConfirmMessageEmail = 'Grazie per la tua iscrizione a '%nomsite%'.<br><br>Non dimenticarti gli identificatori per il log in:<br>------------------<br> Login : <b>%login%</b><br> Pass: <b>%password%</b><br>------------------<br><br><font color=red>ATTENZIONE: clicca sul link per terminare la tua pre-iscrizione</font>: %link%<br><br>A presto, e buoni frags!!<br><br>Il team.<br><br>';
+$strInscriptionConfirmMessageEmail = 'Grazie per la tua iscrizione a \'%nomsite%\'.<br><br>Non dimenticarti gli identificatori per il log in:<br>------------------<br> Login : <b>%login%</b><br> Pass: <b>%password%</b><br>------------------<br><br><font color=red>ATTENZIONE: clicca sul link per terminare la tua pre-iscrizione</font>: %link%<br><br>A presto, e buoni frags!!<br><br>Il team.<br><br>';
 $strInscriptionConfirmMessage = 'La tua iscrizione ha avuto successo.<br>Riceverai un\' e-mail di conferma che contiene un link di attivazione.<br><br>A presto, e buoni frags!!<br><br>Il team.';
 $strInscriptionConfirmMessageOK = 'La tua iscrizione ha avuto successo.<br><br>Non dimenticarti di inviare la somma di iscrizione<br><br>Puoi connetterti alla tua zona personale e configurare un team se sei il manager<br><br>A presto, e buoni frags!!<br><br>Il team.';
 $strInscriptionConfirmSubjectEmail = '[%nomsite%] Conferma della pre-iscrizione';

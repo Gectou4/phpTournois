@@ -51,7 +51,7 @@ if ($grade['a'] != 'a' && $grade['b'] != 'b' && $grade['t'] != 't' && $grade['u'
 if ($op == "modify") {
 
     // si il y a de maps selectionées
-    if (count($_POST) != 0) {
+    if (count((array)$_POST) != 0) {
 
         foreach ($_POST as $key => $value) {
 
@@ -83,37 +83,37 @@ if ($op == "modify") {
                     /*** mise a jour de la map ***/
                     /*** le record existe ? ***/
                     $db->select("map");
-                    $db->from("${dbprefix}maps_tournois");
-                    $db->where("tournois = $s_tournois");
+                    $db->from("{$dbprefix}maps_tournois");
+                    $db->where("tournois = '$s_tournois'");
                     $db->where("type = '$type'");
-                    if ($type == 'P') $db->where("tour = $tour");
-                    else $db->where("finale = $finale$numero");
-                    $db->where("manche = $i");
+                    if ($type == 'P') $db->where("tour = '$tour'");
+                    else $db->where("finale = '$finale$numero'");
+                    $db->where("manche = '$i'");
                     $res = $db->exec();
 
                     if ($db->num_rows($res) == 0) {
                         if ($map != '') {
-                            $db->insert("${dbprefix}maps_tournois (tournois,type,tour,finale,manche,map)");
-                            if ($type == 'P') $db->values("$s_tournois,'$type',$tour,NULL,$i,'$map'");
-                            else $db->values("$s_tournois,'$type',NULL,$finale$numero,$i,'$map'");
+                            $db->insert("{$dbprefix}maps_tournois (tournois,type,tour,finale,manche,map)");
+                            if ($type == 'P') $db->values("'$s_tournois','$type','$tour',NULL,'$i','$map'");
+                            else $db->values("'$s_tournois','$type',NULL,'$finale$numero','$i','$map'");
                             $db->exec();
                         }
                     } else {
                         if ($map == '') {
-                            $db->delete("${dbprefix}maps_tournois");
-                            $db->where("tournois = $s_tournois");
+                            $db->delete("{$dbprefix}maps_tournois");
+                            $db->where("tournois = '$s_tournois'");
                             $db->where("type = '$type'");
-                            if ($type == 'P') $db->where("tour = $tour");
-                            else $db->where("finale = $finale$numero");
-                            $db->where("manche = $i");
+                            if ($type == 'P') $db->where("tour = '$tour'");
+                            else $db->where("finale = '$finale$numero'");
+                            $db->where("manche = '$i'");
                             $db->exec();
                         } else {
-                            $db->update("${dbprefix}maps_tournois");
+                            $db->update("{$dbprefix}maps_tournois");
                             $db->set("map = '$map'");
-                            $db->where("tournois = $s_tournois");
-                            if ($type == 'P') $db->where("tour = $tour");
-                            else $db->where("finale = $finale$numero");
-                            $db->where("manche = $i");
+                            $db->where("tournois = '$s_tournois'");
+                            if ($type == 'P') $db->where("tour = '$tour'");
+                            else $db->where("finale = '$finale$numero'");
+                            $db->where("manche = '$i'");
                             $db->exec();
                         }
                     }
@@ -122,15 +122,15 @@ if ($op == "modify") {
 
                 /*** mise a jour de maps des matchs ***/
                 $db->select("id");
-                $db->from("${dbprefix}matchs");
-                $db->where("tournois = $s_tournois");
+                $db->from("{$dbprefix}matchs");
+                $db->where("tournois = '$s_tournois'");
                 $db->where("type = '$type'");
-                if ($type == 'P') $db->where("tour = $tour");
-                elseif ($type == 'W') $db->where("finale = $finale");
+                if ($type == 'P') $db->where("tour = '$tour'");
+                elseif ($type == 'W') $db->where("finale = '$finale'");
                 elseif ($type == 'L') {
-                    $db->where("finale = $finale");
-                    if ($numero == 2) $db->where("numero > $finale");
-                    else $db->where("numero <= $finale");
+                    $db->where("finale = '$finale'");
+                    if ($numero == 2) $db->where("numero > '$finale'");
+                    else $db->where("numero <= '$finale'");
                 }
                 $db->where("(status = 'C' OR status = 'A')");
                 $matchs = $db->exec();
@@ -139,8 +139,8 @@ if ($op == "modify") {
 
                     /*** le record existe dans les manches? ***/
                     $db->select("id");
-                    $db->from("${dbprefix}manches");
-                    $db->where("matchi = $match->id");
+                    $db->from("{$dbprefix}manches");
+                    $db->where("matchi = '$match->id'");
                     $db->order_by("id");
                     $res = $db->exec();
 
@@ -157,20 +157,20 @@ if ($op == "modify") {
                         /*** mise a jour de la map dans les manches***/
                         if ($tab_manches[$i - 1] == '') {
                             if ($map != '') {
-                                $db->insert("${dbprefix}manches (matchi,map)");
-                                $db->values("$match->id,'$map'");
+                                $db->insert("{$dbprefix}manches (matchi,map)");
+                                $db->values("'$match->id','$map'");
                                 $db->exec();
                             }
                         } else {
                             if ($map == '') {
-                                $db->delete("${dbprefix}manches");
-                                $db->where("matchi = $match->id");
+                                $db->delete("{$dbprefix}manches");
+                                $db->where("matchi = '$match->id'");
                                 $db->where("id = " . $tab_manches[$i - 1]);
                                 $db->exec();
                             } else {
-                                $db->update("${dbprefix}manches");
+                                $db->update("{$dbprefix}manches");
                                 $db->set("map = '$map'");
-                                $db->where("matchi = $match->id");
+                                $db->where("matchi = '$match->id'");
                                 $db->where("id = " . $tab_manches[$i - 1]);
                                 $db->exec();
                             }
@@ -222,15 +222,15 @@ else {
             for ($j = 1; $j <= $nb_manches_max_tournois; $j++) {
 
                 $db->select("*");
-                $db->from("${dbprefix}maps_tournois");
-                $db->where("tournois = $s_tournois");
+                $db->from("{$dbprefix}maps_tournois");
+                $db->where("tournois = '$s_tournois'");
                 $db->where("type = 'P'");
-                $db->where("tour = $i");
-                $db->where("manche = $j");
+                $db->where("tour = '$i'");
+                $db->where("manche = '$j'");
                 $res = $db->exec();
                 $maptournois = $db->fetch($res);
 
-                echo "<td class=textliste><input type=text name=P${i}_${j} value='$maptournois->map' maxlength=20 size=20> <a href=javascript:ouvrir_fenetre('?page=maps&op=list&input=P${i}_${j}&header=win','maps',100,400)>[...]</a></td>";
+                echo "<td class=textliste><input type=text name=P{$i}_{$j} value='$maptournois->map' maxlength=20 size=20> <a href=javascript:ouvrir_fenetre('?page=maps&op=list&input=P{$i}_{$j}&header=win','maps',100,400)>[...]</a></td>";
             }
             echo "</tr>";
         }
@@ -262,15 +262,15 @@ else {
 
             for ($j = 1; $j <= $nb_manches_max_tournois; $j++) {
                 $db->select("*");
-                $db->from("${dbprefix}maps_tournois");
-                $db->where("tournois = $s_tournois");
+                $db->from("{$dbprefix}maps_tournois");
+                $db->where("tournois = '$s_tournois'");
                 $db->where("type = 'W'");
-                $db->where("finale = $finale");
-                $db->where("manche = $j");
+                $db->where("finale = '$finale'");
+                $db->where("manche = '$j'");
                 $res = $db->exec();
                 $maptournois = $db->fetch($res);
 
-                echo "<td class=textliste><input type=text name=W${finale}_${j} value='$maptournois->map' maxlength=20 size=20> <a href=javascript:ouvrir_fenetre('?page=maps&op=list&input=W${finale}_${j}&header=win','maps',100,400)>[...]</a></td>";
+                echo "<td class=textliste><input type=text name=W{$finale}_{$j} value='$maptournois->map' maxlength=20 size=20> <a href=javascript:ouvrir_fenetre('?page=maps&op=list&input=W{$finale}_{$j}&header=win','maps',100,400)>[...]</a></td>";
             }
             echo "</tr>";
 
@@ -304,15 +304,15 @@ else {
                 for ($j = 1; $j <= $nb_manches_max_tournois; $j++) {
 
                     $db->select("*");
-                    $db->from("${dbprefix}maps_tournois");
-                    $db->where("tournois = $s_tournois");
+                    $db->from("{$dbprefix}maps_tournois");
+                    $db->where("tournois = '$s_tournois'");
                     $db->where("type = 'L'");
-                    $db->where("finale = " . $finale . "1");
-                    $db->where("manche = $j");
+                    $db->where("finale = '$finale1'");
+                    $db->where("manche = '$j'");
                     $res = $db->exec();
                     $maptournois = $db->fetch($res);
 
-                    echo "<td class=textliste><input type=text name=L${finale}1_${j} value='$maptournois->map' maxlength=20 size=20> <a href=javascript:ouvrir_fenetre('?page=maps&op=list&input=L${finale}1_${j}&header=win','maps',100,400)>[...]</a></td>";
+                    echo "<td class=textliste><input type=text name=L{$finale}1_{$j} value='$maptournois->map' maxlength=20 size=20> <a href=javascript:ouvrir_fenetre('?page=maps&op=list&input=L{$finale}1_{$j}&header=win','maps',100,400)>[...]</a></td>";
                 }
                 echo "</tr>";
 
@@ -324,15 +324,15 @@ else {
                 for ($j = 1; $j <= $nb_manches_max_tournois; $j++) {
 
                     $db->select("*");
-                    $db->from("${dbprefix}maps_tournois");
-                    $db->where("tournois=$s_tournois");
+                    $db->from("{$dbprefix}maps_tournois");
+                    $db->where("tournois='$s_tournois'");
                     $db->where("type = 'L'");
-                    $db->where("finale = " . $finale . "2");
-                    $db->where("manche = $j");
+                    $db->where("finale = '$finale2'");
+                    $db->where("manche = '$j'");
                     $res = $db->exec();
                     $maptournois = $db->fetch($res);
 
-                    echo "<td class=textliste><input type=text name=L${finale}2_${j} value='$maptournois->map' maxlength=20 size=20> <a href=javascript:ouvrir_fenetre('?page=maps&op=list&input=L${finale}2_${j}&header=win','maps',100,400)>[...]</a></td>";
+                    echo "<td class=textliste><input type=text name=L{$finale}2_{$j} value='$maptournois->map' maxlength=20 size=20> <a href=javascript:ouvrir_fenetre('?page=maps&op=list&input=L{$finale}2_{$j}&header=win','maps',100,400)>[...]</a></td>";
                 }
                 echo "</tr>";
 
@@ -354,15 +354,15 @@ else {
             for ($j = 1; $j <= $nb_manches_max_tournois; $j++) {
 
                 $db->select("*");
-                $db->from("${dbprefix}maps_tournois");
-                $db->where("tournois=$s_tournois");
+                $db->from("{$dbprefix}maps_tournois");
+                $db->where("tournois='$s_tournois'");
                 $db->where("type = 'W'");
                 $db->where("finale = 0");
-                $db->where("manche = $j");
+                $db->where("manche = '$j'");
                 $res = $db->exec();
                 $maptournois = $db->fetch($res);
 
-                echo "<td class=textliste><input type=text name=W0_${j} value='$maptournois->map' maxlength=20 size=20> <a href=javascript:ouvrir_fenetre('?page=maps&op=list&input=W0_${j}&header=win','maps',100,400)>[...]</a></td>";
+                echo "<td class=textliste><input type=text name=W0_{$j} value='$maptournois->map' maxlength=20 size=20> <a href=javascript:ouvrir_fenetre('?page=maps&op=list&input=W0_{$j}&header=win','maps',100,400)>[...]</a></td>";
             }
 
             echo "</tr></table>";
