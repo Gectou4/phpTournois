@@ -43,9 +43,9 @@ $colarbitre = 1;
 echo "<p class=title>.:: $strarbitre $strPour $nom_tournois::.</p>";
 
 $db->select("tournois,joueur,id,pseudo,email,msn");
-$db->from("${dbprefix}administre, ${dbprefix}joueurs");
-$db->where("${dbprefix}administre.joueur = ${dbprefix}joueurs.id");
-$db->where("tournois = $s_tournois");
+$db->from("{$dbprefix}administre, {$dbprefix}joueurs");
+$db->where("{$dbprefix}administre.joueur = {$dbprefix}joueurs.id");
+$db->where("tournois = '$s_tournois'");
 $db->order_by("pseudo");
 $res = $db->exec();
 
@@ -68,7 +68,7 @@ if ($db->num_rows($res) != 0) {
   echo "<table cellspacing=1 cellpadding=2 border=0>";
   echo "<tr align=\"center\"><td class=headerliste width=120>$strPseudo</td><td class=headerliste width=120>$strEmailContact</td><td class=headerliste width=120>$strMSN</td>";
 
-  for($j=$i;$j<count($tab_arbitre);$j=$j+$colarbitre) {
+  for($j=$i;$j<count((array)$tab_arbitre);$j=$j+$colarbitre) {
     echo "<tr>";
     echo "<td class=textliste align=center>".$tab_arbitre[$j]->pseudo."</td>";
     echo "<td class=textliste align=center><a href='mailto:".$tab_arbitre[$j]->email."'>".$tab_arbitre[$j]->email."</a></td>";

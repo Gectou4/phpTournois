@@ -45,8 +45,8 @@ if ($grade['a']!='a'&&$grade['b']!='b'&&$grade['t']!='t') {js_goto($PHP_SELF);}
  * Ajout d'un administrateur a un tournois
  */
 if ($op == "add") {
-	$db->insert("${dbprefix}administre (tournois,joueur)");
-	$db->values("$id,$joueur");
+	$db->insert("{$dbprefix}administre (tournois,joueur)");
+	$db->values("'$id','$joueur'");
 	$db->exec();
 }
 
@@ -54,9 +54,9 @@ if ($op == "add") {
  * Suppression d'un administration a un tournois
  */
 elseif ($op == "delete") {
-	$db->delete("${dbprefix}administre");
-	$db->where("joueur = $joueur");
-	$db->where("tournois = $id");
+	$db->delete("{$dbprefix}administre");
+	$db->where("joueur = '$joueur'");
+	$db->where("tournois = '$id'");
 	$db->exec();
 }
 
@@ -66,10 +66,10 @@ elseif ($op == "delete") {
  
 echo "<p class=title>.:: $strAdministrateursTournois ::.</p>";
 
-$db->select("${dbprefix}tournois.id,${dbprefix}tournois.nom,sigle,icone");
-$db->from("${dbprefix}tournois,${dbprefix}jeux");
-$db->where("${dbprefix}tournois.jeux = ${dbprefix}jeux.id");
-$db->order_by("${dbprefix}tournois.nom");
+$db->select("{$dbprefix}tournois.id,{$dbprefix}tournois.nom,sigle,icone");
+$db->from("{$dbprefix}tournois,{$dbprefix}jeux");
+$db->where("{$dbprefix}tournois.jeux = {$dbprefix}jeux.id");
+$db->order_by("{$dbprefix}tournois.nom");
 $tournois = $db->exec();
 
 if ($db->num_rows($tournois) != 0) {
@@ -84,15 +84,15 @@ if ($db->num_rows($tournois) != 0) {
 	for($i=0;$i<$config['col_administrateurs'];$i++) {
 		echo "<td>";
 	
-		for($j=$i;$j<count($tab_tournois);$j=$j+$config['col_administrateurs']) {
+		for($j=$i;$j<count((array)$tab_tournois);$j=$j+$config['col_administrateurs']) {
 			echo "<table border=0 cellpadding=0 cellspacing=0 class=bordure1 width=120>";
 			echo "<tr><td>";
 			echo "<table cellspacing=1 cellpadding=2 border=0 width=100%>";
 			echo "<tr><td class=headerliste>";if($tab_tournois[$j]->icone) echo "<img src=\"images/jeux/".$tab_tournois[$j]->icone."\" align=absmiddle>&nbsp;".$tab_tournois[$j]->nom."&nbsp;&nbsp;$strAdmins</td></tr>";
 
 			$db->select("id");
-			$db->from("${dbprefix}joueurs,${dbprefix}administre");
-			$db->where("${dbprefix}joueurs.id = ${dbprefix}administre.joueur");
+			$db->from("{$dbprefix}joueurs,{$dbprefix}administre");
+			$db->where("{$dbprefix}joueurs.id = {$dbprefix}administre.joueur");
 			$db->where("tournois = ".$tab_tournois[$j]->id);
 			$db->order_by("pseudo");
 			$res2 = $db->exec();
@@ -111,7 +111,7 @@ if ($db->num_rows($tournois) != 0) {
 			echo "<select name=joueur>";
 
 			$db->select("pseudo,id");
-			$db->from("	${dbprefix}joueurs");
+			$db->from("	{$dbprefix}joueurs");
 			$db->where("etat <> 'C'");
 			$db->order_by("pseudo");
 			$res2 = $db->exec();

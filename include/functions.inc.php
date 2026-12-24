@@ -45,9 +45,9 @@ function tournois($id)
 
     if (!is_numeric($id)) return;
 
-    $db->select("${dbprefix}tournois.*,sigle,icone");
-    $db->from("${dbprefix}tournois LEFT JOIN ${dbprefix}jeux on (${dbprefix}tournois.jeux = ${dbprefix}jeux.id)");
-    $db->where("${dbprefix}tournois.id = $id");
+    $db->select("{$dbprefix}tournois.*,sigle,icone");
+    $db->from("{$dbprefix}tournois LEFT JOIN {$dbprefix}jeux on ({$dbprefix}tournois.jeux = {$dbprefix}jeux.id)");
+    $db->where("{$dbprefix}tournois.id = '$id'");
     $res = $db->exec();
 
     $tournoi = $db->fetch($res);
@@ -62,8 +62,8 @@ function nom_tournois($id)
     if (!is_numeric($id)) return;
 
     $db->select("nom");
-    $db->from("${dbprefix}tournois");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}tournois");
+    $db->where("id = '$id'");
     $res = $db->exec();
     $tournois = $db->fetch($res);
 
@@ -77,8 +77,8 @@ function jeux_tournois($id)
     if (!is_numeric($id)) return;
 
     $db->select("jeux");
-    $db->from("${dbprefix}tournois");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}tournois");
+    $db->where("id = '$id'");
     $res = $db->exec();
     $tournois = $db->fetch($res);
 
@@ -92,8 +92,8 @@ function status_tournois($id)
     if (!is_numeric($id)) return;
 
     $db->select("status");
-    $db->from("${dbprefix}tournois");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}tournois");
+    $db->where("id = '$id'");
     $res = $db->exec();
     $tournois = $db->fetch($res);
 
@@ -107,8 +107,8 @@ function type_tournois($id)
     if (!is_numeric($id)) return;
 
     $db->select("type");
-    $db->from("${dbprefix}tournois");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}tournois");
+    $db->where("id = '$id'");
     $res = $db->exec();
     $tournois = $db->fetch($res);
 
@@ -122,8 +122,8 @@ function elimination_tournois($id)
     if (!is_numeric($id)) return;
 
     $db->select("elimination");
-    $db->from("${dbprefix}tournois");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}tournois");
+    $db->where("id = '$id'");
     $db->exec();
     $tournois = $db->fetch();
 
@@ -137,8 +137,8 @@ function modescore_tournois($id)
     if (!is_numeric($id)) return;
 
     $db->select("modescore");
-    $db->from("${dbprefix}tournois");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}tournois");
+    $db->where("id = '$id'");
     $db->exec();
     $tournois = $db->fetch();
 
@@ -152,8 +152,8 @@ function modematchscore_tournois($id)
     if (!is_numeric($id)) return;
 
     $db->select("modematchscore");
-    $db->from("${dbprefix}tournois");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}tournois");
+    $db->where("id = '$id'");
     $db->exec();
     $tournois = $db->fetch();
 
@@ -167,8 +167,8 @@ function modeinscription_tournois($id)
     if (!is_numeric($id)) return;
 
     $db->select("modeinscription");
-    $db->from("${dbprefix}tournois");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}tournois");
+    $db->where("id = '$id'");
     $db->exec();
     $tournois = $db->fetch();
 
@@ -182,8 +182,8 @@ function modefichier_tournois($id)
     if (!is_numeric($id)) return;
 
     $db->select("modefichier");
-    $db->from("${dbprefix}tournois");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}tournois");
+    $db->where("id = '$id'");
     $db->exec();
     $tournois = $db->fetch();
 
@@ -198,8 +198,8 @@ function modecommentaire_tournois($id)
     if (!is_numeric($id)) return;
 
     $db->select("modecommentaire");
-    $db->from("${dbprefix}tournois");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}tournois");
+    $db->where("id = '$id'");
     $db->exec();
     $tournois = $db->fetch();
 
@@ -214,8 +214,8 @@ function modeequipe_tournois($id)
     if (!is_numeric($id)) return;
 
     $db->select("modeequipe");
-    $db->from("${dbprefix}tournois");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}tournois");
+    $db->where("id = '$id'");
     $db->exec();
     $tournois = $db->fetch();
 
@@ -229,8 +229,8 @@ function nb_finales_winner($id)
     if (!is_numeric($id)) return 0;
 
     $db->select("winner");
-    $db->from("${dbprefix}tournois");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}tournois");
+    $db->where("id = '$id'");
     $db->exec();
     $tournois = $db->fetch();
 
@@ -244,8 +244,8 @@ function nb_finales_looser($id)
     if (!is_numeric($id)) return 0;
 
     $db->select("looser");
-    $db->from("${dbprefix}tournois");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}tournois");
+    $db->where("id = '$id'");
     $db->exec();
     $tournois = $db->fetch();
 
@@ -259,8 +259,8 @@ function nb_poules($id)
     if (!is_numeric($id)) return 0;
 
     $db->select("poules");
-    $db->from("${dbprefix}tournois");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}tournois");
+    $db->where("id = '$id'");
     $db->exec();
     $tournois = $db->fetch();
 
@@ -275,8 +275,8 @@ function nb_places_tournois($id)
     if (!is_numeric($id)) return 0;
 
     $db->select("places");
-    $db->from("${dbprefix}tournois");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}tournois");
+    $db->where("id = '$id'");
     $db->exec();
     $tournois = $db->fetch();
 
@@ -291,8 +291,8 @@ function nb_manches_max_tournois($id)
     if (!is_numeric($id)) return 0;
 
     $db->select("manchesmax");
-    $db->from("${dbprefix}tournois");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}tournois");
+    $db->where("id = '$id'");
     $db->exec();
     $tournois = $db->fetch();
 
@@ -332,9 +332,9 @@ function participe($participant, $tournois)
     if (!is_numeric($participant) || !is_numeric($tournois)) return 0;
 
     $db->select("tournois");
-    $db->from("${dbprefix}participe");
-    $db->where("equipe = $participant");
-    $db->where("tournois = $tournois");
+    $db->from("{$dbprefix}participe");
+    $db->where("equipe = '$participant'");
+    $db->where("tournois = '$tournois'");
     $res = $db->exec();
 
     return $db->num_rows($res);
@@ -347,9 +347,9 @@ function poule_participe($participant, $tournois)
     if (!is_numeric($participant) || !is_numeric($tournois)) return;
 
     $db->select("poule");
-    $db->from("${dbprefix}participe");
-    $db->where("equipe = $participant");
-    $db->where("tournois = $tournois");
+    $db->from("{$dbprefix}participe");
+    $db->where("equipe = '$participant'");
+    $db->where("tournois = '$tournois'");
     $res = $db->exec();
     $poule = $db->fetch($res);
 
@@ -363,9 +363,9 @@ function status_participe($participant, $tournois)
     if (!is_numeric($participant) || !is_numeric($tournois)) return;
 
     $db->select("status");
-    $db->from("${dbprefix}participe");
-    $db->where("equipe = $participant");
-    $db->where("tournois = $tournois");
+    $db->from("{$dbprefix}participe");
+    $db->where("equipe = '$participant'");
+    $db->where("tournois = '$tournois'");
     $res = $db->exec();
     $status = $db->fetch($res);
 
@@ -379,9 +379,9 @@ function seed($participant, $tournois)
     if (!is_numeric($participant) || !is_numeric($tournois)) return;
 
     $db->select("seed");
-    $db->from("${dbprefix}participe");
-    $db->where("equipe = $participant");
-    $db->where("tournois = $tournois");
+    $db->from("{$dbprefix}participe");
+    $db->where("equipe = '$participant'");
+    $db->where("tournois = '$tournois'");
     $res = $db->exec();
     $seed = $db->fetch($res);
 
@@ -396,9 +396,9 @@ function date_participe($participant, $tournois)
     if (!is_numeric($participant) || !is_numeric($tournois)) return;
 
     $db->select("date");
-    $db->from("${dbprefix}participe");
-    $db->where("equipe = $participant");
-    $db->where("tournois = $tournois");
+    $db->from("{$dbprefix}participe");
+    $db->where("equipe = '$participant'");
+    $db->where("tournois = '$tournois'");
     $res = $db->exec();
     $date = $db->fetch($res);
 
@@ -415,8 +415,8 @@ function nom_joueur($id)
     if (!is_numeric($id)) return;
 
     $db->select("pseudo");
-    $db->from("${dbprefix}joueurs");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}joueurs");
+    $db->where("id = '$id'");
     $res = $db->exec();
     $joueur = $db->fetch($res);
 
@@ -428,7 +428,7 @@ function id_joueur($nom)
     global $db, $dbprefix;
 
     $db->select("id");
-    $db->from("${dbprefix}joueurs");
+    $db->from("{$dbprefix}joueurs");
     $db->where("pseudo = '$nom'");
     $res = $db->exec();
     $joueur = $db->fetch($res);
@@ -442,7 +442,7 @@ function email_exist($email)
     global $db, $dbprefix;
 
     $db->select("id");
-    $db->from("${dbprefix}joueurs");
+    $db->from("{$dbprefix}joueurs");
     $db->where("email = '$email'");
     $res = $db->exec();
     $joueur = $db->fetch($res);
@@ -458,8 +458,8 @@ function nom_equipe($id)
     if (!is_numeric($id)) return 0;
 
     $db->select("nom");
-    $db->from("${dbprefix}equipes");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}equipes");
+    $db->where("id = '$id'");
     $res = $db->exec();
     $equipe = $db->fetch_array($res);
 
@@ -473,8 +473,8 @@ function tag_equipe($id)
     if (!is_numeric($id)) return 0;
 
     $db->select("tag");
-    $db->from("${dbprefix}equipes");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}equipes");
+    $db->where("id = '$id'");
     $res = $db->exec();
     $equipe = $db->fetch_array($res);
 
@@ -486,7 +486,7 @@ function id_equipe($tag)
     global $db, $dbprefix;
 
     $db->select("id");
-    $db->from("${dbprefix}equipes");
+    $db->from("{$dbprefix}equipes");
     $db->where("tag = '$tag'");
     $res = $db->exec();
     $equipe = $db->fetch_array($res);
@@ -502,10 +502,10 @@ function joueur($id)
     if (!is_numeric($id)) return;
 
     $db->select("*");
-    $db->from("${dbprefix}joueurs");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}joueurs");
+    $db->where("id = '$id'");
     $res = $db->exec();
-    $joueur = $db->fetch_array($res);
+    $joueur = $db->fetch($res);
 
     $avatar_img = '';
 
@@ -537,10 +537,10 @@ function equipe($id)
     if (!is_numeric($id)) return;
 
     $db->select("*");
-    $db->from("${dbprefix}equipes");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}equipes");
+    $db->where("id = '$id'");
     $res = $db->exec();
-    $equipe = $db->fetch_array($res);
+    $equipe = $db->fetch($res);
 
     $avatar_img = '';
 
@@ -575,8 +575,8 @@ function equipes_joueur($joueur)
     $equipes = array();
 
     $db->select("distinct id,nom,tag,origine");
-    $db->from("${dbprefix}equipes LEFT JOIN ${dbprefix}appartient on (${dbprefix}equipes.id = ${dbprefix}appartient.equipe)");
-    $db->where("(joueur = $joueur or manager = $joueur)");
+    $db->from("{$dbprefix}equipes LEFT JOIN {$dbprefix}appartient on ({$dbprefix}equipes.id = {$dbprefix}appartient.equipe)");
+    $db->where("(joueur = '$joueur' or manager = '$joueur')");
     $db->order_by('tag');
     $res = $db->exec();
 
@@ -595,8 +595,8 @@ function equipes_manager($joueur)
     $equipes = array();
 
     $db->select("distinct id,nom,tag,origine");
-    $db->from("${dbprefix}equipes");
-    $db->where("manager = $joueur");
+    $db->from("{$dbprefix}equipes");
+    $db->where("manager = '$joueur'");
     $db->order_by('tag');
     $res = $db->exec();
 
@@ -613,10 +613,10 @@ function equipe_appartient($equipe, $joueur, $jeux = '')
     if (!is_numeric($equipe) || !is_numeric($joueur)) return 0;
 
     $db->select("equipe");
-    $db->from("${dbprefix}appartient");
-    $db->where("joueur = $joueur");
-    $db->where("equipe = $equipe");
-    if ($jeux) $db->where("jeux = $jeux");
+    $db->from("{$dbprefix}appartient");
+    $db->where("joueur = '$joueur'");
+    $db->where("equipe = '$equipe'");
+    if ($jeux) $db->where("jeux = '$jeux'");
     $res = $db->exec();
 
     if ($db->num_rows($res) != 0) return 1;
@@ -630,10 +630,10 @@ function equipe_manager($equipe, $joueur)
     if (!is_numeric($equipe) || !is_numeric($joueur)) return 0;
 
     $db->select("id");
-    $db->from("${dbprefix}equipes");
-    $db->where("manager = $joueur");
+    $db->from("{$dbprefix}equipes");
+    $db->where("manager = '$joueur'");
     $db->where("manager <> 0");
-    $db->where("id = $equipe");
+    $db->where("id = '$equipe'");
     $res = $db->exec();
 
     return $db->num_rows($res);;
@@ -646,8 +646,8 @@ function joueur_inscrit($id)
     if (!is_numeric($id)) return 0;
 
     $db->select("id");
-    $db->from("${dbprefix}joueurs");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}joueurs");
+    $db->where("id = '$id'");
     $db->where("etat = 'I'");
     $db->exec();
     $res = $db->exec();
@@ -662,7 +662,7 @@ function equipe_valide($id)
     if (!is_numeric($id)) return 0;
 
     $db->select("id");
-    $db->from("${dbprefix}equipes");
+    $db->from("{$dbprefix}equipes");
     $db->where("id = '$id'");
     $db->where("etat = 'V'");
     $db->exec();
@@ -678,7 +678,7 @@ function newseur($id)
     if (!is_numeric($id)) return 0;
 
     $db->select("id");
-    $db->from("${dbprefix}joueurs");
+    $db->from("{$dbprefix}joueurs");
     $db->where("id = '$id'");
     $db->where("newseur = 'O'");
     $res = $db->exec();
@@ -915,7 +915,7 @@ function show_match_finale($id, $op = '')
     global $db, $dbprefix, $s_joueur;
     global $strCache, $strActif, $strEnCours, $strValidation, $strConflit, $strTermine, $grade;
 
-    $match = match($id);
+    $match = get_match($id);
 
     /*** verification securite ***/
     //if($op=='admin') verif_admin_tournois($s_joueur,$match->tournois);
@@ -1021,7 +1021,7 @@ function show_match_finale_exp($id, $op = '')
 {
     global $s_joueur, $strCache, $strActif, $strEnCours, $strValidation, $strConflit, $strTermine, $grade;
 
-    $match = (object) match($id);
+    $match = (object) get_match($id);
     /*** récupération des infos ***/
     $seed1 = seed($match->equipe1, $match->tournois);
     $seed2 = seed($match->equipe2, $match->tournois);
@@ -1111,12 +1111,12 @@ function show_match_finale_exp($id, $op = '')
     return $ret_exp;
 }
 
-function show_match_lastresult($id, $op = '', $class)
+function show_match_lastresult($id, $op, $class)
 {
     global $db, $dbprefix, $s_joueur, $strVS, $strScore, $strMap;
     global $strCache, $strActif, $strEnCours, $strValidation, $strConflit, $strTermine;
 
-    $match = match($id);
+    $match = get_match($id);
     if (!$match) return;
 
 
@@ -1178,7 +1178,7 @@ function show_match_poule($id, $op = '')
     global $db, $dbprefix, $s_joueur, $strVS, $strScore, $strMap;
     global $strCache, $strActif, $strEnCours, $strValidation, $strConflit, $strTermine, $grade;
 
-    $match = match($id);
+    $match = get_match($id);
     if (!$match) return;
 
     /*** verification securite ***/
@@ -1257,7 +1257,7 @@ function show_match_poule($id, $op = '')
         if ($match->status == 'A') {
             $manches = manches($match->id);
 
-            for ($i = 0; $i < count($manches); $i++) {
+            for ($i = 0; $i < count((array)$manches); $i++) {
                 if ($manches[$i]->map) {
                     $map .= $manches[$i]->map . ',';
                 }
@@ -1358,7 +1358,7 @@ function steam_checking($idsteam)
 
 
     $db->select("steam");
-    $db->from("${dbprefix}joueurs");
+    $db->from("{$dbprefix}joueurs");
     $db->where("steam = '$idsteam'");
     $res = $db->exec();
 
@@ -1374,8 +1374,8 @@ function admin_general($id)
     if (!is_numeric($id)) return 0;
 
     $db->select("id");
-    $db->from("${dbprefix}joueurs");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}joueurs");
+    $db->where("id = '$id'");
     $db->where("admin = 'O'");
     $res = $db->exec();
 
@@ -1389,8 +1389,8 @@ function modo($id)
     if (!is_numeric($id)) return 0;
 
     $db->select("id");
-    $db->from("${dbprefix}joueurs");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}joueurs");
+    $db->where("id = '$id'");
     $db->where("modo = 'O'");
     $res = $db->exec();
 
@@ -1403,12 +1403,12 @@ function admin_news($id, $news)
 
     if (!is_numeric($id) || !is_numeric($news)) return 0;
 
-    $db->select("${dbprefix}joueurs.id");
-    $db->from("${dbprefix}joueurs, ${dbprefix}news");
-    $db->where("${dbprefix}joueurs.id = $id");
-    $db->where("${dbprefix}news.id = $news");
+    $db->select("{$dbprefix}joueurs.id");
+    $db->from("{$dbprefix}joueurs, {$dbprefix}news");
+    $db->where("{$dbprefix}joueurs.id = '$id'");
+    $db->where("{$dbprefix}news.id = '$news'");
     $db->where("newseur = 'O'");
-    $db->where("${dbprefix}joueurs.id = ${dbprefix}news.auteur");
+    $db->where("{$dbprefix}joueurs.id = {$dbprefix}news.auteur");
     $res = $db->exec();
 
     return $db->num_rows($res);
@@ -1421,9 +1421,9 @@ function admin_tournois($id, $tournois)
     if (!is_numeric($id) || !is_numeric($tournois)) return 0;
 
     $db->select("joueur");
-    $db->from("${dbprefix}administre");
-    $db->where("joueur = $id");
-    $db->where("tournois = $tournois");
+    $db->from("{$dbprefix}administre");
+    $db->where("joueur = '$id'");
+    $db->where("tournois = '$tournois'");
     $res = $db->exec();
 
     return $db->num_rows($res);
@@ -1432,7 +1432,7 @@ function admin_tournois($id, $tournois)
 /**** MATCHSS **********************************/
 
 
-function match($id)
+function get_match($id)
 {
     global $db, $dbprefix;
 
@@ -1442,10 +1442,10 @@ function match($id)
     //roundaverage pur R
     //roundaverage + fragaverage RF
 
-    $db->select("${dbprefix}matchs.*, ${dbprefix}manches.status as manchestatus, ${dbprefix}manches.score1 as score1, ${dbprefix}manches.score2 as score2");
-    $db->from("${dbprefix}matchs LEFT JOIN ${dbprefix}manches ON (${dbprefix}matchs.id = ${dbprefix}manches.matchi)");
-    $db->where("${dbprefix}matchs.id = $id");
-    $db->order_by("${dbprefix}manches.id");
+    $db->select("{$dbprefix}matchs.*, {$dbprefix}manches.status as manchestatus, {$dbprefix}manches.score1 as score1, {$dbprefix}manches.score2 as score2");
+    $db->from("{$dbprefix}matchs LEFT JOIN {$dbprefix}manches ON ({$dbprefix}matchs.id = {$dbprefix}manches.matchi)");
+    $db->where("{$dbprefix}matchs.id = '$id'");
+    $db->order_by("{$dbprefix}manches.id");
     $res = $db->exec();
 
     $score1 = $score2 = $frags1 = $frags2 = $score1_manche = $score2_manche = 0;
@@ -1484,6 +1484,8 @@ function match($id)
         }
     }
 
+    if (empty($match)) return null;
+
     $match->modematchscore = $modematchscore;
     $match->score1 = $score1;
     $match->score2 = $score2;
@@ -1502,8 +1504,8 @@ function status_match($id)
     if (!is_numeric($id)) return;
 
     $db->select("status");
-    $db->from("${dbprefix}matchs");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}matchs");
+    $db->where("id = '$id'");
     $res = $db->exec();
     $match = $db->fetch($res);
 
@@ -1517,8 +1519,8 @@ function manches($id)
     if (!is_numeric($id)) return;
 
     $db->select("*");
-    $db->from("${dbprefix}manches");
-    $db->where("matchi = $id");
+    $db->from("{$dbprefix}manches");
+    $db->where("matchi = '$id'");
     $db->order_by("id");
     $res = $db->exec();
 
@@ -1535,8 +1537,8 @@ function manche_active($id)
     if (!is_numeric($id)) return;
 
     $db->select("*");
-    $db->from("${dbprefix}manches");
-    $db->where("matchi = $id");
+    $db->from("{$dbprefix}manches");
+    $db->where("matchi = '$id'");
     $db->where("status = 'A'");
     $db->exec();
     $mancheactive = $db->fetch();
@@ -1551,8 +1553,8 @@ function manche_premier($id)
     if (!is_numeric($id)) return;
 
     $db->select("*");
-    $db->from("${dbprefix}manches");
-    $db->where("matchi = $id");
+    $db->from("{$dbprefix}manches");
+    $db->where("matchi = '$id'");
     $db->order_by("id");
     $db->limit(0, 1);
     $db->exec();
@@ -1569,9 +1571,9 @@ function manche_suivante($id, $mancheid)
     if (!is_numeric($id) || !is_numeric($mancheid)) return;
 
     $db->select("*");
-    $db->from("${dbprefix}manches");
-    $db->where("matchi = $id");
-    $db->where("id > $mancheid");
+    $db->from("{$dbprefix}manches");
+    $db->where("matchi = '$id'");
+    $db->where("id > '$mancheid'");
     $db->limit(0, 1);
     $db->exec();
     $nextmanche = $db->fetch();
@@ -1586,9 +1588,9 @@ function nb_manches($id)
 
     if (!is_numeric($id)) return 0;
 
-    $db->select("count(${dbprefix}matchs.id) as nb");
-    $db->from("${dbprefix}matchs LEFT JOIN ${dbprefix}manches ON (${dbprefix}matchs.id = ${dbprefix}manches.matchi)");
-    $db->where("${dbprefix}matchs.id = $id");
+    $db->select("count({$dbprefix}matchs.id) as nb");
+    $db->from("{$dbprefix}matchs LEFT JOIN {$dbprefix}manches ON ({$dbprefix}matchs.id = {$dbprefix}manches.matchi)");
+    $db->where("{$dbprefix}matchs.id = '$id'");
     $db->exec();
     $manches = $db->fetch();
 
@@ -1602,8 +1604,8 @@ function match_finales($id)
     global $db, $dbprefix;
 
     $db->select("finale");
-    $db->from("${dbprefix}matchs");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}matchs");
+    $db->where("id = '$id'");
     $db->where("finale is not null");
     $db->exec();
 
@@ -1616,8 +1618,8 @@ function no_finale($id)
     global $db, $dbprefix;
 
     $db->select("finale");
-    $db->from("${dbprefix}matchs");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}matchs");
+    $db->where("id = '$id'");
     $db->exec();
     $match = $db->fetch();
 
@@ -1630,8 +1632,8 @@ function no_match($id)
     global $db, $dbprefix;
 
     $db->select("numero");
-    $db->from("${dbprefix}matchs");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}matchs");
+    $db->where("id = '$id'");
     $db->exec();
     $match = $db->fetch();
 
@@ -1644,11 +1646,11 @@ function id_match_finale($type, $finale, $numero, $tournois, $op = '', $status =
     global $db, $dbprefix;
 
     $db->select("id");
-    $db->from("${dbprefix}matchs");
+    $db->from("{$dbprefix}matchs");
     $db->where("type = '$type'");
-    $db->where("finale = $finale");
-    $db->where("numero = $numero");
-    $db->where("tournois = $tournois");
+    $db->where("finale = '$finale'");
+    $db->where("numero = '$numero'");
+    $db->where("tournois = '$tournois'");
     if ($status == 'T') $db->where("status = 'T'");
     if ($status == 'D') $db->where("status = 'D'");
     if ($status == 'A') $db->where("status = 'A'");
@@ -1665,11 +1667,11 @@ function id_match_poule($poule, $tour, $tournois, $op = '', $status = '')
     global $db, $dbprefix;
 
     $db->select("id");
-    $db->from("${dbprefix}matchs");
+    $db->from("{$dbprefix}matchs");
     $db->where("type = 'P'");
-    $db->where("poule = $poule");
-    $db->where("tour = $tour");
-    $db->where("tournois = $tournois");
+    $db->where("poule = '$poule'");
+    $db->where("tour = '$tour'");
+    $db->where("tournois = '$tournois'");
     if ($status == 'T') $db->where("status = 'T'");
     if ($status == 'D') $db->where("status = 'D'");
     if ($status == 'A') $db->where("status = 'A'");
@@ -1691,8 +1693,8 @@ function type_match($id)
     global $db, $dbprefix;
 
     $db->select("type");
-    $db->from("${dbprefix}matchs");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}matchs");
+    $db->where("id = '$id'");
     $db->exec();
     $match = $db->fetch();
 
@@ -1704,7 +1706,7 @@ function equipe_gagnante($id)
     global $db, $dbprefix;
     $perdant = 0;
 
-    $match = match($id);
+    $match = get_match($id);
 
     if ($match->statusequipe == "F1" || $match->statusequipe == "D1") $perdant = 1;
     elseif ($match->statusequipe == "F2" || $match->statusequipe == "D2") $perdant = 2;
@@ -1740,7 +1742,7 @@ function equipe_perdante($id)
     global $db, $dbprefix;
     $perdant = 0;
 
-    $match = match($id);
+    $match = get_match($id);
 
     if ($match->statusequipe == "F1" || $match->statusequipe == "D1") $perdant = 1;
     elseif ($match->statusequipe == "F2" || $match->statusequipe == "D2") $perdant = 2;
@@ -1778,8 +1780,8 @@ function match_fini($id)
     if (!$id) return 0;
 
     $db->select("id");
-    $db->from("${dbprefix}matchs");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}matchs");
+    $db->where("id = '$id'");
     $db->where("status='T'");
     $db->exec();
 
@@ -1834,9 +1836,9 @@ function calcul_finales($id)
                     $next_id = id_match_finale('W', $next_finale, $next_no, $s_tournois, 'admin');
                     //echo "next id: $next_id<BR><BR>";
 
-                    $db->update("${dbprefix}matchs");
-                    $db->set("equipe$next_pos = $equipe_g");
-                    $db->where("id = $next_id");
+                    $db->update("{$dbprefix}matchs");
+                    $db->set("equipe$next_pos = '$equipe_g'");
+                    $db->where("id = '$next_id'");
                     $db->exec();
                 }
 
@@ -1856,10 +1858,10 @@ function calcul_finales($id)
                     $next_id = id_match_finale('L', $next_finale, $next_no, $s_tournois, 'admin');
                     //echo "next id: $next_id<BR><BR>";
 
-                    $db->update("${dbprefix}matchs");
-                    $db->set("equipe$next_pos = $equipe_p");
+                    $db->update("{$dbprefix}matchs");
+                    $db->set("equipe$next_pos = '$equipe_p'");
                     if ($forfait_perdant) $db->set("statusequipe = 'F$next_pos'");
-                    $db->where("id = $next_id");
+                    $db->where("id = '$next_id'");
                     $db->exec();
                 } // pour les matchs perdants du winner autre que le 1er tour
                 elseif ($modeelimination_tournois == 'D' && $n_finale < $nb_finales_looser_tournois && $n_finale != 0) {
@@ -1876,10 +1878,10 @@ function calcul_finales($id)
                     $next_id = id_match_finale('L', $next_finale, $next_no, $s_tournois, 'admin');
                     //echo "next id: $next_id<BR><BR>";
 
-                    $db->update("${dbprefix}matchs");
-                    $db->set("equipe$next_pos = $equipe_p");
+                    $db->update("{$dbprefix}matchs");
+                    $db->set("equipe$next_pos = '$equipe_p'");
                     if ($forfait_perdant) $db->set("statusequipe = 'F$next_pos'");
-                    $db->where("id = $next_id");
+                    $db->where("id = '$next_id'");
                     $db->exec();
                 }
             } // le match est un match du looser
@@ -1902,9 +1904,9 @@ function calcul_finales($id)
                         $next_id = id_match_finale('L', $next_finale, $next_no, $s_tournois, 'admin');
                         //echo "next id: $next_id<BR><BR>";
 
-                        $db->update("${dbprefix}matchs");
-                        $db->set("equipe$next_pos = $equipe_g");
-                        $db->where("id = $next_id");
+                        $db->update("{$dbprefix}matchs");
+                        $db->set("equipe$next_pos = '$equipe_g'");
+                        $db->where("id = '$next_id'");
                         $db->exec();
                     } // si c le 2e tour
                     else {
@@ -1922,9 +1924,9 @@ function calcul_finales($id)
                         $next_id = id_match_finale('L', $next_finale, $next_no, $s_tournois, 'admin');
                         //echo "next id: $next_id<BR><BR>";
 
-                        $db->update("${dbprefix}matchs");
-                        $db->set("equipe$next_pos = $equipe_g");
-                        $db->where("id = $next_id");
+                        $db->update("{$dbprefix}matchs");
+                        $db->set("equipe$next_pos = '$equipe_g'");
+                        $db->where("id = '$next_id'");
                         $db->exec();
                     }
                 } // finale du looser (pour la remontéé en winner)
@@ -1941,9 +1943,9 @@ function calcul_finales($id)
                     $next_id = id_match_finale('W', $next_finale, $next_no, $s_tournois, 'admin');
                     //echo "next id: $next_id<BR><BR>";
 
-                    $db->update("${dbprefix}matchs");
-                    $db->set("equipe$next_pos = $equipe_g");
-                    $db->where("id = $next_id");
+                    $db->update("{$dbprefix}matchs");
+                    $db->set("equipe$next_pos = '$equipe_g'");
+                    $db->where("id = '$next_id'");
                     $db->exec();
                 }
             }
@@ -1958,9 +1960,9 @@ function utilise_serveur($serveur, $tournois)
     global $db, $dbprefix;
 
     $db->select("serveur");
-    $db->from("${dbprefix}serveurs_tournois");
-    $db->where("serveur = $serveur");
-    $db->where("tournois = $tournois");
+    $db->from("{$dbprefix}serveurs_tournois");
+    $db->where("serveur = '$serveur'");
+    $db->where("tournois = '$tournois'");
     $db->exec();
 
     return $db->num_rows();
@@ -1974,7 +1976,7 @@ function nb_joueurs()
     global $db, $dbprefix;
 
     $db->select("count(id) as nb");
-    $db->from("${dbprefix}joueurs");
+    $db->from("{$dbprefix}joueurs");
     $db->where("(etat='I' or  etat='P')");
     $db->exec();
     $joueurs = $db->fetch();
@@ -1986,7 +1988,7 @@ function nb_joueurs_total($op)
     global $db, $dbprefix;
 
     $db->select("count(id) as nb");
-    $db->from("${dbprefix}joueurs");
+    $db->from("{$dbprefix}joueurs");
     if ($op != 'admin') $db->where("(etat='I' or  etat='P')");
     $db->exec();
     $joueurs = $db->fetch();
@@ -1999,7 +2001,7 @@ function nb_joueurs_inscrit()
     global $db, $dbprefix;
 
     $db->select("count(id) as nb");
-    $db->from("${dbprefix}joueurs");
+    $db->from("{$dbprefix}joueurs");
     $db->where("etat='I'");
     $db->exec();
     $joueurs = $db->fetch();
@@ -2012,7 +2014,7 @@ function nb_joueurs_preinscrit()
     global $db, $dbprefix;
 
     $db->select("count(id) as nb");
-    $db->from("${dbprefix}joueurs");
+    $db->from("{$dbprefix}joueurs");
     $db->where("etat='P'");
     $db->exec();
     $joueurs = $db->fetch();
@@ -2025,7 +2027,7 @@ function nb_equipes()
     global $db, $dbprefix;
 
     $db->select("count(id) as nb");
-    $db->from("${dbprefix}equipes");
+    $db->from("{$dbprefix}equipes");
     $db->where("(etat='A' or  etat='V')");
     $db->exec();
     $equipes = $db->fetch();
@@ -2037,7 +2039,7 @@ function nb_equipes_total($op)
     global $db, $dbprefix;
 
     $db->select("count(id) as nb");
-    $db->from("${dbprefix}equipes");
+    $db->from("{$dbprefix}equipes");
     if ($op != 'admin') $db->where("etat='A' or  etat='V'");
     $db->exec();
     $equipes = $db->fetch();
@@ -2049,7 +2051,7 @@ function nb_equipes_attente()
     global $db, $dbprefix;
 
     $db->select("count(id) as nb");
-    $db->from("${dbprefix}equipes");
+    $db->from("{$dbprefix}equipes");
     $db->where("etat='A'");
     $db->exec();
     $equipes = $db->fetch();
@@ -2062,7 +2064,7 @@ function nb_equipes_valide()
     global $db, $dbprefix;
 
     $db->select("count(id) as nb");
-    $db->from("${dbprefix}equipes");
+    $db->from("{$dbprefix}equipes");
     $db->where("etat='V'");
     $db->exec();
     $equipes = $db->fetch();
@@ -2075,7 +2077,7 @@ function nb_tournois()
     global $db, $dbprefix;
 
     $db->select("count(id) as nb");
-    $db->from("${dbprefix}tournois");
+    $db->from("{$dbprefix}tournois");
     $db->exec();
     $tournois = $db->fetch();
     return $tournois->nb;
@@ -2087,7 +2089,7 @@ function nb_maps()
     global $db, $dbprefix;
 
     $db->select("count(id) as nb");
-    $db->from("${dbprefix}maps");
+    $db->from("{$dbprefix}maps");
     $db->exec();
     $maps = $db->fetch();
     return $maps->nb;
@@ -2099,7 +2101,7 @@ function nb_jeux()
     global $db, $dbprefix;
 
     $db->select("count(id) as nb");
-    $db->from("${dbprefix}jeux");
+    $db->from("{$dbprefix}jeux");
     $db->exec();
     $jeux = $db->fetch();
     return $jeux->nb;
@@ -2111,8 +2113,8 @@ function nb_membres($id)
     global $db, $dbprefix;
 
     $db->select("count(id) as nb");
-    $db->from("${dbprefix}joueurs");
-    $db->where("equipe = $id");
+    $db->from("{$dbprefix}joueurs");
+    $db->where("equipe = '$id'");
     $db->exec();
     $joueurs = $db->fetch();
     return $joueurs->nb;
@@ -2124,7 +2126,7 @@ function nb_serveurs()
     global $db, $dbprefix;
 
     $db->select("count(id) as nb");
-    $db->from("${dbprefix}serveurs");
+    $db->from("{$dbprefix}serveurs");
     $db->exec();
     $serveurs = $db->fetch();
     return $serveurs->nb;
@@ -2135,8 +2137,8 @@ function nb_serveurs_tournois($tournois)
     global $db, $dbprefix;
 
     $db->select("count(serveur) as nb");
-    $db->from("${dbprefix}serveurs_tournois");
-    $db->where("tournois = $tournois");
+    $db->from("{$dbprefix}serveurs_tournois");
+    $db->where("tournois = '$tournois'");
     $db->exec();
     $serveurs = $db->fetch();
     return $serveurs->nb;
@@ -2147,8 +2149,8 @@ function nb_serveurs_jeu($id)
     global $db, $dbprefix;
 
     $db->select("count(DISTINCT jeux) as nb");
-    $db->from("${dbprefix}serveurs");
-    $db->where("jeux = $id");
+    $db->from("{$dbprefix}serveurs");
+    $db->where("jeux = '$id'");
     $db->group_by("jeux");
     $db->exec();
     $serveur = $db->fetch();
@@ -2161,8 +2163,8 @@ function nb_inscrits_tournois($id)
     global $db, $dbprefix;
 
     $db->select("count(equipe) as nb");
-    $db->from("${dbprefix}participe");
-    $db->where("tournois = $id");
+    $db->from("{$dbprefix}participe");
+    $db->where("tournois = '$id'");
     $db->exec();
     $equipes = $db->fetch();
     return $equipes->nb;
@@ -2173,9 +2175,9 @@ function nb_encours($id)
     global $db, $dbprefix;
 
     $db->select("count(id) as nb");
-    $db->from("${dbprefix}matchs");
+    $db->from("{$dbprefix}matchs");
     $db->where("status = 'D'");
-    $db->where("tournois = $id");
+    $db->where("tournois = '$id'");
     $db->exec();
     $matchs = $db->fetch();
     return $matchs->nb;
@@ -2187,11 +2189,11 @@ function nb_tours_termine($poule, $id)
     global $db, $dbprefix;
 
     $db->select("count(distinct tour) as nb");
-    $db->from("${dbprefix}matchs");
-    $db->where("poule = $poule");
+    $db->from("{$dbprefix}matchs");
+    $db->where("poule = '$poule'");
     $db->where("type = 'P'");
     $db->where("status = 'T'");
-    $db->where("tournois = $id");
+    $db->where("tournois = '$id'");
     $db->exec();
     $poules = $db->fetch();
     return $poules->nb;
@@ -2202,10 +2204,10 @@ function nb_tours($poule, $id)
     global $db, $dbprefix;
 
     $db->select("count(distinct tour) as nb");
-    $db->from("${dbprefix}matchs");
-    $db->where("poule = $poule");
+    $db->from("{$dbprefix}matchs");
+    $db->where("poule = '$poule'");
     $db->where("type = 'P'");
-    $db->where("tournois = $id");
+    $db->where("tournois = '$id'");
     $db->exec();
     $poules = $db->fetch();
     return $poules->nb;
@@ -2216,9 +2218,9 @@ function nb_tours_max($id)
     global $db, $dbprefix;
 
     $db->select("count(distinct tour) as nb");
-    $db->from("${dbprefix}matchs");
+    $db->from("{$dbprefix}matchs");
     $db->where("type = 'P'");
-    $db->where("tournois = $id");
+    $db->where("tournois = '$id'");
     $db->exec();
     $res = $db->fetch();
     return $res->nb;
@@ -2229,9 +2231,9 @@ function nb_equipes_poule($poule, $id)
     global $db, $dbprefix;
 
     $db->select("count(distinct equipe) as nb");
-    $db->from("${dbprefix}participe");
-    $db->where("poule = $poule");
-    $db->where("tournois = $id");
+    $db->from("{$dbprefix}participe");
+    $db->where("poule = '$poule'");
+    $db->where("tournois = '$id'");
     $db->exec();
     $equipes = $db->fetch();
     return $equipes->nb;
@@ -2245,10 +2247,10 @@ function nb_tournois_joueur($id)
     if (!is_numeric($id)) return;
 
     $db->select("equipe,count(DISTINCT tournois) as nbtournois");
-    $db->from("${dbprefix}participe,${dbprefix}tournois");
-    $db->where("${dbprefix}participe.equipe = $id");
-    $db->where("${dbprefix}participe.tournois = ${dbprefix}tournois.id");
-    $db->where("${dbprefix}tournois.modeequipe = 'J'");
+    $db->from("{$dbprefix}participe,{$dbprefix}tournois");
+    $db->where("{$dbprefix}participe.equipe = '$id'");
+    $db->where("{$dbprefix}participe.tournois = {$dbprefix}tournois.id");
+    $db->where("{$dbprefix}tournois.modeequipe = 'J'");
     $db->group_by("equipe");
     $db->exec();
     $joueur = $db->fetch();
@@ -2261,10 +2263,10 @@ function nb_tournois_equipe($id)
     global $db, $dbprefix;
 
     $db->select("equipe,count(DISTINCT tournois) as nbtournois");
-    $db->from("${dbprefix}participe,${dbprefix}tournois");
-    $db->where("${dbprefix}participe.equipe = $id");
-    $db->where("${dbprefix}participe.tournois = ${dbprefix}tournois.id");
-    $db->where("${dbprefix}tournois.modeequipe = 'E'");
+    $db->from("{$dbprefix}participe,{$dbprefix}tournois");
+    $db->where("{$dbprefix}participe.equipe = '$id'");
+    $db->where("{$dbprefix}participe.tournois = {$dbprefix}tournois.id");
+    $db->where("{$dbprefix}tournois.modeequipe = 'E'");
     $db->group_by("equipe");
     $db->exec();
     $equipe = $db->fetch();
@@ -2279,11 +2281,11 @@ function nb_joueurs_equipe($id, $etat = '', $jeu = '')
     if (!is_numeric($id)) return;
 
     $db->select("equipe,count(DISTINCT joueur) as nbjoueurs");
-    $db->from("${dbprefix}joueurs,${dbprefix}appartient");
+    $db->from("{$dbprefix}joueurs,{$dbprefix}appartient");
     if ($etat) $db->where("etat = '$etat'");
     if ($jeu) $db->where("jeux = '$jeu'");
-    $db->where("equipe = $id");
-    $db->where("${dbprefix}appartient.joueur = ${dbprefix}joueurs.id");
+    $db->where("equipe = '$id'");
+    $db->where("{$dbprefix}appartient.joueur = {$dbprefix}joueurs.id");
     $db->group_by("equipe");
     $db->exec();
     $equipe = $db->fetch();
@@ -2298,8 +2300,8 @@ function nb_equipes_joueur($id)
     if (!is_numeric($id)) return;
 
     $db->select("joueur, count(distinct equipe) as nbequipes");
-    $db->from("${dbprefix}appartient");
-    $db->where("joueur = $id");
+    $db->from("{$dbprefix}appartient");
+    $db->where("joueur = '$id'");
     $db->group_by("equipe");
     $res = $db->exec();
 
@@ -2313,8 +2315,8 @@ function nb_joueurs_jeu($id)
 {
     global $db, $dbprefix;
     $db->select("jeux,count(DISTINCT joueur) as nbjoueurs");
-    $db->from("${dbprefix}appartient");
-    $db->where("jeux = $id");
+    $db->from("{$dbprefix}appartient");
+    $db->where("jeux = '$id'");
     $db->group_by("jeux");
     $db->exec();
     $joueur = $db->fetch();
@@ -2326,8 +2328,8 @@ function nb_tournois_jeu($id)
 {
     global $db, $dbprefix;
     $db->select("jeux,count(DISTINCT id) as nbtournois");
-    $db->from("${dbprefix}tournois");
-    $db->where("jeux = $id");
+    $db->from("{$dbprefix}tournois");
+    $db->where("jeux = '$id'");
     $db->group_by("jeux");
     $db->exec();
     $tournois = $db->fetch();
@@ -2340,8 +2342,8 @@ function nb_new_message($id)
 {
     global $db, $dbprefix;
     $db->select("count(distinct id) as nb");
-    $db->from("${dbprefix}messages");
-    $db->where("destinataire = $id");
+    $db->from("{$dbprefix}messages");
+    $db->where("destinataire = '$id'");
     $db->where("lu = '0'");
     $db->exec();
     $nb_new_message = $db->fetch();
@@ -2355,7 +2357,7 @@ function nb_sponsors()
     global $db, $dbprefix;
 
     $db->select("count(id) as nb");
-    $db->from("${dbprefix}sponsors");
+    $db->from("{$dbprefix}sponsors");
     $db->exec();
     $sponsors = $db->fetch();
     return $sponsors->nb;
@@ -2366,7 +2368,7 @@ function nb_partenaires()
     global $db, $dbprefix;
 
     $db->select("count(id) as nb");
-    $db->from("${dbprefix}partenaires");
+    $db->from("{$dbprefix}partenaires");
     $db->exec();
     $partenaires = $db->fetch();
     return $partenaires->nb;
@@ -2378,7 +2380,7 @@ function nb_liens()
     global $db, $dbprefix;
 
     $db->select("count(id) as nb");
-    $db->from("${dbprefix}liens");
+    $db->from("{$dbprefix}liens");
     $db->exec();
     $liens = $db->fetch();
     return $liens->nb;
@@ -2390,7 +2392,7 @@ function nb_downloads()
     global $db, $dbprefix;
 
     $db->select("count(id) as nb");
-    $db->from("${dbprefix}download");
+    $db->from("{$dbprefix}download");
     $db->exec();
     $downloads = $db->fetch();
     return $downloads->nb;
@@ -2401,7 +2403,7 @@ function nb_news()
 {
     global $db, $dbprefix;
     $db->select("count(distinct id) as nb");
-    $db->from("${dbprefix}news");
+    $db->from("{$dbprefix}news");
     $db->exec();
     $news = $db->fetch();
     return $news->nb;
@@ -2411,8 +2413,8 @@ function nb_news_commentaires($id)
 {
     global $db, $dbprefix;
     $db->select("news,count(DISTINCT id) as nbcommentaires");
-    $db->from("${dbprefix}news_commentaires");
-    $db->where("news = $id");
+    $db->from("{$dbprefix}news_commentaires");
+    $db->where("news = '$id'");
     $db->group_by("news");
     $db->exec();
     $commentaires = $db->fetch();
@@ -2424,8 +2426,8 @@ function nb_matchs_commentaires($id)
 {
     global $db, $dbprefix;
     $db->select("matchi,count(DISTINCT id) as nbcommentaires");
-    $db->from("${dbprefix}matchs_commentaires");
-    $db->where("matchi = $id");
+    $db->from("{$dbprefix}matchs_commentaires");
+    $db->where("matchi = '$id'");
     $db->group_by("matchi");
     $db->exec();
     $commentaires = $db->fetch();
@@ -2438,7 +2440,7 @@ function nb_livredor()
 {
     global $db, $dbprefix;
     $db->select("count(distinct id) as nb");
-    $db->from("${dbprefix}livredor");
+    $db->from("{$dbprefix}livredor");
     $db->exec();
     $livredor = $db->fetch();
     return $livredor->nb;
@@ -2448,8 +2450,8 @@ function nb_player($id)
 {
     global $db, $dbprefix;
     $db->select("count(distinct joueur_id) as nb");
-    $db->from("${dbprefix}lad_part");
-    $db->where("ladder_id = $id");
+    $db->from("{$dbprefix}lad_part");
+    $db->where("ladder_id = '$id'");
     $db->exec();
     $nb_player = $db->fetch();
     return $nb_player->nb;
@@ -2511,7 +2513,7 @@ function verif_manager($equipe, $joueur)
 {
     global $PHP_SELF, $grade;
 
-    if (empty($joueur) || empty($equipe) || !(equipe_manager($equipe, $joueur) || $grade['a'] != 'a' || $grade['b'] != 'b' || $grade['e'] != 'e' || $grade['j'] != 'j')) {
+    if (empty($joueur) || empty($equipe) || !(equipe_manager($equipe, $joueur) || $grade['a'] == 'a' || $grade['b'] == 'b' || $grade['e'] == 'e' || $grade['j'] == 'j')) {
         js_goto($PHP_SELF);
     }
 }
@@ -2520,6 +2522,8 @@ function verif_manager($equipe, $joueur)
 /*** fonctions Javascript ***/
 function js_goto($url)
 {
+    // L'adresse contient souvent des paramètres de la requête : elle ne doit pas sortir de la chaîne JavaScript.
+    $url = strtr(stripslashes((string)$url), array("'" => '%27', '"' => '%22', '<' => '%3C', '>' => '%3E', '\\' => '%5C', "\r" => '', "\n" => ''));
     echo '<script>';
     echo "location.href='$url'";
     echo '</script>';
@@ -2527,7 +2531,7 @@ function js_goto($url)
 }
 
 
-function fermer_fenetre($url)
+function fermer_fenetre($url = '')
 {
     echo '<script>this.close();</script>';
     die();
@@ -2546,7 +2550,7 @@ function parse_code_php($texte)
 
 
     preg_match_all("`\[php\](.*?)\[/php\]`si", $texte, $matches);
-    $nb_matches = count($matches[1]);
+    $nb_matches = count((array)$matches[1]);
     for ($i = 0; $i < $nb_matches; $i++) {
         $xyz = array('#\[#', '#\]#');
         $replace_xyz = array('&fs1;', '&fs2;');
@@ -2578,7 +2582,7 @@ function parse_code_php_line($texte)
     }
 
     preg_match_all("`\[php=line\](.*?)\[/php\]`si", $texte, $matches);
-    $nb_matches = count($matches[1]);
+    $nb_matches = count((array)$matches[1]);
     for ($i = 0; $i < $nb_matches; $i++) {
         $xyz = array('#\[#', '#\]#');
         $replace_xyz = array('&fs1;', '&fs2;');
@@ -2658,7 +2662,7 @@ function parse_code($texte)
 {
     global $strCode;
     preg_match_all("`\[code\](.*?)\[/code\]`si", $texte, $matches);
-    $nb_matches = count($matches[1]);
+    $nb_matches = count((array)$matches[1]);
     for ($i = 0; $i < $nb_matches; $i++) {
         $xyz = array('#\[#', '#\]#');
         $replace_xyz = array('&fs1;', '&fs2;');
@@ -2685,7 +2689,7 @@ function parse_code_line($texte)
 {
     global $strCode;
     preg_match_all("`\[code=line\](.*?)\[/code\]`si", $texte, $matches);
-    $nb_matches = count($matches[1]);
+    $nb_matches = count((array)$matches[1]);
     for ($i = 0; $i < $nb_matches; $i++) {
         $xyz = array('#\[#', '#\]#');
         $replace_xyz = array('&fs1;', '&fs2;');
@@ -2710,7 +2714,7 @@ function parse_code_sql_line($texte)
 {
 
     preg_match_all("`\[sql=line\](.*?)\[/sql\]`si", $texte, $matches);
-    $nb_matches = count($matches[1]);
+    $nb_matches = count((array)$matches[1]);
     for ($i = 0; $i < $nb_matches; $i++) {
         $xyz = array('#\[#', '#\]#');
         $replace_xyz = array('&fs1;', '&fs2;');
@@ -2739,7 +2743,7 @@ function parse_code_sql($texte)
 {
 
     preg_match_all("`\[sql\](.*?)\[/sql\]`si", $texte, $matches);
-    $nb_matches = count($matches[1]);
+    $nb_matches = count((array)$matches[1]);
     for ($i = 0; $i < $nb_matches; $i++) {
         $xyz = array('#\[#', '#\]#');
         $replace_xyz = array('&fs1;', '&fs2;');
@@ -2783,7 +2787,7 @@ function parse_area($texte)
 
 
     preg_match_all("`\[area\](.*?)\[/area\]`si", $texte, $matches);
-    $nb_matches = count($matches[1]);
+    $nb_matches = count((array)$matches[1]);
     for ($i = 0; $i < $nb_matches; $i++) {
         $xyz = array('#\[#', '#\]#');
         $replace_xyz = array('&fs1;', '&fs2;');
@@ -2810,7 +2814,7 @@ function parse_area_end($texte_end, $texte_save)
 
     preg_match_all('`&lt;area&gt;(.*?)&lt;/area&gt;`si', $texte_save, $matches_save);
     preg_match_all('`&lt;area&gt;.*?&lt;/area&gt;`si', $texte_end, $matches_end);
-    $minimum = count($matches_save[0]);
+    $minimum = count((array)$matches_save[0]);
 
     for ($i = 0; $i < $minimum; $i++) {
         $texte = preg_replace('`' . preg_quote($matches_end[0][$i]) . '`si', '&lt;area&gt;' . $i . '&lt;/area&gt;', $texte_end);
@@ -2994,7 +2998,7 @@ function parseBBTags(&$str)
     // On concatène les valeurs du tableau bbTags
     // avec un operateur "ou" : |
     $srch = "";
-    for ($i = 0; $i < count($bbTags); $i++) {
+    for ($i = 0; $i < count((array)$bbTags); $i++) {
         $srch .= preg_quote($bbTags[$i]) . "|";
     }
     // On enlève le dernier |
@@ -3019,7 +3023,7 @@ function parseBBTags(&$str)
     //  3 : Paramètre du tag (avec un '=' au debut)
     //  4 : Texte qui suit le tag (jusqu'au prochain)
     $norender = 0;
-    for ($i = 0; $i < count($result[1]); $i++) {
+    for ($i = 0; $i < count((array)$result[1]); $i++) {
         // Je crée mon tableau associatif avec les données du tag courant
         $curTag = Array("tag" => $result[2][$i],
             "close" => ($result[1][$i] == "/"),
@@ -3029,7 +3033,7 @@ function parseBBTags(&$str)
         if ($curTag["close"]) {
             // Je recherche les tags ouverts dans ma pile en
             // partant du dernier tag ouvert puis en remontant la pile
-            for ($k = count($stack) - 1; $k >= 0; $k--) {
+            for ($k = count((array)$stack) - 1; $k >= 0; $k--) {
                 $lastTag = $stack[$k];
                 // Si le tag ouvert est le même que celui que je ferme,
                 // J'attribue a mon tag de fermeture le meme id
@@ -3065,7 +3069,7 @@ function parseBBTags(&$str)
             if ($htmlTags[$curTag["tag"]]["close"] != "no") {
                 // Je génère un ID aléatoire et je l'attribue
                 // au tag d'ouverture
-                $uid = md5(mt_rand());
+                $uid = bin2hex(random_bytes(16));
                 $uid = substr($uid, 0, 10);
                 $curTag["uid"] = $uid;
                 // Si on est dans un tag de "non-rendu", le tag
@@ -3084,7 +3088,7 @@ function parseBBTags(&$str)
         array_push($progress, $curTag);
     }
     // Je reconstruit ma chaîne à partir de ma progression
-    for ($i = 0; $i < count($progress); $i++) {
+    for ($i = 0; $i < count((array)$progress); $i++) {
         $ret .= "[";
         $ret .= $progress[$i]["close"] ? "/" : "";
         $ret .= $progress[$i]["tag"];
@@ -3254,7 +3258,7 @@ function renderBBCode(&$str)
     /*** smilies phpT ***/
     $tab_smilies = file("images/smilies/smilies");
 
-    for ($i = 0; $i < count($tab_smilies); $i++) {
+    for ($i = 0; $i < count((array)$tab_smilies); $i++) {
         $tab_smiley = preg_split('/,/', $tab_smilies[$i]);
         $smiley_code = $tab_smiley[0];
         $smiley_img = trim($tab_smiley[1]);
@@ -3265,7 +3269,7 @@ function renderBBCode(&$str)
     // Si jamais il reste des tags avec id qui n'ont pas été remplacés
     // on enlève l'id. Le pricipe de recherche est le même que pour parseBBTags
     $srch = "";
-    for ($i = 0; $i < count($bbTags); $i++) {
+    for ($i = 0; $i < count((array)$bbTags); $i++) {
         $srch .= preg_quote($bbTags[$i]) . "|";
     }
     $srch = substr($srch, 0, -1);
@@ -3319,7 +3323,7 @@ function unsmilies($txt, $texte)
     //$txt = str_replace("<img", "X <", $txt);
 
 
-    for ($i = 0; $i < count($tab_smilies); $i++) {
+    for ($i = 0; $i < count((array)$tab_smilies); $i++) {
         $tab_smiley = preg_split('/,/', $tab_smilies[$i]);
         $smiley_code = $tab_smiley[0];
         $smiley_img = trim($tab_smiley[1]);
@@ -3340,7 +3344,7 @@ function BBcode($texte)
 
     $texte = render($texte);
 
-    return ($texte);
+    return phpt_html_filtre($texte);
 }
 
 // modification du nom de function
@@ -3401,7 +3405,7 @@ function codeBB($texte)
     /*** END ***/
 
     preg_match_all("`\[list\](.*?)\[/list\]`si", $texte, $matches);
-    $nb_matches = count($matches);
+    $nb_matches = count((array)$matches);
     for ($i = 0; $i < $nb_matches; $i++) {
         $origine = $matches[0][$i];
         $remplacement = $matches[0][$i];
@@ -3535,7 +3539,7 @@ function smilies($texte)
 
     $tab_smilies = file("images/smilies/smilies");
 
-    for ($i = 0; $i < count($tab_smilies); $i++) {
+    for ($i = 0; $i < count((array)$tab_smilies); $i++) {
         $tab_smiley = preg_split('/,/', $tab_smilies[$i]);
         $smiley_code = $tab_smiley[0];
         $smiley_img = trim($tab_smiley[1]);
@@ -3963,43 +3967,14 @@ function storeCaret(textEl) {
 
         $tab_smilies = file("images/smilies/smilies");
 
-        for ($i = 0; $i < count($tab_smilies); $i++) {
+        for ($i = 0; $i < count((array)$tab_smilies); $i++) {
             $tab_smiley = preg_split('/,/', $tab_smilies[$i]);
             $smiley_code = $tab_smiley[0];
             $smiley_img = trim($tab_smiley[1]);
 
             echo " <a href=\"javascript:insertAtCaret('$smiley_code','')\"><img src=\"images/smilies/$smiley_img\" border=\"0\"></a>";
         }
-    } else {
-
-
-        echo ' 
-		
-	<script type="text/javascript">
-	
-	window.onload = function()
-      {
-		
-        var oFCKeditor = new FCKeditor( \'' . $BBtext . '\' ) ;
-		
-		oFCKeditor.Width =\'450\';
-		oFCKeditor.BasePath	= \'include/\' ;
-		oFCKeditor.Value	= \'Taper ici votre message !\'  ;
-		oFCKeditor.ReplaceTextarea() ;
-      }</script>';
-
     }
-    /*echo '
-
-<script type="text/javascript" src="/FCKeditor2/fckeditor.js"></script>
-
-<script type="text/javascript">
-var oFCKeditor = new FCKeditor( \'FCKeditor1\' ) ;
-oFCKeditor.BasePath	= \'/FCKeditor2/\' ;
-oFCKeditor.Value	= \'EDITED\'  ;
-oFCKeditor.Create() ;
-
-			</script>';*/
 
 }
 
@@ -4058,7 +4033,7 @@ function subparse($texte, $patern_ouvert, $patern_ferme, $theme_ouvert, $theme_f
 
     preg_match_all('`' . $patern_ouvert . '`i', $texte, $matches_o);
     preg_match_all('`' . $patern_ferme . '`i', $texte, $matches_f);
-    $minimum = min(count($matches_o[0]), count($matches_f[0]));
+    $minimum = min(count((array)$matches_o[0]), count((array)$matches_f[0]));
     $position_o = 0;
     $position_f = 0;
 
@@ -4106,11 +4081,10 @@ function is_flood($mod_flood)
 {
     global $config, $db, $dbprefix;
 
-    $ip = (isset($_SERVER['HTTP_X_FORWARDED_FOR'])) ? $_SERVER['HTTP_X_FORWARDED_FOR'] :
-        (isset($_SERVER['HTTP_CLIENT_IP'])) ? $_SERVER['HTTP_CLIENT_IP'] : $_SERVER['REMOTE_ADDR'];
+    $ip = $_SERVER['REMOTE_ADDR'];
 
     $date = time();
-    $minute_flood = strftime("%Y", $date) . strftime("%m", $date) . (strftime("%H", $date) * 60) + (strftime("%M", $date)) + (strftime("%H", $date) * 24 * 60);
+    $minute_flood = intdiv($date, 60);
 
     $noflood_time = $minute_flood - $config['flood_time'];
 
@@ -4120,8 +4094,8 @@ function is_flood($mod_flood)
 
     //while ($result_flood = $db->fetch($res)) {
 
-    $db->delete("${dbprefix}flood");
-    $db->where("date < $noflood_time");
+    $db->delete("{$dbprefix}flood");
+    $db->where("date < '$noflood_time'");
     $db->exec();
 
     //}
@@ -4129,7 +4103,7 @@ function is_flood($mod_flood)
 
     //on verifie l adresse ip et si la date est dans slice de temps flood
     $db->select("*");
-    $db->from("${dbprefix}flood");
+    $db->from("{$dbprefix}flood");
     $db->where("ip = '$ip' AND `date` = '$noflood_time' AND `mod` = '$mod_flood'");
     //$db->order_by("date DESC");
     $res = $db->exec();
@@ -4137,7 +4111,7 @@ function is_flood($mod_flood)
     if ($db->num_rows($res) != 0) {
         return true;
     } else {
-        $db->insert("${dbprefix}flood (ip,date,mod)");
+        $db->insert("{$dbprefix}flood (ip,date,mod)");
         $db->values("'$ip','$minute_flood','$mod_flood'");
         return false;
     }
@@ -4199,36 +4173,36 @@ function compteur()
         }
 
         //on vide toutes les addresses ip obsoletes enregistrées dans la table
-        $db->delete("${dbprefix}compteur");
-        $db->where("date < $time");
+        $db->delete("{$dbprefix}compteur");
+        $db->where("date < '$time'");
         $db->exec();
 
         //on incremente la nb de pages vues
-        $db->update("${dbprefix}stats");
+        $db->update("{$dbprefix}stats");
         $db->set("count = count + 1");
         $db->where("nom='pages vues' AND type='compteur'");
         $db->exec();
 
         //on verifie l adresse ip du visiteur et aussi son heure de passage
         $db->select("*");
-        $db->from("${dbprefix}compteur");
-        $db->where("id = '" . md5($Sess->ip) . "'");
+        $db->from("{$dbprefix}compteur");
+        $db->where("id = '" . md5($Sess->m_ip) . "'");
         $res = $db->exec();
 
         if ($db->num_rows($res) > 0) {
             //on met a jour les info de l'ip détectée
-            $db->update("${dbprefix}compteur");
+            $db->update("{$dbprefix}compteur");
             if (!isset($s_joueur) || empty($s_joueur)) $s_joueur = '0';
             if (!isset($s_joueur) || empty($s_joueur)) $s_type = '0';
-            $db->set("date = $duree, joueur = '$s_joueur', type = '$s_type'");
-            $db->where("id = '" . md5($Sess->ip) . "'");
+            $db->set("date = '$duree', joueur = '$s_joueur', type = '$s_type'");
+            $db->where("id = '" . md5($Sess->m_ip) . "'");
             $db->exec();
         } else {
             //on enregistre l adresse ip si elle est inconnu et on incremente le compteur
-            $db->insert("${dbprefix}compteur (id,date,joueur,type)");
+            $db->insert("{$dbprefix}compteur (id,date,joueur,type)");
             if (!is_int($s_joueur)) $s_joueur = '0';
             if (!is_int($s_type)) $s_type = '0';
-            $db->values("'" . md5($Sess->ip) . "','$duree','$s_joueur','$s_type'");
+            $db->values("'" . md5($Sess->m_ip) . "','$duree','$s_joueur','$s_type'");
             $db->exec();
 
             if ((preg_match("`Nav`", getenv("HTTP_USER_AGENT"))) || (preg_match("`Gold`", getenv("HTTP_USER_AGENT"))) || (preg_match("`X11`", getenv("HTTP_USER_AGENT"))) || (preg_match("`Mozilla`", getenv("HTTP_USER_AGENT"))) || (preg_match("`Netscape`", getenv("HTTP_USER_AGENT"))) AND (!preg_match("`MSIE`", getenv("HTTP_USER_AGENT")))) {
@@ -4263,7 +4237,7 @@ function compteur()
                 $os = "IRIX";
             } elseif (preg_match("`BeOS`", getenv("HTTP_USER_AGENT"))) {
                 $os = "BeOS";
-            } elseif (preg_match("`OS/2", getenv("HTTP_USER_AGENT"))) {
+            } elseif (preg_match("`OS/2`", getenv("HTTP_USER_AGENT"))) {
                 $os = "OS/2";
             } elseif (preg_match("`AIX`", getenv("HTTP_USER_AGENT"))) {
                 $os = "AIX";
@@ -4271,7 +4245,7 @@ function compteur()
                 $os = "Autres";
             }
 
-            $db->update("${dbprefix}stats");
+            $db->update("{$dbprefix}stats");
             $db->set("count = count + 1");
             $db->where("((nom='visites' AND type='compteur') OR (type = 'browser' AND nom = '$browser') OR (type = 'os' AND nom = '$os'))");
             $db->exec();
@@ -4280,7 +4254,7 @@ function compteur()
 
         // recup des resultats
         $db->select("count(id) as nb,type");
-        $db->from("${dbprefix}compteur");
+        $db->from("{$dbprefix}compteur");
         $db->group_by("type");
         $res1 = $db->exec();
 
@@ -4299,7 +4273,7 @@ function compteur()
         $compteur['nb_total'] = $compteur['nb_anonyme'] + $compteur['nb_connecte'];
 
         $db->select("nom,count");
-        $db->from("${dbprefix}stats");
+        $db->from("{$dbprefix}stats");
         $db->where("type='compteur'");
         $res = $db->exec();
 
@@ -4316,8 +4290,8 @@ function get_grade($idj)
     global $db, $dbprefix;
 
     $db->select("id,grade");
-    $db->from("${dbprefix}joueurs");
-    $db->where("id = $idj");
+    $db->from("{$dbprefix}joueurs");
+    $db->where("id = '$idj'");
     $res = $db->exec();
     $grade_ch = $db->fetch($res);
     return $grade_ch->grade;
@@ -4363,7 +4337,8 @@ function affiche_vote($tab_votes)
     echo '<table cellpadding="0" cellspacing="0"><tr>';
     echo '<td>';
 
-    while ($vote = each($tab_votes)) {
+    foreach ($tab_votes as $choix => $votes) {
+        $vote = array($choix, $votes);
         $precis = number_format(($vote[1] * 100) / $total_votes, 2, ".", " ");
         $barre = floor($precis) * 2;
 
@@ -4413,13 +4388,12 @@ function affiche_bar($nombre, $total, $taille = 100)
 function make_pass()
 {
     $mdp = "";
-    mt_srand((double)microtime() * 1000000);
 
     $alphabet = "123456789abcdefghjkmnpqrstuvwxyz";
     $alphabet .= "123456789ABCDEFGHJKMNPQRSTUVWXYZ";
 
-    for ($j = 0; $j < 8; $j++)
-        $mdp .= $alphabet[mt_rand() % strlen($alphabet)];
+    for ($j = 0; $j < 12; $j++)
+        $mdp .= $alphabet[random_int(0, strlen($alphabet) - 1)];
 
     return ($mdp);
 }
@@ -4429,7 +4403,7 @@ function npage_exist($npage)
     global $db, $dbprefix, $rubrique, $joueur;
 
     $db->select("id");
-    $db->from("${dbprefix}page");
+    $db->from("{$dbprefix}page");
     $db->where("npage = '$npage'");
     $db->where("rubrique = '$rubrique'");
     $res = $db->exec();
@@ -4439,57 +4413,6 @@ function npage_exist($npage)
     else return $joueur->id;
 }
 
-function recuperer_nouveaux_messages_X($derniere_visite)
-{
-    global $db, $config, $dbprefix, $langue, $HTTP_COOKIE_VARS;
-
-    $cookie = unserialize(stripslashes($HTTP_COOKIE_VARS['phptg4cookie_sujets']));
-
-    $sql = 'SELECT id, topid, date FROM ${dbprefix}forum_message  
-			WHERE date >= \'' . ($derniere_visite === 0 ? time() : $derniere_visite) . '\'';
-
-    if ($derniere_visite == '' || $derniere_visite == NULL || $derniere_visite == 0) {
-        $derniere_visite = time();
-    }
-
-    $db->select("id, topid, date");
-    $db->from("${dbprefix}forum_message");
-    $db->where("date >= '$derniere_visite'");
-    $sql = $db->exec();
-
-    $lastvist = '';
-    while ($data = $db->fetch($sql)) {
-        $lastvist .= $data->id;
-        $lastvist .= $data->topid;
-        $lastvist .= $data->date;
-    }
-
-
-    echo $lastvist;
-}
-
-function recuperer_nouveaux_messages($derniere_visite)
-{
-    global $db, $config, $dbprefix, $langue, $HTTP_COOKIE_VARS;
-
-    $cookie = unserialize(stripslashes($HTTP_COOKIE_VARS['phptg4cookie' . '_sujets']));
-
-    $sql = 'SELECT id, topid, date FROM ${dbprefix}forum_message  
-			WHERE date >= \'' . ($derniere_visite === 0 ? time() : $derniere_visite) . '\'';
-    if (!$result = $db->exec($sql)) {
-        info('Error', sprintf('Impossible de sélectionner les données de: %s', 'sujets'), __LINE__, __FILE__, $sql);
-    }
-
-    $data = array();
-    while ($nouveau = $db->tableau($result)) {
-        $status = ($cookie[$nouveau['sujet_id']]['type'] == LU && $nouveau['dernier_message_temps'] <= $cookie[$nouveau['sujet_id']]['temps']) ? LU : NON_LU;
-        $data[$nouveau['sujet_id']]['type'] = $status;
-        $data[$nouveau['sujet_id']]['forum_id'] = $nouveau['forum_id'];
-        $data[$nouveau['sujet_id']]['temps'] = $nouveau['dernier_message_temps'];
-    }
-
-    return $data;
-}
 
 function tableau($result, $simple_tableau = FALSE)
 {

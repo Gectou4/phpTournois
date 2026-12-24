@@ -41,13 +41,13 @@ if ($op == "do_reserve") {
         show_erreur_saisie($strEquipeNonDefini);
     } else {/* verifier si l'équipe n'a pas reservé un autre emplacement */
         $db->select("status");
-        $db->from("${dbprefix}plan");
+        $db->from("{$dbprefix}plan");
         $db->where("status = '$id_equipe'");
         $res = $db->exec();
         $resultat = $db->fetch($res);
 
         if (!$resultat) {
-            $db->update("${dbprefix}plan");
+            $db->update("{$dbprefix}plan");
             $db->set("status = '$id_equipe'");
             $db->where("place = '$place'");
             $db->exec();
@@ -83,7 +83,7 @@ if ($op == "do_reserve") {
         /* Affiche toutes les équipes  */
         if ($grade['a'] == 'a' || $grade['b'] == 'b' || $grade['k'] == 'k') {
             $db->select("id, tag");
-            $db->from("${dbprefix}equipes");
+            $db->from("{$dbprefix}equipes");
             $db->where("etat <> 'C'");
             $db->order_by("tag");
             $res = $db->exec();
@@ -93,13 +93,13 @@ if ($op == "do_reserve") {
             }
         } else {
             $mesequipes = equipes_manager($s_joueur);
-            if (count($mesequipes)) {
-                for ($i = 0; $i < count($mesequipes); $i++) {
+            if (count((array)$mesequipes)) {
+                for ($i = 0; $i < count((array)$mesequipes); $i++) {
                     echo "<option value=" . $mesequipes[$i]['id'] . ">" . stripslashes($mesequipes[$i]['tag']);
                 }
             } else {
                 $equipes = equipes_joueur($s_joueur);
-                if (count($equipes)) {
+                if (count((array)$equipes)) {
                     show_erreur_saisie($strJoueurNonManager);
                 } else {
                     /* doit rejoindre une équipe */
@@ -128,7 +128,7 @@ if ($op == "do_reserve") {
 
     /* pour l'instant, seul l'administrateur master/normal/de salle peut libérer une place */
     if ($grade['a'] == 'a' || $grade['b'] == 'b' || $grade['k'] == 'k') {
-        $db->update("${dbprefix}plan");
+        $db->update("{$dbprefix}plan");
         $db->set("status = '0'");
         $db->where("place = '$place'");
         $db->exec();
@@ -148,7 +148,7 @@ if ($op == "do_reserve") {
     $data = fread($fp, 50000);
 
     $db->select("status, place");
-    $db->from("${dbprefix}plan");
+    $db->from("{$dbprefix}plan");
     $res = $db->exec();
 
     while ($reserve = $db->fetch($res)) {

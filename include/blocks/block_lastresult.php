@@ -44,7 +44,7 @@ theme_openblock_lastresult("<img src=\"themes/$s_theme/images/icon_resultats.gif
   $last_finale=0;
   $last_type=0;
   $db->select("id,finale,numero,type,date");
-  $db->from("${dbprefix}matchs");
+  $db->from("{$dbprefix}matchs");
   $db->where("status = 'T'");
   $db->order_by("up DESC LIMIT 5");
   $res = $db->exec();

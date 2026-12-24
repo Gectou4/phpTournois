@@ -49,7 +49,7 @@ if ($op == "activer") {
     $msg = "";
 
     // si il y a de matche selectionés
-    if (count($tab_matches) != 0) {
+    if (count((array)$tab_matches) != 0) {
 
         /*** recup des matchs dans le tableau d'id a lancer ***/
         foreach ($tab_matches as $id) {
@@ -62,15 +62,15 @@ if ($op == "activer") {
 
                 if ($manche) {
                     /*** mise a jour du match dans phptournois ***/
-                    $db->update("${dbprefix}matchs");
+                    $db->update("{$dbprefix}matchs");
                     $db->set("status = 'A'");
-                    $db->where("id = $id");
+                    $db->where("id = '$id'");
                     $db->exec();
 
                     /*** mise a jour de la manche dans phptournois ***/
-                    $db->update("${dbprefix}manches");
+                    $db->update("{$dbprefix}manches");
                     $db->set("status = 'A'");
-                    $db->where("id = $manche->id");
+                    $db->where("id = '$manche->id'");
                     $db->exec();
                 } else $msg .= "$strMatch #$id : $strErreurPremiereManche<br>";
             } else $msg .= "$strMatch #$id : $strErreurStatusCache<br>";
@@ -105,7 +105,7 @@ if ($op == "start") {
     $msg = "";
 
     // si il y a de matche selectionés
-    if (count($tab_matches) != 0) {
+    if (count((array)$tab_matches) != 0) {
 
         if ($modescore_tournois == 'M4') {
             $dbm4 = new database;
@@ -150,7 +150,7 @@ if ($op == "start") {
 
                     if ($modescore_tournois == 'M4') {
 
-                        $match = match($manche->matchi);
+                        $match = get_match($manche->matchi);
 
                         if (empty($match->equipe1) || empty($match->equipe2)) {
                             $msg .= "$strMatch #$id : $strErreurEquipeManquante<br>";
@@ -173,7 +173,7 @@ if ($op == "start") {
                         /** le match existe deja dans M4 **/
                         $dbm4->select("*");
                         $dbm4->from("m4_match");
-                        $dbm4->where("numero = $manche->id ");
+                        $dbm4->where("numero = '$manche->id' ");
                         $res = $dbm4->exec();
 
                         /*** si le match n'est pas dans M4 ***/
@@ -181,13 +181,13 @@ if ($op == "start") {
 
                             /** insertion du match dans m4*/
                             $dbm4->insert("m4_match (numero, serveur, map, rule, clan1, clan2, campa1, tie)");
-                            $dbm4->values("$manche->id, $match->serveur, '$manche->map', '$m4rule', $match->equipe1, $match->equipe2, $campa1, $m4prolongation");
+                            $dbm4->values("'$manche->id', '$match->serveur', '$manche->map', '$m4rule', '$match->equipe1', '$match->equipe2', '$campa1', '$m4prolongation'");
                             $dbm4->exec();
 
                             if ($m4autostart == 1) {
                                 /** insert du rcon */
                                 $dbm4->insert("m4_rcon");
-                                $dbm4->values("$match->serveur, 'm4_match $manche->id'");
+                                $dbm4->values("'$match->serveur', 'm4_match $manche->id'");
                                 $dbm4->exec();
                             }
                         } else {
@@ -197,7 +197,7 @@ if ($op == "start") {
 
                     } elseif ($modescore_tournois == 'AB') {
 
-                        $match = match($manche->matchi);
+                        $match = get_match($manche->matchi);
 
                         if (empty($match->equipe1) || empty($match->equipe2)) {
                             $msg .= "$strMatch #$id : $strErreurEquipeManquante<br>";
@@ -240,7 +240,7 @@ if ($op == "start") {
                         /** le match existe deja dans AB **/
                         $dbab->select("*");
                         $dbab->from("matchs");
-                        $dbab->where("MatchId = $manche->id ");
+                        $dbab->where("MatchId = '$manche->id' ");
                         $res = $dbab->exec();
 
                         /*** si le match n'est pas dans AB ***/
@@ -252,7 +252,7 @@ if ($op == "start") {
                             $dbab->exec();
 
                             if ($abautostart == 1) {
-                                $heure_now = date(H) . "h" . date(i);
+                                $heure_now = date('H') . "h" . date('i');
 
                                 /** mise a jour de l'horaire **/
                                 $dbab->update("Matchs");
@@ -260,7 +260,7 @@ if ($op == "start") {
                                 $dbab->set("ServerId = '$match->serveur'");
                                 $dbab->set(" Status = 1");
                                 $dbab->set(" Action = 1");
-                                $dbab->where("MatchId = $manche->id");
+                                $dbab->where("MatchId = '$manche->id'");
                                 $dbab->exec();
                             }
                         } else {
@@ -270,10 +270,10 @@ if ($op == "start") {
                     }
 
                     /*** mise a jour du match dans phptournois ***/
-                    $db->update("${dbprefix}matchs");
+                    $db->update("{$dbprefix}matchs");
                     $db->set("status = 'D'");
-                    $db->where("id = $id");
-                    $db->where("tournois = $s_tournois");
+                    $db->where("id = '$id'");
+                    $db->where("tournois = '$s_tournois'");
                     $db->exec();
 
                 } // pas de manche active
@@ -308,12 +308,12 @@ elseif ($op == "recup") {
     $msg = "";
 
     // si il n'y a pas de matche selectioné, on recup tous les match en D
-    if (count($tab_matches) == 0) {
+    if (count((array)$tab_matches) == 0) {
 
         $db->select("id");
-        $db->from("${dbprefix}matchs");
+        $db->from("{$dbprefix}matchs");
         $db->where("status = 'D'");
-        $db->where("tournois = $tournois");
+        $db->where("tournois = '$tournois'");
         $matches = $db->exec();
 
         while ($match = $db->fetch($matches)) {
@@ -349,7 +349,7 @@ elseif ($op == "recup") {
 
                     $dbm4->select("clan1, clan2, score1, score2, etape, rule, campa1, tie");
                     $dbm4->from("m4_match");
-                    $dbm4->where("numero = $manche->id ");
+                    $dbm4->where("numero = '$manche->id' ");
                     $res1 = $dbm4->exec();
 
                     /*** si le match est dans M4 ***/
@@ -360,13 +360,13 @@ elseif ($op == "recup") {
                         // si le match est commencé, on recup d'abord juste les scores
                         if ($matchm4->etape > 0) {
 
-                            $match = match($id);
+                            $match = get_match($id);
 
                             /*** mise a jour des scores dans la manche en cours ***/
-                            $db->update("${dbprefix}manches");
-                            $db->set("score1 = $matchm4->score1");
-                            $db->set("score2 = $matchm4->score2");
-                            $db->where("id = $manche->id");
+                            $db->update("{$dbprefix}manches");
+                            $db->set("score1 = '$matchm4->score1'");
+                            $db->set("score2 = '$matchm4->score2'");
+                            $db->where("id = '$manche->id'");
                             $db->exec();
 
                             // si le match m4 est fini, on passe a la manche suivante ou on termine le match et on calcule l'arbre
@@ -398,29 +398,29 @@ elseif ($op == "recup") {
 
                                     /** insertion du match dans m4*/
                                     $dbm4->insert("m4_match (numero, serveur, map, rule, clan1, clan2, campa1, tie)");
-                                    $dbm4->values("$nextmanche->id, $match->serveur, '$nextmanche->map', '$matchm4->rule', $match->equipe1, $match->equipe2, $matchm4->campa1, $matchm4->tie");
+                                    $dbm4->values("'$nextmanche->id', '$match->serveur', '$nextmanche->map', '$matchm4->rule', '$match->equipe1', '$match->equipe2', '$matchm4->campa1', '$matchm4->tie'");
                                     $dbm4->exec();
 
                                     $dbm4->insert("m4_rcon");
-                                    $dbm4->values("$match->serveur, 'm4_match $nextmanche->id'");
+                                    $dbm4->values("'$match->serveur', 'm4_match $nextmanche->id'");
                                     $dbm4->exec();
 
                                     /** update des manches **/
-                                    $db->update("${dbprefix}manches");
+                                    $db->update("{$dbprefix}manches");
                                     $db->set("status = 'C'");
-                                    $db->where("id = $manche->id");
+                                    $db->where("id = '$manche->id'");
                                     $db->exec();
 
-                                    $db->update("${dbprefix}manches");
+                                    $db->update("{$dbprefix}manches");
                                     $db->set("status = 'A'");
-                                    $db->where("id = $nextmanche->id");
+                                    $db->where("id = '$nextmanche->id'");
                                     $db->exec();
                                 } else {
 
                                     /** mise a jour des manches en cours **/
-                                    $db->update("${dbprefix}manches");
+                                    $db->update("{$dbprefix}manches");
                                     $db->set("status = 'C'");
-                                    $db->where("matchi = $id");
+                                    $db->where("matchi = '$id'");
                                     $db->exec();
 
                                     /** si on est en phase finale, on ne termine pas le match si nul **/
@@ -434,11 +434,11 @@ elseif ($op == "recup") {
                                     }
                                     */
                                     /*** sinon on termmine le match dans phptournois ***/
-                                    $db->update("${dbprefix}matchs");
+                                    $db->update("{$dbprefix}matchs");
                                     $up_d = time();
                                     $db->set("status = 'T', up='$up_d'");
-                                    $db->where("id = $id");
-                                    $db->where("tournois = $tournois");
+                                    $db->where("id = '$id'");
+                                    $db->where("tournois = '$tournois'");
                                     $db->exec();
 
                                     calcul_finales($id);
@@ -453,7 +453,7 @@ elseif ($op == "recup") {
 
                     $dbab->select("MatchId, Player1Name, Player2Name, Player1ScoreSet1, Player1ScoreSet2, Player2ScoreSet1, Player2ScoreSet2, Status, Map, ServerId , Password, ScheduledDate, MaxRounds, AllowTie");
                     $dbab->from("matchs");
-                    $dbab->where("MatchId = $manche->id ");
+                    $dbab->where("MatchId = '$manche->id' ");
                     $res1 = $dbab->exec();
 
                     /*** si le match est dans AB ***/
@@ -468,19 +468,19 @@ elseif ($op == "recup") {
                             $score1 = $matchab->Player1ScoreSet1 + $matchab->Player1ScoreSet2;
                             $score2 = $matchab->Player2ScoreSet1 + $matchab->Player2ScoreSet2;
 
-                            $match = match($id);
+                            $match = get_match($id);
 
                             if ($matchab->Player1Name == nom_equipe($match->equipe1)) {
-                                $db->update("${dbprefix}manches");
-                                $db->set("score1 = $score1");
-                                $db->set("score2 = $score2");
-                                $db->where("id = $manche->id");
+                                $db->update("{$dbprefix}manches");
+                                $db->set("score1 = '$score1'");
+                                $db->set("score2 = '$score2'");
+                                $db->where("id = '$manche->id'");
                                 $db->exec();
                             } else {
-                                $db->update("${dbprefix}manches");
-                                $db->set("score1 = $score2");
-                                $db->set("score2 = $score1");
-                                $db->where("id = $manche->id");
+                                $db->update("{$dbprefix}manches");
+                                $db->set("score1 = '$score2'");
+                                $db->set("score2 = '$score1'");
+                                $db->where("id = '$manche->id'");
                                 $db->exec();
                             }
 
@@ -527,10 +527,10 @@ elseif ($op == "recup") {
 
                                     /** insertion du match dans AB*/
                                     $dbab->insert("matchs (MatchId, Player1Name, Player2Name, Map, ServerId, Password, ScheduledDate, MaxRounds, Rules, AllowTie, BreakPoint, RandomSides)");
-                                    $dbab->values("$manche->id, '$match_team_x', '$match_team_y', '$manche->map', $match->serveur, '$match->passwd', '$heure', '$abrulecfg', '$abrule', $abprolongation, $abbreakpoint, $abcampscfg");
+                                    $dbab->values("'$manche->id', '$match_team_x', '$match_team_y', '$manche->map', '$match->serveur', '$match->passwd', '$heure', '$abrulecfg', '$abrule', '$abprolongation', '$abbreakpoint', '$abcampscfg'");
                                     $dbab->exec();
                                     //$dbab->insert("matchs (MatchId, Player1Name, Player2Name, Map, ServerId, Password, ScheduledDate, MaxRounds, AllowTie)");
-                                    //$dbab->values("$nextmanche->id, '$match_team_x', '$match_team_y', '$nextmanche->map', $match->serveur, '$match->passwd', '$matchab->match_date_to_start', '$matchab->match_mr', $matchab->match_allow_tie");
+                                    //$dbab->values("'$nextmanche->id', '$match_team_x', '$match_team_y', '$nextmanche->map', '$match->serveur', '$match->passwd', '$matchab->match_date_to_start', '$matchab->match_mr', '$matchab->match_allow_tie'");
                                     //$dbab->exec();
 
                                     //if($matchab->match_timeload==1) {
@@ -552,34 +552,34 @@ elseif ($op == "recup") {
                                         $dbab->set("ServerId = '$match->serveur'");
                                         $dbab->set(" Status = 1");
                                         $dbab->set(" Action = 1");
-                                        $dbab->where("MatchId = $nextmanche->id");
+                                        $dbab->where("MatchId = '$nextmanche->id'");
                                         $dbab->exec();
                                     }
 
 
                                     /** update des manches **/
-                                    $db->update("${dbprefix}manches");
+                                    $db->update("{$dbprefix}manches");
                                     $db->set("status = 'C'");
-                                    $db->where("id = $manche->id");
+                                    $db->where("id = '$manche->id'");
                                     $db->exec();
 
-                                    $db->update("${dbprefix}manches");
+                                    $db->update("{$dbprefix}manches");
                                     $db->set("status = 'A'");
-                                    $db->where("id = $nextmanche->id");
+                                    $db->where("id = '$nextmanche->id'");
                                     $db->exec();
                                 } else {
 
                                     /*** sinon on termmine le match dans phptournois ***/
-                                    $db->update("${dbprefix}matchs");
+                                    $db->update("{$dbprefix}matchs");
                                     $db->set("status = 'T'");
-                                    $db->where("id = $match->id");
-                                    $db->where("tournois = $tournois");
+                                    $db->where("id = '$match->id'");
+                                    $db->where("tournois = '$tournois'");
                                     $db->exec();
 
                                     /** mise a jour des manches en cours **/
-                                    $db->update("${dbprefix}manches");
+                                    $db->update("{$dbprefix}manches");
                                     $db->set("status = 'C'");
-                                    $db->where("matchi = $id");
+                                    $db->where("matchi = '$id'");
                                     $db->exec();
 
                                     calcul_finales($match->id);
@@ -649,7 +649,7 @@ elseif ($op == "modify") {
         $timestamp = '';
 
     /*** mise a jour des donnees du match ***/
-    $db->update("${dbprefix}matchs");
+    $db->update("{$dbprefix}matchs");
     $db->set("equipe1='$equipe1'");
     $db->set("equipe2='$equipe2'");
     $db->set("status='$status'");
@@ -662,7 +662,7 @@ elseif ($op == "modify") {
     }
     if ($status == 'D') $db->set("report = 0");
     $db->set("date = '$timestamp'");
-    $db->where("id=$id");
+    $db->where("id='$id'");
     $db->exec();
 
     /*** mise a jour des manches ***/
@@ -673,35 +673,35 @@ elseif ($op == "modify") {
 
         if ($type == 'map') {
             $db->select("map");
-            $db->from("${dbprefix}manches");
-            $db->where("matchi = $id");
-            $db->where("id = $manche");
+            $db->from("{$dbprefix}manches");
+            $db->where("matchi = '$id'");
+            $db->where("id = '$manche'");
             $res = $db->exec();
 
             /*** mise a jour de la map dans les manches***/
             if ($db->num_rows($res) == 0) {
 
                 if (${"map_$manche"} != '') {
-                    $db->insert("${dbprefix}manches (matchi,map,score1,score2,status)");
-                    if ($mancheencours == 0) $db->values("$id,'$map_0','$score1_0','$score2_0','A'");
-                    else $db->values("$id,'$map_0','$score1_0','$score2_0','C'");
+                    $db->insert("{$dbprefix}manches (matchi,map,score1,score2,status)");
+                    if ($mancheencours == 0) $db->values("'$id','$map_0','$score1_0','$score2_0','A'");
+                    else $db->values("'$id','$map_0','$score1_0','$score2_0','C'");
                     $db->exec();
                 }
             } else {
                 if (${"map_$manche"} == '') {
-                    $db->delete("${dbprefix}manches");
-                    $db->where("matchi = $id");
-                    $db->where("id = $manche");
+                    $db->delete("{$dbprefix}manches");
+                    $db->where("matchi = '$id'");
+                    $db->where("id = '$manche'");
                     $db->exec();
                 } else {
-                    $db->update("${dbprefix}manches");
+                    $db->update("{$dbprefix}manches");
                     $db->set("map = '" . ${"map_$manche"} . "'");
                     $db->set("score1 = '" . ${"score1_$manche"} . "'");
                     $db->set("score2 = '" . ${"score2_$manche"} . "'");
                     if ($mancheencours == $manche) $db->set("status = 'A'");
                     else $db->set("status = 'C'");
-                    $db->where("id = $manche");
-                    $db->where("matchi = $id");
+                    $db->where("id = '$manche'");
+                    $db->where("matchi = '$id'");
                     $db->exec();
                 }
             }
@@ -709,9 +709,9 @@ elseif ($op == "modify") {
 
         /** mise a jour des manches en cours **/
         if ($status == 'T') {
-            $db->update("${dbprefix}manches");
+            $db->update("{$dbprefix}manches");
             $db->set("status = 'C'");
-            $db->where("matchi = $id");
+            $db->where("matchi = '$id'");
             $db->exec();
         }
     }
@@ -730,7 +730,7 @@ elseif ($op == "modify") {
  */
 elseif ($op == "modify_report") {
 
-    $match = match($id);
+    $match = get_match($id);
     $modescore_tournois = modescore_tournois($match->tournois);
     $modeequipe_tournois = modeequipe_tournois($match->tournois);
 
@@ -746,16 +746,16 @@ elseif ($op == "modify_report") {
         $report = 2;
     } else fermer_fenetre();
 
-    $db->update("${dbprefix}matchs");
+    $db->update("{$dbprefix}matchs");
     $db->set("status = 'V'");
     $db->set("report = '$report'");
     $db->set("statusequipe = '$statusequipe'");
-    $db->where("id = $id");
+    $db->where("id = '$id'");
     $db->exec();
 
-    $db->update("${dbprefix}manches");
+    $db->update("{$dbprefix}manches");
     $db->set("status = 'C'");
-    $db->where("matchi = $id");
+    $db->where("matchi = '$id'");
     $db->exec();
 
     /*** mise a jour des manches ***/
@@ -765,11 +765,11 @@ elseif ($op == "modify_report") {
         list(, $type, $manche) = $keylist;
 
         if ($type == 'map') {
-            $db->update("${dbprefix}manches");
+            $db->update("{$dbprefix}manches");
             $db->set("score1 = '" . ${"score1_$manche"} . "'");
             $db->set("score2 = '" . ${"score2_$manche"} . "'");
-            $db->where("id = $manche");
-            $db->where("matchi = $id");
+            $db->where("id = '$manche'");
+            $db->where("matchi = '$id'");
             $db->exec();
         }
 
@@ -784,7 +784,7 @@ elseif ($op == "modify_report") {
  */
 elseif ($op == "valider_report") {
 
-    $match = match($id);
+    $match = get_match($id);
     $modescore_tournois = modescore_tournois($match->tournois);
     $modeequipe_tournois = modeequipe_tournois($match->tournois);
 
@@ -802,13 +802,13 @@ elseif ($op == "valider_report") {
         } elseif ($op2 == 'refuser') {
             $status = 'F';
         }
-        $db->update("${dbprefix}matchs");
+        $db->update("{$dbprefix}matchs");
         $db->set("status = '$status'");
         if ($status == 'T') {
             $up_d = time();
             $db->set("up='$up_d'");
         }
-        $db->where("id=$id");
+        $db->where("id='$id'");
         $db->exec();
 
         if ($op2 == 'valider') {
@@ -841,7 +841,7 @@ else {
     /*** informations sur un match ***/
     if (!empty($id)) {
 
-        $match = match($id);
+        $match = get_match($id);
 
         if (!$match) fermer_fenetre();
 
@@ -898,11 +898,11 @@ else {
         if ($op == 'admin') {
             /** creation de la liste d'equipe participante **/
             $db->select("id, $champX");
-            $db->from("${dbprefix}$equipesX, ${dbprefix}participe");
-            $db->where("${dbprefix}$equipesX.id = ${dbprefix}participe.equipe");
-            if ($match->type == 'P') $db->where("poule = $match->poule");
+            $db->from("{$dbprefix}$equipesX, {$dbprefix}participe");
+            $db->where("{$dbprefix}$equipesX.id = {$dbprefix}participe.equipe");
+            if ($match->type == 'P') $db->where("poule = '$match->poule'");
             $db->where("status = 'P'");
-            $db->where("tournois = $match->tournois");
+            $db->where("tournois = '$match->tournois'");
             $db->order_by("$champX");
             $res = $db->exec();
 
@@ -1036,8 +1036,8 @@ else {
         echo "<tr><td class=header>#</td><td class=header>A</td><td class=header>$strMap</td><td class=header width=50>$strScore 1</td><td class=header width=50>$strScore 2</td></tr>";
 
         $db->select("*");
-        $db->from("${dbprefix}manches");
-        $db->where("matchi = $match->id");
+        $db->from("{$dbprefix}manches");
+        $db->where("matchi = '$match->id'");
         $db->order_by("id");
         $manches = $db->exec();
 
@@ -1096,9 +1096,9 @@ else {
             if ($op == 'admin') {
 
                 $db->select("id,nom,adresse,port");
-                $db->from("${dbprefix}serveurs, ${dbprefix}serveurs_tournois");
-                $db->where("${dbprefix}serveurs.id = ${dbprefix}serveurs_tournois.serveur");
-                $db->where("tournois = $match->tournois");
+                $db->from("{$dbprefix}serveurs, {$dbprefix}serveurs_tournois");
+                $db->where("{$dbprefix}serveurs.id = {$dbprefix}serveurs_tournois.serveur");
+                $db->where("tournois = '$match->tournois'");
                 $db->order_by("id");
                 $serveurs = $db->exec();
 
@@ -1116,10 +1116,10 @@ else {
                 echo "</select>";
                 echo "<input type=text name=passwd value=\"$match->passwd\" maxlength=20 size=10>";
             } elseif ($match->serveur) {
-                $db->select("${dbprefix}serveurs.id, ${dbprefix}serveurs.nom,adresse,port,origine,protocole");
-                $db->from("${dbprefix}serveurs, ${dbprefix}jeux");
-                $db->where("${dbprefix}serveurs.jeux = ${dbprefix}jeux.id");
-                $db->where("${dbprefix}serveurs.id = $match->serveur");
+                $db->select("{$dbprefix}serveurs.id, {$dbprefix}serveurs.nom,adresse,port,origine,protocole");
+                $db->from("{$dbprefix}serveurs, {$dbprefix}jeux");
+                $db->where("{$dbprefix}serveurs.jeux = {$dbprefix}jeux.id");
+                $db->where("{$dbprefix}serveurs.id = '$match->serveur'");
                 $res = $db->exec();
                 $serveur = $db->fetch($res);
 

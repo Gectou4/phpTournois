@@ -65,7 +65,7 @@ if ($op == "add") {
             $auteur = remove_XSS($auteur);
             $contenu = remove_XSS($contenu);
 
-            $db->insert("${dbprefix}livredor (auteur,contenu,date)");
+            $db->insert("{$dbprefix}livredor (auteur,contenu,date)");
             $db->values("'$auteur','$contenu','$date'");
             $db->exec();
 
@@ -87,8 +87,8 @@ elseif ($op == "delete") {
 
     if (is_numeric($id)) {
 
-        $db->delete("${dbprefix}livredor");
-        $db->where("id = $id");
+        $db->delete("{$dbprefix}livredor");
+        $db->where("id = '$id'");
         $db->exec();
     }
 
@@ -120,8 +120,8 @@ else {
 
     /*** liste des toutes les signatures ***/
     $db->select("*");
-    $db->from("${dbprefix}livredor");
-    $db->order_by("id ASC LIMIT $start,$nb_max");
+    $db->from("{$dbprefix}livredor");
+    $db->order_by("id ASC LIMIT " . max(0, (int)$start) . "," . max(0, (int)$nb_max));
     $res = $db->exec();
 
     if ($db->num_rows($res) != 0) {

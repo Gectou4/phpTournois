@@ -41,8 +41,8 @@ if (preg_match("/skin.php/", $_SERVER['PHP_SELF'])) {
  		global $s_joueur;
 		
 		if ($s_joueur!="") {
-		$theme=$_POST['theme'];
-		$sql = "UPDATE `${dbprefix}joueurs` SET theme='$theme' where id='$s_joueur'";
+		$theme = phpt_theme($_POST['theme'] ?? '');
+		$sql = "UPDATE `{$dbprefix}joueurs` SET theme='$theme' where id='$s_joueur'";
 		$req = $db->query($sql);
 		/*** redirection ***/
 		js_goto("?page=");

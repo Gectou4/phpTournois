@@ -52,7 +52,7 @@ if ($op == "up") {
         show_erreur_saisie($str);
     } else {
 
-        $db->update("${dbprefix}mods");
+        $db->update("{$dbprefix}mods");
         $db->set("admin='$admin'");
         $db->exec();
         $op = "admin";

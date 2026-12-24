@@ -74,7 +74,7 @@ if ($op == "addmenu") {
         $db->values("'$titre','$align'");
         $db->exec();
         */
-        $sqladd = "INSERT INTO ${dbprefix}menu(id,titre,align,orde) Values('','$titre','$align','orde')";
+        $sqladd = "INSERT INTO {$dbprefix}menu(id,titre,align,orde) Values('','$titre','$align','orde')";
         $reqadd = $db->query($sqladd) or die('Erreur SQL !<br>' . $sqladd . '<br>' . $db->getError());
 
         /*** redirection ***/
@@ -93,7 +93,7 @@ if ($op == "delmenu") {
         js_goto('?page=login');
     }
 
-    $sqldel = "DELETE FROM `${dbprefix}menu` WHERE id='$id'";
+    $sqldel = "DELETE FROM `{$dbprefix}menu` WHERE id='$id'";
     $reqdel = $db->query($sqldel) or die('Erreur SQL !<br>' . $sqldel . '<br>' . $db->getError());
 
     /*** redirection ***/
@@ -125,7 +125,7 @@ if ($op == "modmenu") {
         show_erreur_saisie($str);
     } else {
 
-        $sqldel = "UPDATE `${dbprefix}menu` SET titre = '$titre', align = '$align', orde = '$orde' WHERE id = $id";
+        $sqldel = "UPDATE `{$dbprefix}menu` SET titre = '$titre', align = '$align', orde = '$orde' WHERE id = '$id'";
         $reqdel = $db->query($sqldel) or die('Erreur SQL !<br>' . $sqldel . '<br>' . $db->getError());
 
         /*$db->update("menu");
@@ -188,7 +188,7 @@ if ($_GET['op'] == "modif") {
         $titre = $_GET['titre'];
         if ($id == '' || $id == NULL) $id = $_GET['id'];
 
-        $sql = "SELECT * FROM ${dbprefix}menu WHERE id='$id'";
+        $sql = "SELECT * FROM {$dbprefix}menu WHERE id='$id'";
         $req = $db->query($sql) or die('Erreur SQL !<br>' . $sql . '<br>' . $db->getError());
 
         while ($data = $db->fetch_array($req)) {
@@ -248,7 +248,7 @@ if ($_GET['op'] == "list") {
         echo "<tr><td>";
         echo "<table cellspacing=0 cellpadding=3 border=0 width=100%>";
 
-        $sqlx = "SELECT id,titre FROM ${dbprefix}menu GROUP BY titre";
+        $sqlx = "SELECT id,titre FROM {$dbprefix}menu GROUP BY titre";
         $reqx = $db->query($sqlx) or die('Erreur SQL !<br>' . $sqlx . '<br>' . $db->getError());
 
         $i2 = '1';

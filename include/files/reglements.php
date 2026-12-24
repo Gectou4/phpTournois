@@ -43,8 +43,8 @@ if (preg_match("/reglements.php/i", $_SERVER['PHP_SELF'])) {
   
 if(isset($id) && is_numeric($id) && $id != 0) { 
    $db->select("reglement"); 
-   $db->from("${dbprefix}tournois"); 
-   $db->where("id = $id"); 
+   $db->from("{$dbprefix}tournois"); 
+   $db->where("id = '$id'"); 
    $res=$db->exec(); 
    $tournois = $db->fetch($res); 
    $reglement=$tournois->reglement; 
@@ -62,14 +62,15 @@ else {
 echo "<table cellspacing=2 cellpadding=2 border=0>"; 
 echo "<tr>\n"; 
 
-$reglement=str_replace ( "..", "", $reglement); 
+$texte_brut = $reglement;
+$reglement = phpt_basename($reglement); 
 if ($isntafile_usesql=="no" && file_exists("./include/html/reglements/$s_lang/$reglement") && !is_dir("./include/html/reglements/$s_lang/$reglement")) { 
    echo "<td>"; 
    include("include/html/reglements/$s_lang/$reglement"); 
    echo "</td>"; 
 } else { 
 
-$reglement = BBCode($reglement); 
+$reglement = BBCode($texte_brut); 
 
 if($reglement!=NULL||$reglement!="") { 
    echo "<td>"; 

@@ -32,7 +32,7 @@
    +---------------------------------------------------------------------+
 */
 
-if (preg_match("block_admin.php", $_SERVER['PHP_SELF'])) {
+if (preg_match("/block_admin.php/i", $_SERVER['PHP_SELF'])) {
     die ("You cannot open this page directly");
 }
 //HTML EDITED

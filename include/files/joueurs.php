@@ -66,7 +66,7 @@ if ($op == "add") {
         $pseudo = remove_XSS($pseudo);
 
         $db->select("max(id) as id");
-        $db->from("${dbprefix}joueurs");
+        $db->from("{$dbprefix}joueurs");
         $db->exec();
         $maxid = $db->fetch();
         $nextid = $maxid->id + 1;
@@ -74,8 +74,8 @@ if ($op == "add") {
         if ($config['inscription_joueur_pre']) $etat = 'P';
         else $etat = 'I';
 
-        $db->insert("${dbprefix}joueurs (id, pseudo, origine, admin, langue, etat, dateinscription)");
-        $db->values("$nextid,'$pseudo','FR', 'N', '$config[default_lang]', '$etat', '$date'");
+        $db->insert("{$dbprefix}joueurs (id, pseudo, origine, admin, langue, etat, dateinscription)");
+        $db->values("'$nextid','$pseudo','FR', 'N', '$config[default_lang]', '$etat', '$date'");
         $db->exec();
 
         /*** redirection ***/
@@ -99,7 +99,7 @@ if ($op == "rech") {
         show_erreur_saisie($str);
     } else {
         $db->select("id, pseudo");
-        $db->from("${dbprefix}joueurs WHERE pseudo='$pseudo'");
+        $db->from("{$dbprefix}joueurs WHERE pseudo='$pseudo'");
         $res = $db->exec();
 
         while ($rech_joueur = $db->fetch($res)) {
@@ -137,7 +137,7 @@ if ($op == "rechj") {
         show_erreur_saisie($str);
     } else {
         $db->select("id, pseudo");
-        $db->from("${dbprefix}joueurs WHERE pseudo='$pseudo'");
+        $db->from("{$dbprefix}joueurs WHERE pseudo='$pseudo'");
         $res = $db->exec();
 
         while ($rech_joueur = $db->fetch($res)) {
@@ -171,21 +171,21 @@ elseif ($op == "status") {
     $date = time();
 
     if (is_numeric($id)) {
-        $db->update("${dbprefix}joueurs");
+        $db->update("{$dbprefix}joueurs");
         $db->set("etat = '$value'");
         if ($value == 'P' || $value == 'I') $db->set("dateinscription = '$date'");
-        $db->where("id = $id");
+        $db->where("id = '$id'");
         $db->exec();
 
         /*** redirection ***/
         js_goto("?page=joueurs&op=admin&id=$id");
-    } elseif (count($tab_status) != 0) {
+    } elseif (count((array)$tab_status) != 0) {
 
         foreach ($tab_status as $idjoueur) {
-            $db->update("${dbprefix}joueurs");
+            $db->update("{$dbprefix}joueurs");
             $db->set("etat = '$status'");
             if ($status == 'A' || $status == 'V') $db->set("dateinscription = '$date'");
-            $db->where("id = $idjoueur");
+            $db->where("id = '$idjoueur'");
             $db->exec();
         }
 
@@ -287,23 +287,23 @@ elseif ($op == "do_inscription") {
         $steamid = strtoupper(remove_XSS($steamid));
 
         $db->select("max(id) as id");
-        $db->from("${dbprefix}joueurs");
+        $db->from("{$dbprefix}joueurs");
         $db->exec();
         $maxid = $db->fetch();
         $nextid = $maxid->id + 1;
 
-        $db->insert("${dbprefix}joueurs (id, pseudo, passwd, nom, prenom, email, age, ville, origine, langue, dateinscription, steam)");
-        $db->values("$nextid, '$pseudo', md5('$passwd'), '$nom', '$prenom', '$email', '$age', '$ville', '$origine', '$langue', '$date', '$steamid'");
+        $db->insert("{$dbprefix}joueurs (id, pseudo, passwd, nom, prenom, email, age, ville, origine, langue, dateinscription, steam)");
+        $db->values("'$nextid', '$pseudo', '" . phpt_password_hash($passwd) . "', '$nom', '$prenom', '$email', '$age', '$ville', '$origine', '$langue', '$date', '$steamid'");
         $db->exec();
 
         /*** génération de l'email de confirmation ***/
-        $link = "<a href=\"" . $config['urlsite'] . "/?page=joueurs&op=activation&key=" . urlencode(base64_encode($nextid + 10000)) . "\" target=\"_blank\">$strConfirm</a>";
+        $link = "<a href=\"" . $config['urlsite'] . "/?page=joueurs&op=activation&id=$nextid&key=" . phpt_reset_code($nextid, 'activation') . "\" target=\"_blank\">$strConfirm</a>";
         $array1 = array("%nomsite%", "%urlsite%", "%login%", "%password%", "%email%", "%link%");
         $array2 = array($config['nomsite'], $config['urlsite'], $pseudo, $passwd, $email, $link);
 
         if ($config['inscription_joueur_email'] && $config['mail'] != 'N') {
 
-            if ($config['inscription_joueur_email'] && $config['mail'] != 'S' && $config['smtpserver'] != '' && $config['smtpuser'] != '') {
+            if ($config['mail'] == 'M' || $config['smtpserver'] != '') {
 
 
                 $to = $email;
@@ -323,9 +323,9 @@ elseif ($op == "do_inscription") {
                 if (!$mail->Send()) {
                     show_erreur("$strErreurMessageEnvoi<br><br>$mail->ErrorInfo");
                 } else {
-                    $db->update("${dbprefix}joueurs");
+                    $db->update("{$dbprefix}joueurs");
                     $db->set("etat = 'M'");
-                    $db->where("id = $nextid ");
+                    $db->where("id = '$nextid' ");
                     $db->exec();
 
                     show_notice(str_replace($array1, $array2, $strInscriptionConfirmMessage));
@@ -336,10 +336,10 @@ elseif ($op == "do_inscription") {
             }
         } else {
             // sinon on update direct
-            $db->update("${dbprefix}joueurs");
+            $db->update("{$dbprefix}joueurs");
             if ($config['inscription_joueur_pre']) $db->set("etat = 'P'");
             else $db->set("etat = 'I'");
-            $db->where("id = $nextid ");
+            $db->where("id = '$nextid' ");
             $db->exec();
 
             show_notice(str_replace($array1, $array2, $strInscriptionMessage));
@@ -354,22 +354,20 @@ elseif ($op == "activation") {
     /*** verification securite ***/
     if (!$config['inscription_joueur']) js_goto("?page=index");
 
-    $id = base64_decode(urldecode($key));
+    // Clé signée et valable deux jours : elle prouve que le courriel a été reçu.
+    if (is_numeric($id) && phpt_reset_verify($key, $id, 'activation')) {
 
-    if (is_numeric($id)) {
-        $id = $id - 10000;
-
-        $db->update("${dbprefix}joueurs");
+        $db->update("{$dbprefix}joueurs");
         if ($config['inscription_joueur_pre']) $db->set("etat = 'P'");
         else $db->set("etat = 'I'");
-        $db->where("id = $id ");
+        $db->where("id = '$id' ");
         $db->where("etat = 'M'");
         $res = $db->exec();
 
         show_notice($strInscriptionConfirmMessageOK);
         echo "<br><form method=post action='?page=login'><input type=submit class=action value=\"$strOK\"></form>";
     } else
-        show_error($strActivationInvalide);
+        show_erreur($strActivationInvalide);
 
 } /********************************************************
  * Supression d'un joueur
@@ -382,17 +380,17 @@ elseif ($op == "delete") {
     }
 
     if (is_numeric($id)) {
-        $db->delete("${dbprefix}joueurs");
-        $db->where("id = $id");
+        $db->delete("{$dbprefix}joueurs");
+        $db->where("id = '$id'");
         $db->exec();
 
         // ajout  de @angelius : suppressions des messages des joueurs:
-        $db->delete("${dbprefix}messages");
-        $db->where("destinataire = $id");
+        $db->delete("{$dbprefix}messages");
+        $db->where("destinataire = '$id'");
         $db->exec();
 
-        $db->delete("${dbprefix}appartient");
-        $db->where("joueur = $id");
+        $db->delete("{$dbprefix}appartient");
+        $db->where("joueur = '$id'");
         $db->exec();
         //end
     }
@@ -426,7 +424,7 @@ elseif ($op == "modify_fiche") {
         $msn = remove_XSS($msn);
         $yim = remove_XSS($yim);
 
-        $db->update("${dbprefix}joueurs");
+        $db->update("{$dbprefix}joueurs");
         $db->set("email='$email', icq='$icq', aim='$aim', msn='$msn', yim='$yim', langue='$langue',jointeam='$jointeam',allowmp='$allowmp'");
 
         foreach ($_POST as $key => $value) {
@@ -435,7 +433,7 @@ elseif ($op == "modify_fiche") {
                 $db->set("$keylist[0]='$value'");
             }
         }
-        $db->where("id = $s_joueur");
+        $db->where("id = '$s_joueur'");
         $db->exec();
 
         //SessionSetVar("s_lang",$langue);
@@ -502,7 +500,7 @@ elseif ($op == "modify_admin") {
             $str .= "- $strSIDINV2<br>";
         }
 
-        if ($steamid == "STEAM_0:0:00000" && nosteam != "nosteam") {
+        if ($steamid == "STEAM_0:0:00000" && 'nosteam' != "nosteam") {
             $erreur = 1;
             $str .= "- $strSIDINV4<br>";
         }
@@ -527,7 +525,7 @@ elseif ($op == "modify_admin") {
         $msn = remove_XSS($msn);
         $yim = remove_XSS($yim);
 
-        $db->update("${dbprefix}joueurs");
+        $db->update("{$dbprefix}joueurs");
         $db->set("pseudo='$pseudo', nom='$nom', prenom='$prenom', email='$email', carton='$carton', sanction='$sanction', age='$age', ville='$ville',origine='$origine'");
         $db->set("icq='$icq', aim='$aim', msn='$msn', yim='$yim'");
         $db->set("admin='$admin', newseur='$newseur', modo='$modo', etat='$etat', langue='$langue'");
@@ -541,7 +539,7 @@ elseif ($op == "modify_admin") {
             }
         }
 
-        $db->where("id = $id");
+        $db->where("id = '$id'");
         $db->exec();
 
         /*** redirection ***/
@@ -629,13 +627,12 @@ elseif ($op == "do_change_passwd") {
             $erreur = 1;
             $str = "$strNvPassIdent<br>";
         } else {
-            $db->select("id");
-            $db->from("${dbprefix}joueurs");
-            $db->where("id = $s_joueur");
-            $db->where("passwd = md5('$pass')");
-            $db->exec();
+            $db->select("passwd");
+            $db->from("{$dbprefix}joueurs");
+            $db->where("id = '$s_joueur'");
+            $compte = $db->fetch($db->exec());
 
-            if ($db->num_rows() != 1) {
+            if (!$compte || !phpt_password_verify($pass, $compte->passwd)) {
                 $erreur = 1;
                 $str = "$strAncienPassInvalid<br>";
             }
@@ -644,10 +641,11 @@ elseif ($op == "do_change_passwd") {
         if ($erreur == 1) {
             show_erreur_saisie($str);
         } else {
-            $db->update("${dbprefix}joueurs");
-            $db->set("passwd = md5('$nv_pass')");
-            $db->where("id = $s_joueur");
+            $db->update("{$dbprefix}joueurs");
+            $db->set("passwd = '" . phpt_password_hash($nv_pass) . "'");
+            $db->where("id = '$s_joueur'");
             $db->exec();
+            $Sess->fermer_sessions($s_joueur, true);
 
             /*** redirection ***/
             js_goto("?page=joueurs&id=$s_joueur");
@@ -665,7 +663,7 @@ elseif ($op == "do_envoi_passwd") {
         show_erreur($strPasDeFonctionMail);
     } else {
         $db->select("id,passwd,email");
-        $db->from("${dbprefix}joueurs");
+        $db->from("{$dbprefix}joueurs");
         $db->where("pseudo = '$pseudo'");
         $db->exec();
         $joueur = $db->fetch();
@@ -673,7 +671,7 @@ elseif ($op == "do_envoi_passwd") {
         if ($db->num_rows() != 1) {
             show_erreur($strElementsJoueurInvalide);
         } else {
-            $code_t = substr($joueur['passwd'], 0, 8);
+            $code_t = phpt_reset_code($joueur->id, $joueur->passwd);
 
             // le code de confirmation n'est pas présent, on l'envoi d'abord par mail
             if (!$code) {
@@ -704,7 +702,7 @@ elseif ($op == "do_envoi_passwd") {
                 }
             } else {
                 // le code rentré est le bon,
-                if ($code == $code_t) {
+                if (phpt_reset_verify($code, $joueur->id, $joueur->passwd)) {
 
                     // génération du nouveau pass
                     $nv_pass = make_pass();
@@ -731,10 +729,11 @@ elseif ($op == "do_envoi_passwd") {
                         show_erreur("$strErreurMessageEnvoi<br><br>$mail->ErrorInfo");
                     } else {
                         // mise a jour du pass dans la base
-                        $db->update("${dbprefix}joueurs");
-                        $db->set("passwd = md5('$nv_pass')");
-                        $db->where("id = {$joueur['id']}");
+                        $db->update("{$dbprefix}joueurs");
+                        $db->set("passwd = '" . phpt_password_hash($nv_pass) . "'");
+                        $db->where("id = '$joueur->id'");
                         $db->exec();
+                        $Sess->fermer_sessions($joueur->id);
 
                         show_notice($strPasswordMessage);
                         echo "<br><form method=post action='?page=login'><input type=submit class=action value=\"$strOK\"></form>";
@@ -756,7 +755,7 @@ elseif ($op == "reset_passwd") {
     }
 
     $db->select("id,passwd,email");
-    $db->from("${dbprefix}joueurs");
+    $db->from("{$dbprefix}joueurs");
     $db->where("id = '$id'");
     $db->exec();
     $joueur = $db->fetch();
@@ -790,20 +789,22 @@ elseif ($op == "reset_passwd") {
                 show_erreur("$strErreurMessageEnvoi<br><br>$mail->ErrorInfo");
             } else {
                 // mise a jour du pass dans la base
-                $db->update("${dbprefix}joueurs");
-                $db->set("passwd = md5('$nv_pass')");
-                $db->where("id = $id");
+                $db->update("{$dbprefix}joueurs");
+                $db->set("passwd = '" . phpt_password_hash($nv_pass) . "'");
+                $db->where("id = '$id'");
                 $db->exec();
+                $Sess->fermer_sessions($id);
 
                 show_notice(str_replace($array1, $array2, $strPasswordMessageAdmin));
                 echo "<br><input type=button class=action value=\"$strOK\" onclick=back()><br>";
             }
         } else {
             // mise a jour du pass dans la base direct
-            $db->update("${dbprefix}joueurs");
-            $db->set("passwd = md5('$nv_pass')");
-            $db->where("id = $id");
+            $db->update("{$dbprefix}joueurs");
+            $db->set("passwd = '" . phpt_password_hash($nv_pass) . "'");
+            $db->where("id = '$id'");
             $db->exec();
+            $Sess->fermer_sessions($id);
 
             show_notice(str_replace($array1, $array2, $strPasswordMessageAdmin));
             echo "<br><input type=button class=action value=\"$strOK\" onclick=back()><br>";
@@ -827,14 +828,15 @@ elseif ($op == "inscription") {
         $decharge = $config['decharge'];
 
 // 
-        $decharge = str_replace("..", "", $decharge);
+        $decharge_txt = $decharge;
+        $decharge = phpt_basename($decharge);
         if ($isntafile_usesql == "no" && file_exists("./include/html/reglements/$s_lang/$decharge") && !is_dir("./include/html/reglements/$s_lang/$decharge")) {
             echo "<table border=0><tr><td>";
             include("include/html/reglements/$s_lang/$decharge");
             echo "</td></tr></table>";
         } else {
 // 
-            $decharge = BBCode($decharge);
+            $decharge = BBCode($decharge_txt);
 
 
             if ($decharge != NULL || $decharge != "") {
@@ -933,7 +935,7 @@ elseif ($op == "inscription") {
         echo "<td class=textfiche>";
 
         echo "<select name=origine>";
-        for ($i = 0; $i < count($tab_countrys); $i++) {
+        for ($i = 0; $i < count((array)$tab_countrys); $i++) {
             $tab_country = preg_split('/,/', $tab_countrys[$i]);
             $country_code = $tab_country[0];
             $country_name = $tab_country[1];
@@ -1025,10 +1027,10 @@ else {
             }
 
 
-            for ($e = 0; $e < count($tab_etat); $e++) {
+            for ($e = 0; $e < count((array)$tab_etat); $e++) {
 
                 $db->select("*");
-                $db->from("${dbprefix}joueurs");
+                $db->from("{$dbprefix}joueurs");
                 $db->where("$tab_etat[$e]");
                 $db->where("id > '0'");
                 $db->order_by('pseudo');
@@ -1071,7 +1073,7 @@ else {
                         echo '<table cellspacing="1" cellpadding="2" border="0">';
                         echo "<tr><td class=\"headerliste\">#</td><td width=\"120\" class=\"headerliste\">$strPseudo</td><td class=\"headerliste\">$strVille</td><td class=\"headerliste\">$strAge</td><td class=\"headerliste\">$strStatus</td></tr>";
 
-                        for ($j = $i; $j < count($tab_joueurs); $j = $j + $col_joueurs) {
+                        for ($j = $i; $j < count((array)$tab_joueurs); $j = $j + $col_joueurs) {
                             echo '<tr>';
                             echo '<td class="textliste" align="center">' . $tab_joueurs[$j]->id . '</td>';
                             echo '<td class="textliste">';
@@ -1197,7 +1199,7 @@ else {
             echo '</td>
      </tr>
    </table>';
-            $rech_v = u;
+            $rech_v = 'u';
 
         }
     } /*** fiche d'un joueur ***/
@@ -1302,7 +1304,7 @@ else {
             if ($op == 'admin') {
                 echo '<select name="origine">';
 
-                for ($i = 0; $i < count($tab_countrys); $i++) {
+                for ($i = 0; $i < count((array)$tab_countrys); $i++) {
                     $tab_country = preg_split('/,/', $tab_countrys[$i]);
                     $country_code = $tab_country[0];
                     $country_name = $tab_country[1];
@@ -1312,7 +1314,7 @@ else {
                 }
                 echo '</select>';
             } else {
-                for ($i = 0; $i < count($tab_countrys); $i++) {
+                for ($i = 0; $i < count((array)$tab_countrys); $i++) {
                     $tab_country = preg_split('/,/', $tab_countrys[$i]);
                     $country_code = $tab_country[0];
                     $country_name = $tab_country[1];
@@ -1340,7 +1342,7 @@ else {
 
             $mesequipes = equipes_joueur($id);
             $teamcou = "2";
-            for ($i = 0; $i < count($mesequipes); $i++) {
+            for ($i = 0; $i < count((array)$mesequipes); $i++) {
                 $teamcou = '1';
                 echo show_equipe($mesequipes[$i]['id'], $op) . '&nbsp;';
             }
@@ -1484,24 +1486,21 @@ else {
 
 
             /*** custom champs ***/
-            $tab_vars = array_keys($joueur);
+            // L'adresse IP n'est montrée qu'à son propriétaire et aux administrateurs.
+            foreach ((array)$joueur as $key => $valeur) {
 
-            reset($tab_vars);
-            while (!is_null($key = key($tab_vars))) {
-
-                if (strstr($key, 'ext_')) {
+                if (str_starts_with((string)$key, 'ext_') && ($key != 'ext_ip' || $op == 'admin' || $id == $s_joueur)) {
 
                     echo '<tr><td class="titlefiche">' . ${"str" . ucfirst(substr($key, 4))} . ' :</td>';
                     echo '<td class="textfiche" colspan="3">';
 
                     if ($op == 'admin' || $id == $s_joueur)
-                        echo "<input type=\"text\" name=\"$key\" value=\"" . stripslashes($tab_vars[$key]) . "\" size=\"30\" maxlength=\"50\">";
+                        echo "<input type=\"text\" name=\"$key\" value=\"" . htmlspecialchars(stripslashes((string)$valeur)) . "\" size=\"30\" maxlength=\"50\">";
                     else
-                        echo $tab_vars[$key];
+                        echo htmlspecialchars(stripslashes((string)$valeur));
 
                     echo '</td></tr>';
                 }
-                next($tab_vars);
             }
 
             /*** langue ***/
@@ -1624,10 +1623,10 @@ else {
             echo "</form>";
 
             /*** tournois inscrits ***/
-            $db->select("${dbprefix}tournois.id,${dbprefix}tournois.nom,status,sigle,icone");
-            $db->from("${dbprefix}tournois LEFT JOIN ${dbprefix}jeux on (${dbprefix}tournois.jeux = ${dbprefix}jeux.id)");
+            $db->select("{$dbprefix}tournois.id,{$dbprefix}tournois.nom,status,sigle,icone");
+            $db->from("{$dbprefix}tournois LEFT JOIN {$dbprefix}jeux on ({$dbprefix}tournois.jeux = {$dbprefix}jeux.id)");
             $db->where("modeequipe = 'J'");
-            $db->order_by("${dbprefix}tournois.nom");
+            $db->order_by("{$dbprefix}tournois.nom");
             $res = $db->exec();
 
             if ($db->num_rows($res) != 0) {
@@ -1654,10 +1653,10 @@ else {
         } elseif ($section == 'resultats') {
 
             /*** resultats de lu joueur ***/
-            $db->select("id, ${dbprefix}participe.status");
-            $db->from("${dbprefix}tournois,${dbprefix}participe");
+            $db->select("id, {$dbprefix}participe.status");
+            $db->from("{$dbprefix}tournois,{$dbprefix}participe");
             $db->where("id = tournois");
-            $db->where("equipe = $id");
+            $db->where("equipe = '$id'");
             $db->where("modeequipe = 'J'");
             $db->order_by("nom");
             $res1 = $db->exec();
@@ -1669,10 +1668,10 @@ else {
                 while ($tournois = $db->fetch($res1)) {
 
                     $db->select("id");
-                    $db->from("${dbprefix}matchs");
-                    $db->where("(equipe1 = $id or equipe2 = $id)");
+                    $db->from("{$dbprefix}matchs");
+                    $db->where("(equipe1 = '$id' or equipe2 = '$id')");
                     $db->where("status = 'T'");
-                    $db->where("tournois = $tournois->id");
+                    $db->where("tournois = '$tournois->id'");
                     $db->order_by("type, tour asc, finale desc, numero asc");
                     $res2 = $db->exec();
 
@@ -1685,7 +1684,7 @@ else {
 
                         while ($matchs = $db->fetch($res2)) {
 
-                            $match = match($matchs->id);
+                            $match = get_match($matchs->id);
                             echo "<tr>";
 
                             /*** info1 ***/

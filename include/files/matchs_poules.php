@@ -108,28 +108,28 @@ if ($op == "generate") {
 
     /*** effacement des matchs de poules ***/
     $db->select("id");
-    $db->from("${dbprefix}matchs");
+    $db->from("{$dbprefix}matchs");
     $db->where("type = 'P'");
-    $db->where("tournois = $s_tournois");
-    $db->exec();
+    $db->where("tournois = '$s_tournois'");
+    $res = $db->exec();
 
-    while ($match = $db->fetch()) {
-        $db->delete("${dbprefix}manches");
-        $db->where("matchi = $match->id");
+    while ($match = $db->fetch($res)) {
+        $db->delete("{$dbprefix}manches");
+        $db->where("matchi = '$match->id'");
         $db->exec();
     }
 
-    $db->delete("${dbprefix}matchs");
+    $db->delete("{$dbprefix}matchs");
     $db->where("type = 'P'");
-    $db->where("tournois = $s_tournois");
+    $db->where("tournois = '$s_tournois'");
     $db->exec();
 
     for ($j = 1; $j <= $nb_poules_tournois; $j++) {
         $i = 1;
         $db->select("equipe");
-        $db->from("${dbprefix}participe");
-        $db->where("poule = $j");
-        $db->where("tournois = $s_tournois");
+        $db->from("{$dbprefix}participe");
+        $db->where("poule = '$j'");
+        $db->where("tournois = '$s_tournois'");
         $db->exec();
 
         while ($row = $db->fetch()) {
@@ -141,8 +141,8 @@ if ($op == "generate") {
         $nb_equipes = nb_equipes_poule($j, $s_tournois);
 
         $matchs = generer_match($nb_equipes);
-        $nb_tours = count($matchs);
-        $nb_matchs_par_tour = count($matchs[1]);
+        $nb_tours = count((array)$matchs);
+        $nb_matchs_par_tour = count((array)$matchs[1]);
 
         for ($tour = 1; $tour <= $nb_tours; $tour++) {
             for ($num_match = 1; $num_match <= $nb_matchs_par_tour; $num_match++) {
@@ -153,8 +153,8 @@ if ($op == "generate") {
                 if ($equipeX1 == 0 || $equipeX2 == 0) continue;
 
                 /*** declaration du match du tour ***/
-                $db->insert("${dbprefix}matchs (equipe1,equipe2,type,poule,tour,tournois)");
-                $db->values("'" . $poules[$j][$equipeX1] . "','" . $poules[$j][$equipeX2] . "','P',$j,$tour,$s_tournois");
+                $db->insert("{$dbprefix}matchs (equipe1,equipe2,type,poule,tour,tournois)");
+                $db->values("'" . $poules[$j][$equipeX1] . "','" . $poules[$j][$equipeX2] . "','P','$j','$tour','$s_tournois'");
                 $db->exec();
 
             }
@@ -294,12 +294,12 @@ else {
             $tab_matchs_id = id_match_poule($p, $t, $s_tournois, $op, $status);
 
             /** si il y a des match pour la poule on affiche les tour**/
-            if (count($tab_matchs_id) != 0) {
+            if (count((array)$tab_matchs_id) != 0) {
 
                 echo '<tr><td><img src="images/spacer.gif" height="2" alt=""></td></tr>';
                 echo "<tr><td class=\"title\"><u>$strTour $t</u></td></tr>";
 
-                for ($j = 0; $j < count($tab_matchs_id); $j++) {
+                for ($j = 0; $j < count((array)$tab_matchs_id); $j++) {
                     echo '<tr>';
                     echo '<td class="info" align="right">';
                     show_match_poule($tab_matchs_id[$j], $op);

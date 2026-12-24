@@ -36,7 +36,7 @@ if (preg_match("/matchs_commentaires.php/i", $_SERVER['PHP_SELF'])) {
 }
 
 /*** postage de commentaires ***/
-$matchobj = match($match);
+$matchobj = get_match($match);
 $post = 0;
 
 $modecommentaire_tournois = modecommentaire_tournois($matchobj->tournois);
@@ -76,7 +76,7 @@ if ($op == "add") {
             $date = time();
             $contenu = remove_XSS($contenu);
 
-            $db->insert("${dbprefix}matchs_commentaires (auteur,contenu,date,matchi)");
+            $db->insert("{$dbprefix}matchs_commentaires (auteur,contenu,date,matchi)");
             $db->values("'$s_joueur','$contenu','$date','$match'");
             $db->exec();
 
@@ -96,8 +96,8 @@ elseif ($op == "delete") {
 
     if (is_numeric($id) && is_numeric($match)) {
 
-        $db->delete("${dbprefix}matchs_commentaires");
-        $db->where("id = $id and matchi = $match");
+        $db->delete("{$dbprefix}matchs_commentaires");
+        $db->where("id = '$id' and matchi = '$match'");
         $db->exec();
     }
 
@@ -117,9 +117,9 @@ else {
     $nb_total = nb_matchs_commentaires($match);
 
     $db->select("*");
-    $db->from("${dbprefix}matchs_commentaires");
-    $db->where("matchi = $match");
-    $db->order_by("id ASC LIMIT $start,$nb_max");
+    $db->from("{$dbprefix}matchs_commentaires");
+    $db->where("matchi = '$match'");
+    $db->order_by("id ASC LIMIT " . max(0, (int)$start) . "," . max(0, (int)$nb_max));
     $res = $db->exec();
 
     if ($db->num_rows($res) == 0) {

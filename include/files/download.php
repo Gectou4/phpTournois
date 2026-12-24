@@ -72,7 +72,7 @@ if ($op == 'add') {
         show_erreur_saisie($str);
     } else {
 
-        $db->insert("${dbprefix}download (nom, url, taille, description, categorie, date)");
+        $db->insert("{$dbprefix}download (nom, url, taille, description, categorie, date)");
         $db->values("'$nom', '$url', '$taille', '$description', '$categorie', '" . time() . "'");
         $db->exec();
 
@@ -89,8 +89,8 @@ elseif ($op == "delete") {
         js_goto($PHP_SELF);
     }
 
-    $db->delete("${dbprefix}download");
-    $db->where("id = $id");
+    $db->delete("{$dbprefix}download");
+    $db->where("id = '$id'");
     $db->exec();
 
     js_goto("?page=download&op=admin");
@@ -101,14 +101,14 @@ elseif ($op == "delete") {
 elseif ($op == "get") {
 
     $db->select("*");
-    $db->from("${dbprefix}download");
-    $db->where("id = $id");
+    $db->from("{$dbprefix}download");
+    $db->where("id = '$id'");
     $res = $db->exec();
     $file = $db->fetch($res);
 
-    $db->update("${dbprefix}download");
+    $db->update("{$dbprefix}download");
     $db->set("hits=hits+1");
-    $db->where("id = $id ");
+    $db->where("id = '$id' ");
     $db->exec();
 
     header("Location: $file->url");
@@ -126,7 +126,7 @@ elseif ($op == "modify") {
     }
 
     $db->select("*");
-    $db->from("${dbprefix}download");
+    $db->from("{$dbprefix}download");
     $db->where("id = '$id'");
     $res = $db->exec();
     $download = $db->fetch($res);
@@ -200,7 +200,7 @@ elseif ($op == "do_modify") {
         show_erreur_saisie($str);
     } else {
 
-        $db->update("${dbprefix}download");
+        $db->update("{$dbprefix}download");
         $db->set("nom = '$nom'");
         $db->set("url = '$url'");
         $db->set("taille = '$taille'");
@@ -226,7 +226,7 @@ elseif ($op == "admin") {
     echo "<p class=title>.:: $strAdminDownloads ::.</p>";
 
     $db->select("*");
-    $db->from("${dbprefix}download");
+    $db->from("{$dbprefix}download");
     $db->order_by("categorie, nom");
     $res = $db->exec();
 
@@ -310,7 +310,7 @@ else {
     if (!isset($cat)) $cat = '';
 
     $db->select("categorie,count(id) as nb");
-    $db->from("${dbprefix}download");
+    $db->from("{$dbprefix}download");
     $db->group_by("categorie");
     $db->order_by("categorie");
     $res = $db->exec();
@@ -319,14 +319,14 @@ else {
         $tab_cats[] = $cats;
     }
 
-    if (count($tab_cats) > 1 || (count($tab_cats) == 1 && !empty($tab_cats[0]->categorie))) {
+    if (count((array)$tab_cats) > 1 || (count((array)$tab_cats) == 1 && !empty($tab_cats[0]->categorie))) {
 
         echo "<table border=0 cellpadding=0 cellspacing=0 class=bordure1 width=80%><tr><td>";
         echo "<table cellspacing=1 cellpadding=0 border=0 width=100%>";
         echo "<tr><td class=titlecategorie align=center>$strCategories :<br>";
         echo "<table cellspacing=0 cellpadding=10 border=0>";
 
-        for ($i = 0; $i < count($tab_cats); $i++) {
+        for ($i = 0; $i < count((array)$tab_cats); $i++) {
             $nomcat = stripslashes($tab_cats[$i]->categorie);
             if ($nomcat == "") $nomcat = "$strSans";
 
@@ -346,7 +346,7 @@ else {
 
 
     $db->select("*");
-    $db->from("${dbprefix}download");
+    $db->from("{$dbprefix}download");
     $db->where("categorie = '$cat'");
     $db->order_by("nom");
     $res = $db->exec();

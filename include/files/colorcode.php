@@ -32,7 +32,7 @@
    |          Gougou                                                     |
    +---------------------------------------------------------------------+
 */
-function xhtml_highlight_string($chaine, $lignes=FALSE, $retour=FALSE)
+function colorcode_highlight_string($chaine, $lignes=FALSE, $retour=FALSE)
 {
    $source = str_replace("</font>", "</span>", str_replace("<font color=\"", "<span style=\"color:", highlight_string($chaine, TRUE)));
    
@@ -58,9 +58,9 @@ function xhtml_highlight_string($chaine, $lignes=FALSE, $retour=FALSE)
     	echo '<td bgcolor="#CCFFCC" class=text style="border: 3px dashed"><p>&nbsp;</p>';
 
 		if ($_POST['code']!='') {
-echo xhtml_highlight_string($_POST['code'],true,false,false);
+echo colorcode_highlight_string($_POST['code'],true,false,false);
 } else  {
-echo xhtml_highlight_string($_GET['code'],true,false,false);
+echo colorcode_highlight_string($_GET['code'],true,false,false);
 }
 
 

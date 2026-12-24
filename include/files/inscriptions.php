@@ -63,23 +63,23 @@ if ($op == "modify") {
                 /** le joueur participe deja **/
                 if (participe($id, $s_tournois)) {
 
-                    $db->update("${dbprefix}participe");
+                    $db->update("{$dbprefix}participe");
                     if (!$seed) $db->set("seed = null");
                     else $db->set("seed = '$seed'");
-                    $db->where("equipe = $id");
-                    $db->where("tournois = $s_tournois");
+                    $db->where("equipe = '$id'");
+                    $db->where("tournois = '$s_tournois'");
                     $db->exec();
                 } else {
                     $date = time();
-                    $db->insert("${dbprefix}participe (tournois,equipe,poule,status,seed,date)");
-                    if (!$seed) $db->values("$s_tournois,$id,null,'P',null,'$date'");
-                    else $db->values("$s_tournois,$id,null,'P','$seed','$date'");
+                    $db->insert("{$dbprefix}participe (tournois,equipe,poule,status,seed,date)");
+                    if (!$seed) $db->values("'$s_tournois','$id',null,'P',null,'$date'");
+                    else $db->values("'$s_tournois','$id',null,'P','$seed','$date'");
                     $db->exec();
                 }
             } else {
-                $db->delete("${dbprefix}participe");
-                $db->where("equipe = $id");
-                $db->where("tournois = $s_tournois");
+                $db->delete("{$dbprefix}participe");
+                $db->where("equipe = '$id'");
+                $db->where("tournois = '$s_tournois'");
                 $db->exec();
 
             }
@@ -96,53 +96,53 @@ elseif ($op == "status") {
 
     /*** verification securite ***/
     verif_admin_tournois($s_joueur, $s_tournois, $grade['a'], $grade['b'], $grade['t']);
-    $db->update("${dbprefix}participe");
+    $db->update("{$dbprefix}participe");
     $db->set("status = '$value'");
-    $db->where("equipe = $id");
-    $db->where("tournois = $s_tournois");
+    $db->where("equipe = '$id'");
+    $db->where("tournois = '$s_tournois'");
     $db->exec();
 
     if ($value != 'P' && ($status_tournois == 'P' || $status_tournois == 'F')) {
         /*** mise a jour des matchs de ce participant si il y a disqualification***/
-        $db->update("${dbprefix}matchs");
-        $db->set("statusequipe = '${value}1'");
-        $db->where("equipe1 = $id");
+        $db->update("{$dbprefix}matchs");
+        $db->set("statusequipe = '{$value}1'");
+        $db->where("equipe1 = '$id'");
         $db->where("status != 'T'");
-        $db->where("tournois = $s_tournois");
+        $db->where("tournois = '$s_tournois'");
         $db->exec();
 
         $up_d = time();
-        $db->update("${dbprefix}matchs");
+        $db->update("{$dbprefix}matchs");
         $db->set("status = 'T', up='$up_d'");
-        $db->where("equipe1 = $id");
+        $db->where("equipe1 = '$id'");
         $db->where("equipe2 != 0");
         $db->where("status != 'T'");
-        $db->where("tournois = $s_tournois");
+        $db->where("tournois = '$s_tournois'");
         $db->exec();
 
-        $db->update("${dbprefix}matchs");
-        $db->set("statusequipe = '${value}2'");
-        $db->where("equipe2 = $id");
+        $db->update("{$dbprefix}matchs");
+        $db->set("statusequipe = '{$value}2'");
+        $db->where("equipe2 = '$id'");
         $db->where("status != 'T'");
-        $db->where("tournois = $s_tournois");
+        $db->where("tournois = '$s_tournois'");
         $db->exec();
 
         $up_d = time();
-        $db->update("${dbprefix}matchs");
+        $db->update("{$dbprefix}matchs");
         $db->set("status = 'T', up='$up_d'");
         $db->where("equipe1 != 0");
-        $db->where("equipe2 = $id");
+        $db->where("equipe2 = '$id'");
         $db->where("status != 'T'");
-        $db->where("tournois = $s_tournois");
+        $db->where("tournois = '$s_tournois'");
         $db->exec();
 
         /*** calcul du nouvel arbre ***/
         $db->select("id");
-        $db->from("${dbprefix}matchs");
-        $db->where("(equipe1 = $id OR equipe2 = $id)");
+        $db->from("{$dbprefix}matchs");
+        $db->where("(equipe1 = '$id' OR equipe2 = '$id')");
         $db->where("type != 'P'");
         $db->where("status = 'T'");
-        $db->where("tournois = $s_tournois");
+        $db->where("tournois = '$s_tournois'");
         $db->order_by("id");
         $res = $db->exec();
 
@@ -175,22 +175,22 @@ if ($op == "sinscire") {
                 /*** verification securite ***/
                 verif_manager($equipe, $s_joueur);
 
-                $db->delete("${dbprefix}participe");
-                $db->where("tournois = $id");
-                $db->where("equipe = $equipe");
+                $db->delete("{$dbprefix}participe");
+                $db->where("tournois = '$id'");
+                $db->where("equipe = '$equipe'");
                 $db->exec();
 
-                $db->insert("${dbprefix}participe (tournois,equipe,poule,status,seed,date)");
-                $db->values("$id,$equipe,null,'P',null," . time());
+                $db->insert("{$dbprefix}participe (tournois,equipe,poule,status,seed,date)");
+                $db->values("'$id','$equipe',null,'P',null," . time());
                 $db->exec();
             } elseif (modeequipe_tournois($id) == 'J' && joueur_inscrit($s_joueur) && !participe($s_joueur, $id)) {
-                $db->delete("${dbprefix}participe");
-                $db->where("tournois = $id");
-                $db->where("equipe = $s_joueur");
+                $db->delete("{$dbprefix}participe");
+                $db->where("tournois = '$id'");
+                $db->where("equipe = '$s_joueur'");
                 $db->exec();
 
-                $db->insert("${dbprefix}participe (tournois,equipe,poule,status,seed,date)");
-                $db->values("$id,$s_joueur,null,'P',null," . time());
+                $db->insert("{$dbprefix}participe (tournois,equipe,poule,status,seed,date)");
+                $db->values("'$id','$s_joueur',null,'P',null," . time());
                 $db->exec();
             }
         }
@@ -215,16 +215,16 @@ if ($op == "desinscire") {
             /*** verification securite ***/
             verif_manager($equipe, $s_joueur);
 
-            $db->delete("${dbprefix}participe");
-            $db->where("tournois = $s_tournois");
-            $db->where("equipe = $equipe");
+            $db->delete("{$dbprefix}participe");
+            $db->where("tournois = '$s_tournois'");
+            $db->where("equipe = '$equipe'");
             $db->exec();
 
         } elseif (modeequipe_tournois($id) == 'J' && participe($s_joueur, $id)) {
 
-            $db->delete("${dbprefix}participe");
-            $db->where("tournois = $s_tournois");
-            $db->where("equipe = $s_joueur");
+            $db->delete("{$dbprefix}participe");
+            $db->where("tournois = '$s_tournois'");
+            $db->where("equipe = '$s_joueur'");
             $db->exec();
         }
     }
@@ -248,8 +248,8 @@ elseif ($op == "admin") {
     $nbinscrits = nb_inscrits_tournois($s_tournois);;
     $nbplaces = nb_places_tournois($s_tournois);
 
-    if ($nbinscrits > $nbplaces) echo "<tr><td class=title><font color=red>$nbinscrits</font> / $nbplaces ${"str$EquipesX"}</td></tr>";
-    else echo "<tr><td class=title>$nbinscrits / $nbplaces ${"str$EquipesX"}</td></tr>";
+    if ($nbinscrits > $nbplaces) echo "<tr><td class=title><font color=red>$nbinscrits</font> / $nbplaces {${"str$EquipesX"}}</td></tr>";
+    else echo "<tr><td class=title>$nbinscrits / $nbplaces {${"str$EquipesX"}}</td></tr>";
 
     echo "</table>";
 
@@ -257,7 +257,7 @@ elseif ($op == "admin") {
     if ($status_tournois == "I") {
 
         $db->select("id");
-        $db->from("${dbprefix}$equipesX");
+        $db->from("{$dbprefix}$equipesX");
         if ($modeequipe_tournois == 'J') $db->where("etat = 'I'");
         if ($modeequipe_tournois == 'E') $db->where("etat = 'V'");
         $db->order_by("$champX");
@@ -283,7 +283,7 @@ elseif ($op == "admin") {
                 echo "<table cellspacing=1 cellpadding=1 border=0>";
                 echo "<tr><td class=headerliste>#</td><td class=headerliste width=120>$strNom</td><td class=headerliste>$strInscrit</td><td class=headerliste width=10>$strSeed</td><td class=headerliste>$strDate</td></tr>";
 
-                for ($j = $i; $j < count($tab_participants); $j = $j + $config['col_' . $equipesX]) {
+                for ($j = $i; $j < count((array)$tab_participants); $j = $j + $config['col_' . $equipesX]) {
 
                     $date = date_participe($tab_participants[$j]->id, $s_tournois);
                     if ($date != 0) $date = strftime(DATESTRING1, $date);
@@ -316,9 +316,9 @@ elseif ($op == "admin") {
     else {
 
         $db->select("id, status, date, IFNULL(seed,10000) as seed");
-        $db->from("${dbprefix}$equipesX, ${dbprefix}participe");
-        $db->where("${dbprefix}$equipesX.id = ${dbprefix}participe.equipe");
-        $db->where("tournois = $s_tournois");
+        $db->from("{$dbprefix}$equipesX, {$dbprefix}participe");
+        $db->where("{$dbprefix}$equipesX.id = {$dbprefix}participe.equipe");
+        $db->where("tournois = '$s_tournois'");
         $db->order_by("seed, $champX");
         $res = $db->exec();
 
@@ -341,7 +341,7 @@ elseif ($op == "admin") {
                 echo "<table cellspacing=1 cellpadding=2 border=0>";
                 echo "<tr><td class=headerliste>#</td><td class=headerliste width=120>$strNom</td><td class=headerliste width=10>$strSeed</td><td class=headerliste>$strInscrit</td><td class=headerliste>$strStatus</td></tr>";
 
-                for ($j = $i; $j < count($tab_participants); $j = $j + $config['col_' . $equipesX]) {
+                for ($j = $i; $j < count((array)$tab_participants); $j = $j + $config['col_' . $equipesX]) {
                     echo "<tr>";
                     echo "<td class=textliste align=center>" . $tab_participants[$j]->id . "</td>";
                     echo "<td class=textliste width=120>" .$show($tab_participants[$j]->id, $op) . "</td>";
@@ -390,15 +390,15 @@ else {
     $nbinscrits = nb_inscrits_tournois($s_tournois);
     $nbplaces = nb_places_tournois($s_tournois);
 
-    if ($nbinscrits > $nbplaces) echo "<tr><td class=title><font color=red>$nbinscrits</font> / $nbplaces ${"str$EquipesX"}</td></tr>";
-    else echo "<tr><td class=title>$nbinscrits / $nbplaces ${"str$EquipesX"}</td></tr>";
+    if ($nbinscrits > $nbplaces) echo "<tr><td class=title><font color=red>$nbinscrits</font> / $nbplaces {${"str$EquipesX"}}</td></tr>";
+    else echo "<tr><td class=title>$nbinscrits / $nbplaces {${"str$EquipesX"}}</td></tr>";
 
     echo "</table>";
 
     $db->select("id, status, date, IFNULL(seed,10000) as seed");
-    $db->from("${dbprefix}$equipesX, ${dbprefix}participe");
-    $db->where("${dbprefix}$equipesX.id = ${dbprefix}participe.equipe");
-    $db->where("tournois = $s_tournois");
+    $db->from("{$dbprefix}$equipesX, {$dbprefix}participe");
+    $db->where("{$dbprefix}$equipesX.id = {$dbprefix}participe.equipe");
+    $db->where("tournois = '$s_tournois'");
     $db->order_by("seed, $champX");
     $res = $db->exec();
 
@@ -421,7 +421,7 @@ else {
             echo "<table cellspacing=1 cellpadding=2 border=0>";
             echo "<tr><td class=headerliste>#</td><td class=headerliste width=120>$strNom</td><td class=headerliste width=10>$strSeed</td><td class=headerliste>$strInscrit</td></tr>";
 
-            for ($j = $i; $j < count($tab_participants); $j = $j + $config['col_' . $equipesX]) {
+            for ($j = $i; $j < count((array)$tab_participants); $j = $j + $config['col_' . $equipesX]) {
                 echo "<tr>";
                 echo "<td class=textliste align=center>" . $tab_participants[$j]->id . "</td>";
 

@@ -1,2 +1,6 @@
-config.php
+/config.php
 g4.g4
+/vendor/
+.env
+compose.override.yaml
+/include/export/

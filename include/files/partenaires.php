@@ -68,7 +68,7 @@ if ($op == 'add') {
         show_erreur_saisie($str);
     } else {
 
-        $db->insert("${dbprefix}partenaires (nom, url, image, rang, date)");
+        $db->insert("{$dbprefix}partenaires (nom, url, image, rang, date)");
         $db->values("'$nom','$url','$image','$rang', " . time() . "");
         $db->exec();
 
@@ -84,8 +84,8 @@ elseif ($op == "delete") {
         js_goto($PHP_SELF);
     }
 
-    $db->delete("${dbprefix}partenaires");
-    $db->where("id = $id");
+    $db->delete("{$dbprefix}partenaires");
+    $db->where("id = '$id'");
     $db->exec();
 
 
@@ -102,7 +102,7 @@ elseif ($op == "modify") {
     }
 
     $db->select("*");
-    $db->from("${dbprefix}partenaires");
+    $db->from("{$dbprefix}partenaires");
     $db->where("id = '$id'");
     $res = $db->exec();
     $partenaire = $db->fetch($res);
@@ -181,7 +181,7 @@ elseif ($op == "do_modify") {
         show_erreur_saisie($str);
     } else {
 
-        $db->update("${dbprefix}partenaires");
+        $db->update("{$dbprefix}partenaires");
         $db->set("nom = '$nom'");
         $db->set("url = '$url'");
         $db->set("image = '$image'");
@@ -208,7 +208,7 @@ elseif ($op == 'admin') {
     echo "</table>";
 
     $db->select("*");
-    $db->from("${dbprefix}partenaires");
+    $db->from("{$dbprefix}partenaires");
     $db->order_by("rang");
     $partenaires = $db->exec();
 
@@ -283,7 +283,7 @@ else {
     echo "<p class=title>.:: $strPartenaires ::.</p>";
 
     $db->select("*");
-    $db->from("${dbprefix}partenaires");
+    $db->from("{$dbprefix}partenaires");
     $db->order_by("rang");
     $partenaires = $db->exec();
 

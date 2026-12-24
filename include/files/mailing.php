@@ -89,12 +89,12 @@ if ($op == "envoi") {
                 $from = joueur($s_joueur);
                 $mail->From = $from->email;
                 $mail->FromName = $from->pseudo;
-                $mail->Subject = $titre;
-                $body = BBcode($contenu);
-                $mail->Body = str_replace("SRC=\"images/smilies/", "SRC=\"" . $config['urlsite'] . "/images/smilies/", $body);
+                $mail->Subject = stripslashes($titre);
+                $body = BBcode(stripslashes($contenu));
+                $mail->Body = str_ireplace("src=\"images/smilies/", "src=\"" . $config['urlsite'] . "/images/smilies/", $body);
 
                 /*** generation de la messagerie ***/
-                for ($i = 0; $i < count($tab_destinataires); $i++) {
+                for ($i = 0; $i < count((array)$tab_destinataires); $i++) {
                     $to = joueur($tab_destinataires[$i]);
                     $mail->AddAddress($to->email);
                 }
@@ -110,10 +110,10 @@ if ($op == "envoi") {
         if (isset($messagerie)) {
             $date = time();
 
-            for ($i = 0; $i < count($tab_destinataires); $i++) {
+            for ($i = 0; $i < count((array)$tab_destinataires); $i++) {
                 $destinataire = $tab_destinataires[$i];
 
-                $db->insert("${dbprefix}messages (emetteur,destinataire,titre,message,date)");
+                $db->insert("{$dbprefix}messages (emetteur,destinataire,titre,message,date)");
                 $db->values("'$s_joueur','$destinataire','$titre','$contenu','$date'");
                 $db->exec();
             }
@@ -230,7 +230,7 @@ else {
 
                 <?php
                 $db->select("id");
-                $db->from("${dbprefix}joueurs");
+                $db->from("{$dbprefix}joueurs");
                 $db->where("admin = 'O'");
                 $admins = $db->exec();
 
@@ -254,7 +254,7 @@ else {
 
                 <?php
                 $db->select("id");
-                $db->from("${dbprefix}joueurs");
+                $db->from("{$dbprefix}joueurs");
                 $db->where("newseur = 'O'");
                 $newseurs = $db->exec();
 
@@ -277,7 +277,7 @@ else {
 
                 <?php
                 $db->select("id");
-                $db->from("${dbprefix}joueurs");
+                $db->from("{$dbprefix}joueurs");
                 $db->where("etat = 'I'");
                 $inscrits = $db->exec();
 
@@ -301,7 +301,7 @@ else {
 
                 <?php
                 $db->select("id");
-                $db->from("${dbprefix}joueurs");
+                $db->from("{$dbprefix}joueurs");
                 $db->where("etat = 'P'");
                 $preinscrits = $db->exec();
 
@@ -325,7 +325,7 @@ else {
 
                 <?php
                 $db->select("distinct manager");
-                $db->from("${dbprefix}equipes");
+                $db->from("{$dbprefix}equipes");
                 $managers = $db->exec();
 
                 if ($db->num_rows($managers) != 0) {
@@ -347,7 +347,7 @@ else {
 
                 <?php
                 $db->select("joueur");
-                $db->from("${dbprefix}appartient");
+                $db->from("{$dbprefix}appartient");
                 $db->where("status='2'");
                 $waras = $db->exec();
 
@@ -370,7 +370,7 @@ else {
 
                 <?php
                 $db->select("distinct equipe as id");
-                $db->from("${dbprefix}appartient");
+                $db->from("{$dbprefix}appartient");
                 //$db->where("equipe = 'I'");
                 $equipes = $db->exec();
 
@@ -381,7 +381,7 @@ else {
                         echo "if (id == '$equipe->id' ) {";
 
                         $db->select("distinct joueur as id");
-                        $db->from("${dbprefix}appartient");
+                        $db->from("{$dbprefix}appartient");
                         $db->where("equipe = '$equipe->id'");
                         $joueurs = $db->exec();
 
@@ -528,7 +528,7 @@ else {
     echo "<p class=title>.:: $strMailing ::.</p>";
 
     $db->select("id,pseudo,email");
-    $db->from("${dbprefix}joueurs");
+    $db->from("{$dbprefix}joueurs");
     $db->where("(etat <> 'C')");
     $db->order_by("pseudo");
     $joueurs = $db->exec();
@@ -556,7 +556,7 @@ else {
     echo "<br><input TYPE=button VALUE=\"$strPreinscrits\" ONCLICK=\"selectPreInscrits(this.form['list1'])\">";
 
     $db->select("id,tag");
-    $db->from("${dbprefix}equipes");
+    $db->from("{$dbprefix}equipes");
     $db->order_by("tag");
     $equipes = $db->exec();
 

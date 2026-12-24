@@ -1,0 +1,7 @@
+# Exécutés ou lus dans un conteneur Linux.
+*.sh text eol=lf
+Dockerfile text eol=lf
+/docker/* text eol=lf
+/composer.json text eol=lf
+/composer.lock text eol=lf
+/compose.yaml text eol=lf

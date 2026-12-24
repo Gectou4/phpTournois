@@ -48,7 +48,7 @@ verif_admin_tournois($s_joueur, $s_tournois, $grade['a'], $grade['b'], $grade['t
 if ($op == "modify") {
 
     // si il y a des horaires selectionés
-    if (count($_POST) != 0) {
+    if (count((array)$_POST) != 0) {
 
         foreach ($_POST as $key => $value) {
 
@@ -81,38 +81,38 @@ if ($op == "modify") {
                 /*** mise a jour des horaires du tournois ***/
                 /*** le record existe ? ***/
                 $db->select("date");
-                $db->from("${dbprefix}horaires_tournois");
-                $db->where("tournois = $s_tournois");
+                $db->from("{$dbprefix}horaires_tournois");
+                $db->where("tournois = '$s_tournois'");
                 $db->where("type = '$type'");
-                if ($type == 'P') $db->where("tour = $tour");
-                else $db->where("finale = $finale$numero");
+                if ($type == 'P') $db->where("tour = '$tour'");
+                else $db->where("finale = '$finale$numero'");
                 $res = $db->exec();
 
                 if ($db->num_rows($res) == 0) {
-                    $db->insert("${dbprefix}horaires_tournois (tournois,type,tour,finale,date)");
-                    if ($type == 'P') $db->values("$s_tournois,'$type',$tour,NULL,'$timestamp'");
-                    else $db->values("$s_tournois,'$type',NULL,$finale$numero,'$timestamp'");
+                    $db->insert("{$dbprefix}horaires_tournois (tournois,type,tour,finale,date)");
+                    if ($type == 'P') $db->values("'$s_tournois','$type','$tour',NULL,'$timestamp'");
+                    else $db->values("'$s_tournois','$type',NULL,'$finale$numero','$timestamp'");
                     $db->exec();
                 } else {
-                    $db->update("${dbprefix}horaires_tournois");
+                    $db->update("{$dbprefix}horaires_tournois");
                     $db->set("date = '$timestamp'");
-                    $db->where("tournois = $s_tournois");
-                    if ($type == 'P') $db->where("tour = $tour");
-                    else $db->where("finale = $finale$numero");
+                    $db->where("tournois = '$s_tournois'");
+                    if ($type == 'P') $db->where("tour = '$tour'");
+                    else $db->where("finale = '$finale$numero'");
                     $db->exec();
                 }
 
                 /*** mise a jour des horaires des matchs ***/
-                $db->update("${dbprefix}matchs");
+                $db->update("{$dbprefix}matchs");
                 $db->set("date = '$timestamp'");
-                $db->where("tournois = $s_tournois");
+                $db->where("tournois = '$s_tournois'");
                 $db->where("type = '$type'");
-                if ($type == 'P') $db->where("tour = $tour");
-                elseif ($type == 'W') $db->where("finale = $finale");
+                if ($type == 'P') $db->where("tour = '$tour'");
+                elseif ($type == 'W') $db->where("finale = '$finale'");
                 elseif ($type == 'L') {
-                    $db->where("finale = $finale");
-                    if ($numero == 2) $db->where("numero > $finale");
-                    else $db->where("numero <= $finale");
+                    $db->where("finale = '$finale'");
+                    if ($numero == 2) $db->where("numero > '$finale'");
+                    else $db->where("numero <= '$finale'");
                 }
                 $db->where("(status = 'C' OR status = 'A')");
                 $db->exec();
@@ -154,17 +154,17 @@ else {
             echo "<tr><td class=textliste align=center><b>$i</b></td>";
 
             $db->select("*");
-            $db->from("${dbprefix}horaires_tournois");
-            $db->where("tournois = $s_tournois");
+            $db->from("{$dbprefix}horaires_tournois");
+            $db->where("tournois = '$s_tournois'");
             $db->where("type = 'P'");
-            $db->where("tour = $i");
+            $db->where("tour = '$i'");
             $res = $db->exec();
             $horaire = $db->fetch($res);
 
             $date = strftime(DATESTRING, $horaire->date);
             if (!$horaire->date) $date = '';
 
-            echo "<td class=textliste><input type=text name=P${i} value='$date' maxlength=20 size=20></td>";
+            echo "<td class=textliste><input type=text name=P{$i} value='$date' maxlength=20 size=20></td>";
 
             echo "</tr>";
         }
@@ -194,17 +194,17 @@ else {
 
 
             $db->select("*");
-            $db->from("${dbprefix}horaires_tournois");
-            $db->where("tournois = $s_tournois");
+            $db->from("{$dbprefix}horaires_tournois");
+            $db->where("tournois = '$s_tournois'");
             $db->where("type = 'W'");
-            $db->where("finale = $finale");
+            $db->where("finale = '$finale'");
             $res = $db->exec();
             $horaire = $db->fetch($res);
 
             $date = strftime(DATESTRING, $horaire->date);
             if (!$horaire->date) $date = '';
 
-            echo "<td class=textliste><input type=text name=W${finale} value='$date' maxlength=20 size=20></td>";
+            echo "<td class=textliste><input type=text name=W{$finale} value='$date' maxlength=20 size=20></td>";
 
             echo "</tr>";
 
@@ -236,17 +236,17 @@ else {
                     echo "<tr><td class=textliste align=center><b>$strFinale $strTour 1</b></td>";
 
                 $db->select("*");
-                $db->from("${dbprefix}horaires_tournois");
-                $db->where("tournois = $s_tournois");
+                $db->from("{$dbprefix}horaires_tournois");
+                $db->where("tournois = '$s_tournois'");
                 $db->where("type = 'L'");
-                $db->where("finale = " . $finale . "1");
+                $db->where("finale = '$finale1'");
                 $res = $db->exec();
                 $horaire = $db->fetch($res);
 
                 $date = strftime(DATESTRING, $horaire->date);
                 if (!$horaire->date) $date = '';
 
-                echo "<td class=textliste><input type=text name=L${finale}1 value='$date' maxlength=20 size=20></td>";
+                echo "<td class=textliste><input type=text name=L{$finale}1 value='$date' maxlength=20 size=20></td>";
 
                 echo "</tr>";
 
@@ -256,17 +256,17 @@ else {
                     echo "<tr><td class=textliste align=center><b>$strFinale $strTour 2</b></td>";
 
                 $db->select("*");
-                $db->from("${dbprefix}horaires_tournois");
-                $db->where("tournois=$s_tournois");
+                $db->from("{$dbprefix}horaires_tournois");
+                $db->where("tournois='$s_tournois'");
                 $db->where("type = 'L'");
-                $db->where("finale = " . $finale . "2");
+                $db->where("finale = '$finale2'");
                 $res = $db->exec();
                 $horaire = $db->fetch($res);
 
                 $date = strftime(DATESTRING, $horaire->date);
                 if (!$horaire->date) $date = '';
 
-                echo "<td class=textliste><input type=text name=L${finale}2 value='$date' maxlength=20 size=20></td>";
+                echo "<td class=textliste><input type=text name=L{$finale}2 value='$date' maxlength=20 size=20></td>";
 
                 echo "</tr>";
 
@@ -286,8 +286,8 @@ else {
             echo "<tr><td class=headerliste>$strDate</td></tr>";
 
             $db->select("*");
-            $db->from("${dbprefix}horaires_tournois");
-            $db->where("tournois=$s_tournois");
+            $db->from("{$dbprefix}horaires_tournois");
+            $db->where("tournois='$s_tournois'");
             $db->where("type = 'W'");
             $db->where("finale = 0");
             $res = $db->exec();

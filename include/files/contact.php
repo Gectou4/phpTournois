@@ -57,7 +57,7 @@ if ($op == "envoi") {
 		$erreur=1;
 		$str.="- $strElementsContenuInvalide<br>";
 	}
-	if(!$email || !eregi("^[a-z0-9\._-]+@+[a-z0-9\._-]+\.+[a-z]{2,3}$", $email)) {
+	if(!$email || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
  		$erreur=1;
 		$str.="- $strElementsEmailInvalide<br>";
 	}
@@ -112,12 +112,12 @@ if ($op == "envoi") {
 			if ($mail_id1 == $mail_id2 and $mail_id1 != null and $mail_id1!= '') {
 			
 				$db->select("DISTINCT id");
-				$db->from("${dbprefix}joueurs");
+				$db->from("{$dbprefix}joueurs");
 				$db->where("email = '$mail_id1'");
 				$res = $db->exec();
 				
 				while ($destinatire = $db->fetch($res)) {
-					$db->insert("${dbprefix}messages (emetteur,destinataire,titre,message,date)");
+					$db->insert("{$dbprefix}messages (emetteur,destinataire,titre,message,date)");
 					$db->values("'-2','$destinatire->id','Contact : $titre','$message','$date'");
 					$db->exec();
 					
@@ -128,12 +128,12 @@ if ($op == "envoi") {
 			
 			
 				$db->select("DISTINCT id");
-				$db->from("${dbprefix}joueurs");
+				$db->from("{$dbprefix}joueurs");
 				$db->where("email = '$mail_id1' or email = '$mail_id2' ");
 				$res = $db->exec();
 				
 				while ($destinatire = $db->fetch($res)) {
-					$db->insert("${dbprefix}messages (emetteur,destinataire,titre,message,date)");
+					$db->insert("{$dbprefix}messages (emetteur,destinataire,titre,message,date)");
 					$db->values("'-2','$destinatire->id','Contact : $titre','$message','$date'");
 					$db->exec();
 					

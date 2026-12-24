@@ -75,7 +75,7 @@ var g_asponsors = new Array();
 <?php
 
 $db->select("*");
-$db->from("${dbprefix}sponsors");
+$db->from("{$dbprefix}sponsors");
 $db->order_by("rang");
 $sponsors=$db->exec();
 
@@ -241,7 +241,7 @@ elseif ($op=='add') {
 		$nom = remove_XSS($nom);
 		$contenu = remove_XSS($contenu);
 
-		$db->insert("${dbprefix}sponsors (nom, url, image, rang, description)");
+		$db->insert("{$dbprefix}sponsors (nom, url, image, rang, description)");
 		$db->values("'$nom', '$url', '$image', '$rang', '$contenu'");
 		$db->exec();
 
@@ -257,8 +257,8 @@ elseif ($op=="delete") {
 	/*** verification securite globale ***/
 	if ($grade['a']!='a'&&$grade['b']!='b'&&$grade['s']!='s') {js_goto($PHP_SELF);} 
 
-	$db->delete("${dbprefix}sponsors");
-	$db->where("id = $id");
+	$db->delete("{$dbprefix}sponsors");
+	$db->where("id = '$id'");
 	$db->exec();
 
 	js_goto("?page=sponsors&op=admin");
@@ -274,7 +274,7 @@ elseif($op == "modify") {
 	if ($grade['a']!='a'&&$grade['b']!='b'&&$grade['s']!='s') {js_goto($PHP_SELF);} 
 
 	$db->select("*");
-	$db->from("${dbprefix}sponsors");
+	$db->from("{$dbprefix}sponsors");
 	$db->where("id = '$id'");
 	$res=$db->exec();
 	$sponsor = $db->fetch($res);	
@@ -361,7 +361,7 @@ elseif($op == "do_modify") {
 		$nom = remove_XSS($nom);
 		$contenu = remove_XSS($contenu);
 
-		$db->update("${dbprefix}sponsors");
+		$db->update("{$dbprefix}sponsors");
 		$db->set("nom = '$nom'");
 		$db->set("description = '$contenu'");
 		$db->set("image = '$image'");
@@ -391,7 +391,7 @@ elseif($op=='admin') {
 	echo "</table>";
 
 	$db->select("*");
-	$db->from("${dbprefix}sponsors");
+	$db->from("{$dbprefix}sponsors");
 	$db->order_by("rang");
 	$sponsors = $db->exec();
 
@@ -478,7 +478,7 @@ else {
 		echo "<p class=title>.:: $strSponsors ::.</p>";
 		
 		$db->select("*");
-		$db->from("${dbprefix}sponsors");
+		$db->from("{$dbprefix}sponsors");
 		$db->order_by("rang");
 		$sponsors=$db->exec();
 
@@ -496,7 +496,7 @@ else {
 			echo "<table cellspacing=0 cellpadding=0 border=0 class=liste><tr valign=top><td>";
 			echo "<table cellspacing=10 cellpadding=2 border=0>";
 
-			for($i=0,$max=count($tab_sponsors);$i<$max;$i++) {
+			for($i=0,$max=count((array)$tab_sponsors);$i<$max;$i++) {
 				if($i%$config['col_sponsors'] == 0) echo "<tr>";
 
                 $tab_sponsors[$i]['nom']=stripslashes($tab_sponsors[$i]['nom']);
@@ -519,7 +519,7 @@ else {
 	else {
 
 		$db->select("*");
-		$db->from("${dbprefix}sponsors");
+		$db->from("{$dbprefix}sponsors");
 		$db->where("id = '$id'");
 		$res=$db->exec();
 		$sponsor=$db->fetch($res);	

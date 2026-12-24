@@ -31,75 +31,86 @@
    |          Gougou                                                     |
    +---------------------------------------------------------------------+
 */
-//-------------------------------------------------------------------------//
-//  Mainly from Nuked-KlaN - PHP Portal		                               //
-//  http://www.nuked-klan.org                                              //
-//-------------------------------------------------------------------------//
 
+/*
+ * Compatibilité : l'application a été écrite pour « magic_quotes » et « register_globals ».
+ * Ces deux comportements sont recréés ici, avec des garde-fous.
+ * Ne jamais retirer l'échappement sans avoir paramétré toutes les requêtes SQL.
+ */
 
-error_reporting(E_ERROR | E_WARNING | E_PARSE);
-
-if (!get_magic_quotes_gpc()) {
-    if (is_array($_GET)) {
-        while (list($k, $v) = each($_GET)) {
-            if (is_array($_GET[$k])) {
-                while (list($k2, $v2) = each($_GET[$k])) {
-                    $_GET[$k][$k2] = addslashes($v2);
-                }
-                @reset($_GET[$k]);
-            } else {
-                $_GET[$k] = addslashes($v);
-            }
-        }
-        @reset($_GET);
-    }
-
-    if (is_array($_POST)) {
-        while (list($k, $v) = each($_POST)) {
-            if (is_array($_POST[$k])) {
-                while (list($k2, $v2) = each($_POST[$k])) {
-                    $_POST[$k][$k2] = addslashes($v2);
-                }
-                @reset($_POST[$k]);
-            } else {
-                $_POST[$k] = addslashes($v);
-            }
-        }
-        @reset($_POST);
-    }
-    if (is_array($_COOKIE)) {
-        while (list($k, $v) = each($_COOKIE)) {
-            if (is_array($_COOKIE[$k])) {
-                while (list($k2, $v2) = each($_COOKIE[$k])) {
-                    $_COOKIE[$k][$k2] = addslashes($v2);
-                }
-                @reset($_COOKIE[$k]);
-            } else {
-                $_COOKIE[$k] = addslashes($v);
-            }
-        }
-        @reset($_COOKIE);
-    }
+// PHPT_DEBUG=1 affiche toutes les erreurs ; sinon elles vont dans le journal du serveur.
+if (getenv('PHPT_DEBUG')) {
+    error_reporting(E_ALL & ~E_DEPRECATED & ~E_NOTICE);
+    ini_set('display_errors', '1');
+} else {
+    error_reporting(E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR | E_USER_ERROR | E_RECOVERABLE_ERROR);
+    ini_set('display_errors', '0');
+    ini_set('log_errors', '1');
 }
 
-
-if (!@ini_get("register_globals")) {
-    make_globals('_GET');
-    make_globals('_POST');
-    make_globals('_COOKIE');
-    make_globals('_SERVER');
-}
-
-
-function make_globals($table)
+function phpt_addslashes($value)
 {
+    if (!is_array($value)) {
+        return addslashes((string)$value);
+    }
+    $out = array();
+    foreach ($value as $k => $v) {
+        $out[is_int($k) ? $k : addslashes($k)] = phpt_addslashes($v);
+    }
+    return $out;
+}
 
-    if (is_array($GLOBALS[$table])) {
-        reset($GLOBALS[$table]);
+/**
+ * Variables internes qu'une requête ne doit jamais pouvoir définir.
+ * Sans cette liste, « ?grade[a]=a » suffisait pour devenir administrateur.
+ */
+function phpt_variable_protegee($name)
+{
+    static $interdites = array(
+        'GLOBALS', 'this', 'argv', 'argc', 'config', 'mods', 'garde', 'grade', 'tournoi', 'compteur',
+        'db', 'dbm4', 'dbab', 'dbdebug', 'Sess', 'Configs', 'useragent', 'phpver', 'logout', 'PHP_SELF', 'HTTP_USER_AGENT',
+        'bbTags', 'htmlTags', 'xmlstack', 'xmlcurtag', 'file',
+        'getLang', 'getTournois', 'm4url', 'aburl', 'pg_start', 'str', 's_joueur', 's_type', 's_lang', 's_theme', 's_tournois',
+    );
+    // Saisies légitimes de l'installeur, et de lui seul.
+    static $base = array('dbhost', 'dbuser', 'dbpass', 'dbname', 'dbport', 'dbprefix');
 
-        while (list($key, $val) = each($GLOBALS[$table])) {
+    if (!preg_match('/^[a-zA-Z_][a-zA-Z0-9_]*$/', $name)) return true;
+    if ($name[0] === '_') return true;
+    // Libellés de langue ($strXxx) : chargés plus tard, mais certains peuvent manquer.
+    if (preg_match('/^str[A-Z_]/', $name)) return true;
+    if (in_array($name, $base, true)) return !defined('PHPT_INSTALL');
+    // Hors installation, « filename » est un paramètre normal (effacement de fichier).
+    if (in_array($name, array('filename', 'filenamem4', 'filenameab'), true)) return defined('PHPT_INSTALL');
+    return in_array($name, $interdites, true);
+}
+
+function make_globals($values)
+{
+    foreach ($values as $key => $val) {
+        if (!phpt_variable_protegee((string)$key)) {
             $GLOBALS[$key] = $val;
         }
     }
 }
 
+$_GET = phpt_addslashes($_GET);
+$_POST = phpt_addslashes($_POST);
+$_COOKIE = phpt_addslashes($_COOKIE);
+$_REQUEST = array_merge($_GET, $_POST);
+
+// En-têtes fournis par le client : jamais utilisables tels quels en SQL ou en HTML.
+foreach ($_SERVER as $phpt_k => $phpt_v) {
+    if (is_string($phpt_v) && (strpos($phpt_k, 'HTTP_') === 0 || in_array($phpt_k, array('PHP_SELF', 'QUERY_STRING', 'REQUEST_URI'), true))) {
+        $_SERVER[$phpt_k] = htmlspecialchars($phpt_v, ENT_QUOTES, 'UTF-8');
+    }
+}
+unset($phpt_k, $phpt_v);
+
+$grade = array_fill_keys(range('a', 'z'), '');
+$PHP_SELF = isset($_SERVER['PHP_SELF']) ? $_SERVER['PHP_SELF'] : '';
+$HTTP_USER_AGENT = isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : '';
+
+make_globals($_GET);
+make_globals($_POST);
+make_globals($_COOKIE);

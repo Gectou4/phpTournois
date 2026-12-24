@@ -49,7 +49,7 @@ if ($op == 'report' || $op == 'do_report') {
     $erreur = 0;
 
     /** recup du match **/
-    $match = match($id);
+    $match = get_match($id);
 
     if (!$match) {
         $erreur = 1;
@@ -71,7 +71,7 @@ if ($op == 'report' || $op == 'do_report') {
 
         $mesequipes = equipes_manager($s_joueur);
 
-        for ($i = 0; $i < count($mesequipes); $i++) {
+        for ($i = 0; $i < count((array)$mesequipes); $i++) {
             if ($mesequipes[$i]['id'] == $match->equipe1) {
                 $moi = 1;
                 $participe = 1;
@@ -104,9 +104,9 @@ if ($op == 'report' || $op == 'do_report') {
 
     /*** test de la non reinsertion d'un score ***/
     $db->select("*");
-    $db->from("${dbprefix}manches_report");
-    $db->where("matchi = $id");
-    $db->where("equipe = $moi");
+    $db->from("{$dbprefix}manches_report");
+    $db->where("matchi = '$id'");
+    $db->where("equipe = '$moi'");
     $manches = $db->exec();
 
     if ($db->num_rows($manches) != 0) {
@@ -127,8 +127,8 @@ if ($op == 'report' || $op == 'do_report') {
                 list(, $type, $manche) = $keylist;
 
                 if ($type == 'map') {
-                    $db->insert("${dbprefix}manches_report (id,matchi,equipe,score1,score2,statusequipe)");
-                    $db->values("$manche,$id,'$moi','" . ${"score1_$manche"} . "','" . ${"score2_$manche"} . "','$statusequipe'");
+                    $db->insert("{$dbprefix}manches_report (id,matchi,equipe,score1,score2,statusequipe)");
+                    $db->values("'$manche','$id','$moi','" . ${"score1_$manche"} . "','" . ${"score2_$manche"} . "','$statusequipe'");
                     $db->exec();
                 }
             }
@@ -137,7 +137,7 @@ if ($op == 'report' || $op == 'do_report') {
             /*$db->select("*");
             $db->from("${dbprefix}manches_report");
             $db->where("matchi = $id");
-            $db->where("equipe = ".$moi%2 + 1);
+            $db->where("equipe = '" . ($moi % 2 + 1) . "'");
             $manches=$db->exec();
 
             if($db->num_rows($manches)!=0) {
@@ -219,8 +219,8 @@ if ($op == 'report' || $op == 'do_report') {
             echo "<tr><td class=header>#</td><td class=header>$strMap</td><td class=header>$strScore 1</td><td class=header>$strScore 2</td></tr>";
 
             $db->select("*");
-            $db->from("${dbprefix}manches");
-            $db->where("matchi = $id");
+            $db->from("{$dbprefix}manches");
+            $db->where("matchi = '$id'");
             $db->order_by("id");
             $manches = $db->exec();
 
@@ -268,7 +268,7 @@ else {
 
         $mesequipes = equipes_manager($s_joueur);
 
-        for ($i = 0; $i < count($mesequipes); $i++) {
+        for ($i = 0; $i < count((array)$mesequipes); $i++) {
             $ids .= $mesequipes[$i]['id'] . ',';
         }
         $ids = substr($ids, 0, -1);
@@ -280,9 +280,9 @@ else {
     echo '<tr><td align="center">';
 
     $db->select("id");
-    $db->from("${dbprefix}matchs");
+    $db->from("{$dbprefix}matchs");
     $db->where("status = 'D'");
-    $db->where("tournois = $s_tournois");
+    $db->where("tournois = '$s_tournois'");
     if ($modeequipe_tournois == 'E') $db->where("(equipe1 IN ($ids) or equipe2 IN ($ids))");
     elseif ($modeequipe_tournois == 'J') $db->where("(equipe1 = '$s_joueur' or equipe2 = '$s_joueur')");
     $db->order_by("type, poule asc, tour asc, finale desc, numero asc, id asc");
@@ -294,7 +294,7 @@ else {
 
         while ($matchs = $db->fetch($res)) {
 
-            $match = match($matchs->id);
+            $match = get_match($matchs->id);
 
             $date = strftime(DATESTRING1, $match->date);
             if (!$match->date) $date = '';
@@ -345,9 +345,9 @@ else {
     echo '<tr><td align="center">';
 
     $db->select("id");
-    $db->from("${dbprefix}matchs");
+    $db->from("{$dbprefix}matchs");
     $db->where("status = 'V'");
-    $db->where("tournois = $s_tournois");
+    $db->where("tournois = '$s_tournois'");
     if ($modeequipe_tournois == 'E') $db->where("((equipe1 IN ($ids) and report = 2) or (equipe2 IN ($ids) and report = 1))");
     elseif ($modeequipe_tournois == 'J') $db->where("((equipe1 = '$s_joueur' and report = 2) or (equipe2 = '$s_joueur' and report = 1))");
     $db->order_by("type, poule asc, tour asc, finale desc, numero asc, id asc");
@@ -359,7 +359,7 @@ else {
 
         while ($matchs = $db->fetch($res)) {
 
-            $match = match($matchs->id);
+            $match = get_match($matchs->id);
 
             $date = strftime(DATESTRING1, $match->date);
             if (!$match->date) $date = '';

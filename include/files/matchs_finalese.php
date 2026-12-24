@@ -357,17 +357,11 @@ $export ='';
 
 
   
-    if(!$fd = @fopen("include/files/test.php","w")) {
-		$erreur=1;
-		show_erreur("$strOuvertureInvalideConfigFile : $filenamem4");
+	if (!is_dir('include/export')) mkdir('include/export');
+	$id_export = (int)$s_tournois;
+	if (file_put_contents("include/export/f_$id_export.html", $export) === false) {
+		show_erreur("$strEcritureInvalideConfigFile : include/export");
+	} else {
+		js_goto("?page=e&id=f_$id_export");
 	}
-	elseif(!fputs($fd,  $export)) {
-		$erreur=1;
-		show_erreur("$strEcritureInvalideConfigFile : $filenamem4");
-	}
-	else {
-		fclose($fd);
-	}
-	
-	js_goto('?page=test');
 ?>

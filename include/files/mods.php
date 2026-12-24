@@ -52,7 +52,7 @@ if ($op == "modify") {
         show_erreur_saisie($str);
     } else {
 
-        $db->update("${dbprefix}mods");
+        $db->update("{$dbprefix}mods");
         $db->set("MODEnLigneA='$MODEnLigneA',MODEnLigneN='$MODEnLigneN',MODEnLigneM='$MODEnLigneM',MODEnLigneW='$MODEnLigneW',MODEnLigneMo='$MODEnLigneMo'");
         $db->set("nom='$nom',prenom='$prenom',age='$age',ville='$ville',customtheme='$customtheme',forcing='$forcing',plan='$plan',rangforum='$rangforum'");
         $db->set("Osteamid='$Osteamid',pagescript='$pagescript',topdl='$topdl',bbcode='$bbcode',topplayer='$topplayer',lastresult='$lastresult',lastnews='$lastnews'");
@@ -72,7 +72,7 @@ else if ($op == "pcmods") {
     echo "<p class=title>.:: $strMODS ::.<br><font size=2>$strMODSC</font></p>";
 
     $db->select("*");
-    $db->from("${dbprefix}mods");
+    $db->from("{$dbprefix}mods");
     $db->exec();
     $modsp = $db->fetch();
 

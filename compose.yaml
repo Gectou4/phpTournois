@@ -1,0 +1,74 @@
+# Démarrage : docker compose up
+# Le mot de passe administrateur s'affiche dans les journaux au premier lancement.
+name: phptournois
+
+services:
+  # Génère le mot de passe de la base au premier démarrage, sauf si PHPT_DB_PASSWORD est défini.
+  cle:
+    image: mariadb:11.8
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        if [ -n "$$PHPT_DB_PASSWORD" ]; then printf %s "$$PHPT_DB_PASSWORD" > /run/phpt/db
+        elif [ ! -s /run/phpt/db ]; then head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n' > /run/phpt/db; fi
+        chmod 444 /run/phpt/db
+    environment:
+      PHPT_DB_PASSWORD: ${PHPT_DB_PASSWORD:-}
+    volumes:
+      - cle:/run/phpt
+
+  app:
+    build: .
+    environment:
+      PHPT_DB_HOST: db
+      PHPT_DB_NAME: phptournois
+      PHPT_DB_USER: phptournois
+      PHPT_DB_PASSWORD_FILE: /run/phpt/db
+      PHPT_ADMIN_USER: ${PHPT_ADMIN_USER:-admin}
+      PHPT_ADMIN_EMAIL: ${PHPT_ADMIN_EMAIL:-admin@example.org}
+      # Vide : un mot de passe est généré.
+      PHPT_ADMIN_PASSWORD: ${PHPT_ADMIN_PASSWORD:-}
+      PHPT_SITE_URL: http://localhost:${PHPT_PORT:-8090}
+      PHPT_DEBUG: ${PHPT_DEBUG:-}
+      PHPT_SMTP_PORT: ${PHPT_SMTP_PORT:-}
+      # Clé des liens envoyés par courriel ; déduite du mot de passe de la base si elle est vide.
+      PHPT_SECRET: ${PHPT_SECRET:-}
+    ports:
+      - "127.0.0.1:${PHPT_PORT:-8090}:80"
+    volumes:
+      - cle:/run/phpt:ro
+      - avatars:/var/www/html/images/avatars
+      - album:/var/www/html/images/album
+      - matchs:/var/www/html/matchs
+      - export:/var/www/html/include/export
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.8
+    environment:
+      MARIADB_DATABASE: phptournois
+      MARIADB_USER: phptournois
+      MARIADB_PASSWORD_FILE: /run/phpt/db
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - cle:/run/phpt:ro
+      - db:/var/lib/mysql
+    depends_on:
+      cle:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+volumes:
+  cle:
+  db:
+  avatars:
+  album:
+  matchs:
+  export:

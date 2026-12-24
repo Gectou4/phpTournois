@@ -47,11 +47,11 @@ if (!isset($start) || !is_numeric($start)) $start = 0;
 
 
 $db->select("*");
-$db->from("${dbprefix}joueurs");
+$db->from("{$dbprefix}joueurs");
 
 $nb_maxx = 10;
 $db->where("etat = 'I'");
-$db->order_by("id DESC LIMIT $start,$nb_maxx");
+$db->order_by("id DESC LIMIT " . max(0, (int)$start) . "," . max(0, (int)$nb_maxx));
 $res = $db->exec();
 echo "<ul>";
 if ($db->num_rows($res) == 0) {

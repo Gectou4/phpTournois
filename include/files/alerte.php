@@ -43,14 +43,14 @@ $pseudodrrX = '' . nom_joueur($s_joueur) . '';
 $pev = '';
 
 /** @var database $db */
-$sqln12X = "SELECT article_config FROM ${dbprefix}config";
+$sqln12X = "SELECT article_config FROM {$dbprefix}config";
 $reqn12X = $db->query($sqln12X);
 
 while ($datad12X = $db->fetch_array($reqn12X)) {
     $ccidX = $datad12X['article_config'];
 }
 
-$sqlnX = "SELECT * FROM ${dbprefix}article ORDER BY id";
+$sqlnX = "SELECT * FROM {$dbprefix}article ORDER BY id";
 $reqnX = $db->query($sqlnX);
 $iX = 0;
 $okX = "no";

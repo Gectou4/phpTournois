@@ -32,48 +32,50 @@
    +---------------------------------------------------------------------+
 */
 
+if ($grade['a'] != 'a') js_goto('?page=index');
+
 if ($op == "update") {
 
 global $db,$dbprefix;
 
 		echo '<b> Suivi d\'install : </b><br>';
 		
-		$sql = "ALTER TABLE ${dbprefix}config ADD `rangforum` enum('0', '1') DEFAULT '0' NOT NULL"; 
+		$sql = "ALTER TABLE {$dbprefix}config ADD `rangforum` enum('0', '1') DEFAULT '0' NOT NULL"; 
 		$req = $db->query($sql) or die('<font color="red"><b>ERREUR : rangforum n\'a pus être ajouté à la table config </b></font><br>');
 		echo '<font color="green"><b> rangforum ajouté à la table config </b></font><br>';
 		
-		$sql2 = "ALTER TABLE ${dbprefix}joueurs ADD `last_forum_join` INT( 11 ) DEFAULT '0' NOT NULL "; 
+		$sql2 = "ALTER TABLE {$dbprefix}joueurs ADD `last_forum_join` INT( 11 ) DEFAULT '0' NOT NULL "; 
 		$req2 = $db->query($sql2) or die('<font color="red"><b>ERREUR : last_forum_join n\'a pus être ajouté à la table joueurs </b></font><br>');
 		echo '<font color="green"><b> last_forum_join ajouté à la table joueurs</b></font><br>';
 		
-		$sql3 = "ALTER TABLE ${dbprefix}joueurs ADD `forum_post` INT( 11 ) DEFAULT '0' NOT NULL "; 
+		$sql3 = "ALTER TABLE {$dbprefix}joueurs ADD `forum_post` INT( 11 ) DEFAULT '0' NOT NULL "; 
 		$req3 = $db->query($sql3) or die('<font color="red"><b>ERREUR : forum_post n\'a pus être ajouté à la table joueurs </b></font><br>');
 		echo '<font color="green"><b> forum_post ajouté à la table joueurs </b></font><br>';
 		
-		$sql4 = "ALTER TABLE ${dbprefix}joueurs ADD `forum_userrank` VARCHAR( 128 ) DEFAULT 'noob du forum' NOT NULL  "; 
+		$sql4 = "ALTER TABLE {$dbprefix}joueurs ADD `forum_userrank` VARCHAR( 128 ) DEFAULT 'noob du forum' NOT NULL  "; 
 		$req4 = $db->query($sql4) or die('<font color="red"><b>ERREUR : forum_userrank n\'a pus être ajouté à la table  joueur</b></font><br>');
 		echo '<font color="green"><b> forum_userrank ajouté à la table joueurs </b></font><br>';
 		
-		$sql5 = "ALTER TABLE ${dbprefix}forum_message ADD `cattopic` INT( 11 ) DEFAULT '0' NOT NULL "; 
+		$sql5 = "ALTER TABLE {$dbprefix}forum_message ADD `cattopic` INT( 11 ) DEFAULT '0' NOT NULL "; 
 		$req5 = $db->query($sql5) or die('<font color="red"><b>ERREUR : cattopic n\'a pus être ajouté à la table forum_message </b></font><br>');
 		echo '<font color="green"><b> cattopic ajouté à la table forum_message </b></font><br>';
 		
-		$sql6 = "ALTER TABLE ${dbprefix}forum ADD `reserved` VARCHAR( 132 ) NOT NULL "; 
+		$sql6 = "ALTER TABLE {$dbprefix}forum ADD `reserved` VARCHAR( 132 ) NOT NULL "; 
 		$req6 = $db->query($sql6) or die('<font color="red"><b>ERREUR : reserved n\'a pus être ajouté à la table forum </b></font><br>');
 		echo '<font color="green"><b> reserved ajouté à la table forum </b></font><br>';
 			
 	
 		
 		$db->select("topid,cattopic");
-		$db->from("${dbprefix}forum");
+		$db->from("{$dbprefix}forum");
 		$res=$db->exec();
 		
 		
 		while ($ud = $db->fetch($res)) {
 		
-		$db->update("${dbprefix}forum_message");
+		$db->update("{$dbprefix}forum_message");
 		$db->set("cattopic = '".$ud->cattopic."'");
-		$db->where("topid = ".$ud->cattopic."");
+		$db->where("topid = '$ud->cattopic'");
 		$db->exec();
 		echo '<font color="green"><b> UPDATE de cattopic '.$ud->cattopic.' du topid : '.$ud->cattopic.' Effectué avec succès !</b></font><br>';
 		

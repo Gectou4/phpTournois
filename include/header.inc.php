@@ -60,7 +60,6 @@ $compteur=compteur();
 <meta name="copyright" content="(c) phpTournois COPYRIGHT 1999-2005">
 <link rel="stylesheet" type="text/css" href="themes/<?php echo $s_theme;?>/styles.css">
 <script lang="Javascript" src="include/javascript.inc.js"></script>
-<script type="text/javascript" src="include/fckeditor.js"></script>
 
 </head>
 

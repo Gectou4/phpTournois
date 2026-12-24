@@ -46,7 +46,7 @@ global $db, $dbprefix, $s_theme;
 if (!isset($start) || !is_numeric($start)) $start = 0;
 
 $db->select("*");
-$db->from("${dbprefix}download");
+$db->from("{$dbprefix}download");
 $nb_maxx = 10;
 $db->order_by("hits DESC LIMIT 10");
 $res = $db->exec();

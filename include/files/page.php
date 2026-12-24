@@ -110,16 +110,16 @@ if ($op == "addpage") {
 
         /*
         $db->insert("page (auteur,titre,contenu,date,rubrique,'npage','nmenu','order','acces','lien')";
-        $db->values("'$s_joueur','$titre','$contenu','$date','$rubrique',$npage,'$nmenu','$order','$acces','$lien'");
+        $db->values("'$s_joueur','$titre','$contenu','$date','$rubrique','$npage','$nmenu','$order','$acces','$lien'");
         $db->exec();
         */
 
-        $sqladd = "INSERT INTO ${dbprefix}page(auteur,titre,contenu,date,rubrique,npage,nmenu,orde,acces,lien) Values('$s_joueur','$titre','$contenu','$date','$rubrique',$npage,'$nmenu','$orde','$acces','$lien')";
+        $sqladd = "INSERT INTO {$dbprefix}page(auteur,titre,contenu,date,rubrique,npage,nmenu,orde,acces,lien) Values('$s_joueur','$titre','$contenu','$date','$rubrique',$npage,'$nmenu','$orde','$acces','$lien')";
         $reqadd = $db->query($sqladd) or die('Erreur SQL !<br>' . $sqladd . '<br>' . $db->getError());
 
 
         /*** redirection ***/
-        $sql = "SELECT id FROM ${dbprefix}page WHERE titre='$titre' AND npage='$npage' AND rubrique='$rubrique'";
+        $sql = "SELECT id FROM {$dbprefix}page WHERE titre='$titre' AND npage='$npage' AND rubrique='$rubrique'";
         $req = $db->query($sql) or die('Erreur SQL !<br>' . $sql . '<br>' . $db->getError());
 
         while ($data = $db->fetch_array($req)) {
@@ -140,10 +140,10 @@ if ($op == "delpage") {
     }
 
     if ($rubrique != '') {
-        $sqldel = "DELETE FROM `${dbprefix}page` WHERE rubrique='$rubrique'";
+        $sqldel = "DELETE FROM `{$dbprefix}page` WHERE rubrique='$rubrique'";
         $reqdel = $db->query($sqldel) or die('Erreur SQL !<br>' . $sqldel . '<br>' . $db->getError());
     } else {
-        $sqldel = "DELETE FROM `${dbprefix}page` WHERE id='$id'";
+        $sqldel = "DELETE FROM `{$dbprefix}page` WHERE id='$id'";
         $reqdel = $db->query($sqldel) or die('Erreur SQL !<br>' . $sqldel . '<br>' . $db->getError());
     }
     /*** redirection ***/
@@ -197,7 +197,7 @@ if ($op == "modpage") {
             $contenu = remove_XSS($contenu);
         }
 
-        $sqldel = "UPDATE `${dbprefix}page` SET titre = '$titre', contenu = '$contenu', rubrique = '$rubrique', 
+        $sqldel = "UPDATE `{$dbprefix}page` SET titre = '$titre', contenu = '$contenu', rubrique = '$rubrique', 
 		npage = '$npage', nmenu = '$nmenu', orde = '$orde', acces = '$acces', lien = '$lien', orde='$orde' WHERE id ='$id'";
         $reqdel = $db->query($sqldel) or die('Erreur SQL !<br>' . $sqldel . '<br>' . $db->getError());
 
@@ -237,7 +237,7 @@ if ($_GET['op'] == "add") {
         echo "<td class=textfiche><input type=text name=titre maxlength=40 size=40></td>";
         echo "</tr>";
 
-        $sqld = "SELECT rubrique FROM ${dbprefix}page WHERE rubrique !='' GROUP BY rubrique";
+        $sqld = "SELECT rubrique FROM {$dbprefix}page WHERE rubrique !='' GROUP BY rubrique";
         $reqd = $db->query($sqld) or die('Erreur SQL !<br>' . $sqld . '<br>' . $db->getError());
 
         echo "<tr>";
@@ -255,7 +255,7 @@ if ($_GET['op'] == "add") {
         echo "<td class=textfiche><input type=text name=npage maxlength=3 size=3></td>";
         echo "</tr>";
 
-        $sqlx = "SELECT titre FROM ${dbprefix}menu";
+        $sqlx = "SELECT titre FROM {$dbprefix}menu";
         $reqx = $db->query($sqlx) or die('Erreur SQL !<br>' . $sqlx . '<br>' . $db->getError());
 
         echo "<tr>";
@@ -316,7 +316,7 @@ if ($_GET['op'] == "listm") {
         echo "<tr><td>";
         echo "<table cellspacing=0 cellpadding=3 border=0 width=100%>";
 
-        $sqlx = "SELECT rubrique,id FROM ${dbprefix}page GROUP BY rubrique";
+        $sqlx = "SELECT rubrique,id FROM {$dbprefix}page GROUP BY rubrique";
         $reqx = $db->query($sqlx) or die('Erreur SQL !<br>' . $sqlx . '<br>' . $db->getError());
 
         $i2 = '1';
@@ -361,7 +361,7 @@ if ($_GET['op'] == "listm2") {
         echo "<tr><td>";
         echo "<table cellspacing=0 cellpadding=3 border=0 width=100%>";
 
-        $sqlx = "SELECT id,titre FROM ${dbprefix}page WHERE rubrique='$rubrique' AND titre!= '' GROUP BY titre";
+        $sqlx = "SELECT id,titre FROM {$dbprefix}page WHERE rubrique='$rubrique' AND titre!= '' GROUP BY titre";
         $reqx = $db->query($sqlx) or die('Erreur SQL !<br>' . $sqlx . '<br>' . $db->getError());
 
         $i2 = '1';
@@ -394,7 +394,7 @@ if ($_GET['op'] == "modif") {
         $id = $_GET['id'];
 
 
-        $sqldelta = "SELECT * FROM ${dbprefix}page WHERE id='$id'";
+        $sqldelta = "SELECT * FROM {$dbprefix}page WHERE id='$id'";
         $reqdelta = $db->query($sqldelta) or die('Erreur SQL !<br>' . $sql . '<br>' . $db->getError());
 
         while ($data = $db->fetch_array($reqdelta)) {
@@ -410,7 +410,7 @@ if ($_GET['op'] == "modif") {
             echo "<td class=textfiche><input type=text name=titre maxlength=40 size=40 value=" . $data['titre'] . "></td>";
             echo "</tr>";
 
-            $sqld = "SELECT rubrique FROM ${dbprefix}page WHERE rubrique !='' GROUP BY rubrique";
+            $sqld = "SELECT rubrique FROM {$dbprefix}page WHERE rubrique !='' GROUP BY rubrique";
             $reqd = $db->query($sqld) or die('Erreur SQL !<br>' . $sqld . '<br>' . $db->getError());
 
             echo "<tr>";
@@ -428,7 +428,7 @@ if ($_GET['op'] == "modif") {
             echo "<td class=textfiche><input type=text name=npage maxlength=3 size=3 value=" . $data['npage'] . "></td>";
             echo "</tr>";
 
-            $sqlx = "SELECT titre FROM ${dbprefix}menu";
+            $sqlx = "SELECT titre FROM {$dbprefix}menu";
             $reqx = $db->query($sqlx) or die('Erreur SQL !<br>' . $sqlx . '<br>' . $db->getError());
 
             echo "<tr>";
@@ -516,7 +516,7 @@ if ($_GET['op'] == "see") {
     $rubrique = $_GET['rubrique'];
     $npage = $_GET['npage'];
 
-    $sql = "SELECT * FROM ${dbprefix}page WHERE rubrique='$rubrique' AND npage='$npage'";
+    $sql = "SELECT * FROM {$dbprefix}page WHERE rubrique='$rubrique' AND npage='$npage'";
     $req = $db->query($sql) or die('Erreur SQL !<br>' . $sql . '<br>' . $db->getError());
 
     while ($data = $db->fetch_array($req)) {
@@ -533,7 +533,7 @@ if ($_GET['op'] == "see") {
                 if ($s_joueur == "" || $s_joueur == NULL) js_goto('?page=login');
             }//joueur
             if ($acces == "P") {
-                if (!premium($s_joueur) && ($grade['a'] != 'a' && $grade['b'] != 'b' && $grade['g'] != 'g')) js_goto('?page=login');
+                if (!$s_joueur && ($grade['a'] != 'a' && $grade['b'] != 'b' && $grade['g'] != 'g')) js_goto('?page=login');
             }//premium
 
             if ($grade['a'] == 'a' || $grade['b'] == 'b' || $grade['g'] == 'g') {

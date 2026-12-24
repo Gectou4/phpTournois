@@ -83,11 +83,11 @@ if ($op == "searching") {
 
                 if (!is_numeric($pseudo)) {
                     $db->select("id, pseudo");
-                    $db->from("${dbprefix}joueurs WHERE pseudo='$pseudo'");
+                    $db->from("{$dbprefix}joueurs WHERE pseudo='$pseudo'");
                     $res = $db->exec();
                 } else {
                     $db->select("id, pseudo");
-                    $db->from("${dbprefix}joueurs WHERE id='$pseudo'");
+                    $db->from("{$dbprefix}joueurs WHERE id='$pseudo'");
                     $res = $db->exec();
                 }
 
@@ -101,15 +101,15 @@ if ($op == "searching") {
                     $conca = "%";
                     $pseudo = $conca . $pseudo . $conca;
                     $db->select("id, pseudo");
-                    $db->from("${dbprefix}joueurs WHERE pseudo LIKE '$pseudo'");
+                    $db->from("{$dbprefix}joueurs WHERE pseudo LIKE '$pseudo'");
                     $res = $db->exec();
                 } else if ($pseudo == "*") {
                     $db->select("*");
-                    $db->from("${dbprefix}joueurs ORDER BY pseudo ASC");
+                    $db->from("{$dbprefix}joueurs ORDER BY pseudo ASC");
                     $res = $db->exec();
                 } else if (is_numeric($pseudo)) {
                     $db->select("id, pseudo");
-                    $db->from("${dbprefix}joueurs WHERE id='$pseudo'");
+                    $db->from("{$dbprefix}joueurs WHERE id='$pseudo'");
                     $res = $db->exec();
                 }
 
@@ -177,7 +177,7 @@ if ($op == "searching") {
             if ($pseudo != "*") {
 
                 $db->select("id, pseudo");
-                $db->from("${dbprefix}joueurs WHERE id='$pseudo'");
+                $db->from("{$dbprefix}joueurs WHERE id='$pseudo'");
                 $res = $db->exec();
 
                 while ($rech_joueur = $db->fetch($res)) {
@@ -190,11 +190,11 @@ if ($op == "searching") {
                     $conca = "%";
                     $pseudo = $conca . $pseudo . $conca;
                     $db->select("id, pseudo");
-                    $db->from("${dbprefix}joueurs WHERE id LIKE '$pseudo'");
+                    $db->from("{$dbprefix}joueurs WHERE id LIKE '$pseudo'");
                     $res = $db->exec();
                 } else if ($pseudo == "*") {
                     $db->select("*");
-                    $db->from("${dbprefix}joueurs ORDER BY id ASC");
+                    $db->from("{$dbprefix}joueurs ORDER BY id ASC");
                     $res = $db->exec();
                 }
 
@@ -265,7 +265,7 @@ if ($op == "searching") {
             if ($pseudo != "*") {
 
                 $db->select("id, pseudo, steam");
-                $db->from("${dbprefix}joueurs WHERE steam='$pseudo'");
+                $db->from("{$dbprefix}joueurs WHERE steam='$pseudo'");
                 $res = $db->exec();
 
                 while ($rech_joueur = $db->fetch($res)) {
@@ -278,11 +278,11 @@ if ($op == "searching") {
                     $conca = "%";
                     $pseudo = $conca . $pseudo . $conca;
                     $db->select("id, pseudo, steam");
-                    $db->from("${dbprefix}joueurs WHERE steam LIKE '$pseudo' ORDER BY steam ASC");
+                    $db->from("{$dbprefix}joueurs WHERE steam LIKE '$pseudo' ORDER BY steam ASC");
                     $res = $db->exec();
                 } else if ($pseudo == "*") {
                     $db->select("*");
-                    $db->from("${dbprefix}joueurs ORDER BY steam ASC");
+                    $db->from("{$dbprefix}joueurs ORDER BY steam ASC");
                     $res = $db->exec();
                 }
 
@@ -353,7 +353,7 @@ if ($op == "searching") {
             if ($pseudo != "*") {
 
                 $db->select("id, nom");
-                $db->from("${dbprefix}equipes WHERE nom='$pseudo' OR tag='$pseudo'");
+                $db->from("{$dbprefix}equipes WHERE nom='$pseudo' OR tag='$pseudo'");
                 $res = $db->exec();
 
                 while ($rech_joueur = $db->fetch($res)) {
@@ -366,11 +366,11 @@ if ($op == "searching") {
                 if ($pseudo != "*") {
                     $pseudo = "%" . $pseudo . "%";
                     $db->select("id, nom, tag");
-                    $db->from("${dbprefix}equipes WHERE nom LIKE '$pseudo' or tag LIKE '$pseudo'");
+                    $db->from("{$dbprefix}equipes WHERE nom LIKE '$pseudo' or tag LIKE '$pseudo'");
                     $res = $db->exec();
                 } else if ($pseudo == "*") {
                     $db->select("id,nom,tag");
-                    $db->from("${dbprefix}equipes ORDER BY nom ASC");
+                    $db->from("{$dbprefix}equipes ORDER BY nom ASC");
                     $res = $db->exec();
                 }
 
@@ -440,7 +440,7 @@ if ($op == "searching") {
             if ($pseudo != "*") {
 
                 $db->select("id, tag");
-                $db->from("${dbprefix}equipes WHERE tag='$pseudo'");
+                $db->from("{$dbprefix}equipes WHERE tag='$pseudo'");
                 $res = $db->exec();
 
                 while ($rech_joueur = $db->fetch($res)) {
@@ -452,11 +452,11 @@ if ($op == "searching") {
                 if ($pseudo != "*") {
                     $pseudo = "%" . $pseudo . "%";
                     $db->select("id, tag");
-                    $db->from("${dbprefix}equipes WHERE tag LIKE '$pseudo'");
+                    $db->from("{$dbprefix}equipes WHERE tag LIKE '$pseudo'");
                     $res = $db->exec();
                 } else if ($pseudo == "*") {
                     $db->select("*");
-                    $db->from("${dbprefix}equipes ORDER BY tag ASC");
+                    $db->from("{$dbprefix}equipes ORDER BY tag ASC");
                     $res = $db->exec();
                 }
 
@@ -523,7 +523,7 @@ if ($op == "searching") {
         } else {
             $pseudo = "%" . $pseudo . "%";
             $db->select("*");
-            $db->from("${dbprefix}news WHERE (contenu LIKE '$pseudo') OR (titre LIKE '$pseudo') order by date DESC");
+            $db->from("{$dbprefix}news WHERE (contenu LIKE '$pseudo') OR (titre LIKE '$pseudo') order by date DESC");
             $res = $db->exec();
             echo '<br>';
 
@@ -593,7 +593,7 @@ if ($op == "searching") {
             $nb_max = $start + 21;
             $pseudo = "%" . $pseudo . "%";
             $db->select("*");
-            $db->from("${dbprefix}forum_message WHERE (message LIKE '$pseudo') OR (topic LIKE '$pseudo')LIMIT $start,$nb_max");
+            $db->from("{$dbprefix}forum_message WHERE (message LIKE '$pseudo') OR (topic LIKE '$pseudo')LIMIT " . max(0, (int)$start) . "," . max(0, (int)$nb_max));
             $res = $db->exec();
             echo '<br>';
 
@@ -624,7 +624,7 @@ if ($op == "searching") {
                         $auteur = show_joueur($rech->auteur);
                         // requete interne
                         $db->select("reserved");
-                        $db->from("${dbprefix}forum WHERE (cattopic='$cat' AND cattitle != '')");
+                        $db->from("{$dbprefix}forum WHERE (cattopic='$cat' AND cattitle != '')");
                         $resr2 = $db->exec();
 
                         while ($datar2 = $db->fetch($resr2)) {

@@ -46,13 +46,53 @@ global $last_post_topic_i, $last_post_cat_i;
  */
 
 
+// Identifiants et titres en base64 : ils sont recopiés tels quels dans les liens et les formulaires.
+foreach (array('cat', 'cattopic', 'topid', 'topic', 'titre', 'id', 'nbtop', 'nbtopicpageX', 'tit') as $f_nom) {
+    if (isset($_GET[$f_nom])) {
+        $f_motif = in_array($f_nom, array('topic', 'titre', 'tit')) ? '#[^A-Za-z0-9+/=]#' : '#[^0-9]#';
+        $_GET[$f_nom] = preg_replace($f_motif, '', str_replace(' ', '+', (string)$_GET[$f_nom]));
+        if (!isset($_POST[$f_nom])) $$f_nom = $_GET[$f_nom];
+    }
+}
+
+/*** verification securite ***/
+$f_admin = ($grade['a'] == 'a' || $grade['b'] == 'b');
+$f_modo = ($f_admin || $grade['m'] == 'm');
+$f_op = isset($_GET['op']) ? $_GET['op'] : '';
+if (in_array($f_op, array('addcat', 'add_cat', 'edicat', 'edi_cat', 'deletecat')) && !$f_admin) js_goto('?page=forum');
+if (in_array($f_op, array('dej_topic', 'dej_topic_end', 'iwtl', 'iwtul', 'deletereply', 'deletereply2')) && !$f_modo) js_goto('?page=forum');
+if (in_array($f_op, array('editreply', 'edit_reply', 'editreply2', 'edit_reply2'))) {
+    // Un message n'est modifiable que par son auteur ou un modérateur ; $topid vient du message, pas du formulaire.
+    $f_id = (int)(isset($_GET['id']) ? $_GET['id'] : 0);
+    $db->select("auteur, topid, locking");
+    $db->from("{$dbprefix}forum_message");
+    $db->where("id = '$f_id'");
+    $f_message = $db->fetch($db->exec());
+    if (!$f_message || !$s_joueur || (!$f_modo && ($f_message->auteur != $s_joueur || $f_message->locking == 1))) js_goto('?page=forum');
+    $id = $f_id;
+    $topid = $_GET['topid'] = $f_message->topid;
+}
+if (in_array($f_op, array('add_reply', 'add_topic'))) {
+    if (!$s_joueur) js_goto('?page=login');
+    $db->select("reserved");
+    $db->from("{$dbprefix}forum");
+    $db->where("cattopic = '$cattopic'");
+    $db->where("cattitle != ''");
+    $f_cat = $db->fetch($db->exec());
+    $f_res = $f_cat ? strtolower((string)$f_cat->reserved) : '';
+    if (!$f_cat || ($f_res !== '' && !$f_admin
+        && !(str_contains($f_res, 'm') && $grade['m'] == 'm')
+        && !(str_contains($f_res, 'n') && $grade['n'] == 'n')
+        && !(str_contains($f_res, 'u') && $grade['z'] == 'z'))) js_goto('?page=forum');
+}
+
 // On récupère les nouveaux messages
 if ($s_joueur != "") {
 
     //if ($last_post_topic_i==''||$last_post_topic_i==NULL||$last_post_topic_i=='0') {
 
     $db->select("last_forum_join");
-    $db->from("${dbprefix}joueurs");
+    $db->from("{$dbprefix}joueurs");
     $db->where("id='$s_joueur'");
     $date_log = $db->exec();
     while ($data_login = $db->fetch($date_log)) {
@@ -62,7 +102,7 @@ if ($s_joueur != "") {
     if ($last_forum_joining != '0' && $last_forum_joining != '' && $last_forum_joining != NULL) {
 
         $db->select("topid,cattopic");
-        $db->from("${dbprefix}forum_message");
+        $db->from("{$dbprefix}forum_message");
         $db->where("date >= '$last_forum_joining'");
         //$db->where("auteur != '$s_joueur'");
         $last_see_post = $db->exec();
@@ -99,8 +139,8 @@ if ($s_joueur != "") {
     }
 
     $date = time();
-    $db->update("${dbprefix}joueurs");
-    $db->set("last_forum_join='$date' WHERE id=$s_joueur");
+    $db->update("{$dbprefix}joueurs");
+    $db->set("last_forum_join='$date' WHERE id='$s_joueur'");
     $db->exec();
 
     //}
@@ -113,7 +153,7 @@ echo "<center><b>.: <a href='?page=forum'><b>$strForum</b></a> :.</b></center>";
 if ($_GET['op'] == "" || $_GET['op'] == NULL) {
 
     $db->select("idcat,cattopic,cattitle,descri,id,reserved");
-    $db->from("${dbprefix}forum ORDER by idcat");
+    $db->from("{$dbprefix}forum ORDER by idcat");
     $resr = $db->exec();
 
     echo '<table border=1 cellpadding="0" cellspacing="0" class="bordure1" width="90%">';
@@ -161,19 +201,19 @@ if ($_GET['op'] == "" || $_GET['op'] == NULL) {
         if ($datar->cattitle != '' || $datar->cattitle != NULL) {
 
             // je fait trois requête et oui c pas bien paske si je met et incrémente des champs PHP et SQL ne veulent ni afficher C champ ni les incrémenter (c a en devenir fou Oo)
-            $db->select("COUNT(id) FROM ${dbprefix}forum WHERE ((cattopic = $datar->cattopic) AND cattitle = '')");
+            $db->select("COUNT(id) FROM {$dbprefix}forum WHERE ((cattopic = $datar->cattopic) AND cattitle = '')");
             $db->order_by("id");
             $res = $db->exec();
             $row_data_nb = $db->fetch_array($res);
 
-            $db->select("COUNT(id) FROM ${dbprefix}forum_message WHERE cattopic = $datar->cattopic");
+            $db->select("COUNT(id) FROM {$dbprefix}forum_message WHERE cattopic = $datar->cattopic");
             $db->order_by("id");
             $res2 = $db->exec();
             $row_data_nb_post = $db->fetch_array($res2);
 
 
             $db->select("auteur,date,edit_date,edit,topid,cattopic");
-            $db->from("${dbprefix}forum_message WHERE cattopic = '$datar->cattopic' ORDER by date");
+            $db->from("{$dbprefix}forum_message WHERE cattopic = '$datar->cattopic' ORDER by date");
             $resr2 = $db->exec();
             $auteur = '';
             $date = '';
@@ -249,7 +289,7 @@ if ($_GET['op'] == "topic") {
 
     }
     $db->select("reserved");
-    $db->from("${dbprefix}forum WHERE (cattopic='$cat' AND cattitle != '')");
+    $db->from("{$dbprefix}forum WHERE (cattopic='$cat' AND cattitle != '')");
     $resrX = $db->exec();
 
     while ($datarX = $db->fetch($resrX)) {
@@ -285,10 +325,10 @@ if ($_GET['op'] == "topic") {
 
 
     $db->select("count(id)");
-    $db->from("${dbprefix}forum");
+    $db->from("{$dbprefix}forum");
     $db->where("topic!=''");
     $db->where("topic!=0");
-    $db->where("cattopic=$cat");
+    $db->where("cattopic='$cat'");
     $res = $db->exec();
     $row_topic = $db->fetch_array($res);
     $total_topic = $row_topic[0];
@@ -385,7 +425,7 @@ if ($_GET['op'] == "topic") {
     }
     $topic_start = ($nbtopicpageX * $topic_end) - $topic_end;
     $db->select("topic,topid,topic_date,reserved");
-    $db->from("${dbprefix}forum WHERE cattopic=$cat ORDER by topic_date " . $desct . " LIMIT $topic_start,$topic_end");
+    $db->from("{$dbprefix}forum WHERE cattopic='$cat' ORDER by topic_date " . $desct . " LIMIT " . max(0, (int)$topic_start) . "," . max(0, (int)$topic_end));
     $resr = $db->exec();
 
 
@@ -395,7 +435,7 @@ if ($_GET['op'] == "topic") {
         // requete interne
         $topid = $datar->topid;
         $db->select("auteur,locking");
-        $db->from("${dbprefix}forum_message WHERE topid=$topid ORDER by id");
+        $db->from("{$dbprefix}forum_message WHERE topid='$topid' ORDER by id");
         $resr2 = $db->exec();
 
         while ($datar2 = $db->fetch($resr2)) {
@@ -498,7 +538,7 @@ if ($_GET['op'] == "read") {
     $topic = $_GET['topic'];
     if ($topic == '' || $_GET['toplast'] == '1') {
         $db->select("topic");
-        $db->from("${dbprefix}forum_message");
+        $db->from("{$dbprefix}forum_message");
         $db->where("topid = '$topid'");
         $db->where("topic != ''");
         $db->order_by("topic");
@@ -526,7 +566,7 @@ if ($_GET['op'] == "read") {
     }
 
     $db->select("reserved");
-    $db->from("${dbprefix}forum WHERE (cattopic='$cat' AND cattitle != '')");
+    $db->from("{$dbprefix}forum WHERE (cattopic='$cat' AND cattitle != '')");
     $resrX = $db->exec();
 
     while ($datarX = $db->fetch($resrX)) {
@@ -554,7 +594,7 @@ if ($_GET['op'] == "read") {
 
 
     $db->select("count(id)");
-    $db->from("${dbprefix}forum_message");
+    $db->from("{$dbprefix}forum_message");
     $db->where("topid='$topid'");
     $resX = $db->exec();
     $row_topic = $db->fetch_array($resX);
@@ -591,7 +631,7 @@ if ($_GET['op'] == "read") {
 
     if ($s_joueur != "" && $s_joueur != NULL) {
         $db->select("locking");
-        $db->from("${dbprefix}forum_message WHERE topid=$topid");
+        $db->from("{$dbprefix}forum_message WHERE topid='$topid'");
         $reslock = $db->exec();
         while ($islock = $db->fetch($reslock)) {
             if ($islock->locking == 1) $lock = 1;
@@ -668,7 +708,7 @@ if ($_GET['op'] == "read") {
 
     $topic_endX = $topic_start + $topic_end;
     $db->select("*");
-    $db->from("${dbprefix}forum_message WHERE topid=$topid ORDER by id LIMIT $topic_start,$topic_end");
+    $db->from("{$dbprefix}forum_message WHERE topid='$topid' ORDER by id LIMIT " . max(0, (int)$topic_start) . "," . max(0, (int)$topic_end));
     $resr = $db->exec();
 
     $message_id = 0;
@@ -733,7 +773,7 @@ if ($_GET['op'] == "read") {
                     $tab_rank = file("themes/" . $s_theme . "/images/forum_rank/forum");
 
 
-                    for ($i = 0; $i < count($tab_rank); $i++) {
+                    for ($i = 0; $i < count((array)$tab_rank); $i++) {
                         $tab_rank_split = preg_split('/,/', $tab_rank[$i]);
                         $tab_rank_id = $tab_rank_split[0];
                         $tab_rank_egal = trim($tab_rank_split[1]);
@@ -802,7 +842,7 @@ if ($_GET['op'] == "read") {
                 $tab_rank = file("themes/" . $s_theme . "/images/forum_rank/forum");
 
 
-                for ($i = 0; $i < count($tab_rank); $i++) {
+                for ($i = 0; $i < count((array)$tab_rank); $i++) {
                     $tab_rank_split = preg_split('/,/', $tab_rank[$i]);
                     $tab_rank_id = $tab_rank_split[0];
                     $tab_rank_egal = trim($tab_rank_split[1]);
@@ -899,7 +939,7 @@ if ($_GET['op'] == "addreply") {
     $nbtop = $_GET['nbtop'];
 
     $db->select("locking");
-    $db->from("${dbprefix}forum_message WHERE topid=$topid");
+    $db->from("{$dbprefix}forum_message WHERE topid='$topid'");
     $reslock = $db->exec();
     $lock = 0;
     while ($islock = $db->fetch($reslock)) {
@@ -947,7 +987,7 @@ if ($_GET['op'] == "add_reply") {
     $erreur = 0;
 
     $db->select("locking");
-    $db->from("${dbprefix}forum_message WHERE topid=$topid");
+    $db->from("{$dbprefix}forum_message WHERE topid='$topid'");
     $reslock = $db->exec();
     while ($islock = $db->fetch($reslock)) {
         if ($islock->locking == 1) $erreur = 1;
@@ -967,18 +1007,18 @@ if ($_GET['op'] == "add_reply") {
 
         $date = time();
 
-        $db->insert("${dbprefix}forum_message (auteur,date,topid,message,cattopic)");
+        $db->insert("{$dbprefix}forum_message (auteur,date,topid,message,cattopic)");
         $db->values("'$s_joueur','$date','$topid','$contenu','$cattopic'");
         $db->exec();
 
-        $db->update("${dbprefix}forum");
+        $db->update("{$dbprefix}forum");
         $db->set("topic_date='$date' WHERE topid='$topid'");
         $db->exec();
 
         if ($mods['rangforum'] || $config['rangforum']) {
 
             $db->select("forum_post");
-            $db->from("${dbprefix}joueurs");
+            $db->from("{$dbprefix}joueurs");
             $db->where("id='$s_joueur'");
             $req_up_post = $db->exec();
 
@@ -987,7 +1027,7 @@ if ($_GET['op'] == "add_reply") {
             }
             $end_up_post = $end_up_post + 1;
 
-            $db->update("${dbprefix}joueurs");
+            $db->update("{$dbprefix}joueurs");
             $db->set("forum_post = '$end_up_post' WHERE id='$s_joueur'");
             $db->exec();
 
@@ -1054,7 +1094,7 @@ if ($_GET['op'] == "add_topic") {
 
 
         $db->select("topid");
-        $db->from("${dbprefix}forum ORDER by topid");
+        $db->from("{$dbprefix}forum ORDER by topid");
         $resr = $db->exec();
 
         while ($datar = $db->fetch($resr)) {
@@ -1063,18 +1103,18 @@ if ($_GET['op'] == "add_topic") {
         $topid = $topid + 1;
         $date = time();
 
-        $db->insert("${dbprefix}forum (topic,cattopic,topid,topic_date)");
+        $db->insert("{$dbprefix}forum (topic,cattopic,topid,topic_date)");
         $db->values("'$titre','$cattopic','$topid','$date'");
         $db->exec();
 
-        $db->insert("${dbprefix}forum_message (auteur,date,topid,topic,message,cattopic)");
+        $db->insert("{$dbprefix}forum_message (auteur,date,topid,topic,message,cattopic)");
         $db->values("'$s_joueur','$date','$topid','$titre','$contenu','$cattopic'");
         $db->exec();
 
         if ($mods['rangforum'] || $config['rangforum']) {
 
             $db->select("forum_post");
-            $db->from("${dbprefix}joueurs");
+            $db->from("{$dbprefix}joueurs");
             $db->where("id='$s_joueur'");
             $req_up_post = $db->exec();
 
@@ -1082,7 +1122,7 @@ if ($_GET['op'] == "add_topic") {
                 $end_up_post = $req_up_post_while->forum_post;
             }
             $end_up_post = $end_up_post + 1;
-            $db->update("${dbprefix}joueurs");
+            $db->update("{$dbprefix}joueurs");
             $db->set("forum_post ='$end_up_post' WHERE id='$s_joueur'");
             $db->exec();
 
@@ -1098,7 +1138,7 @@ if ($_GET['op'] == "add_topic") {
 if ($_GET['op'] == "deletereply") {
 
     /*** verification securite ***/
-    if ($grade['a'] != 'a' || $grade['b'] != 'b' || $grade['m'] != 'm') {
+    if ($grade['a'] != 'a' && $grade['b'] != 'b' && $grade['m'] != 'm') {
         js_goto("?page=index.php");
     }
 
@@ -1110,8 +1150,8 @@ if ($_GET['op'] == "deletereply") {
     $nbtop = $_GET['nbtop'];
 
     if (is_numeric($id)) {
-        $db->delete("${dbprefix}forum_message");
-        $db->where("id = $id");
+        $db->delete("{$dbprefix}forum_message");
+        $db->where("id = '$id'");
         $db->exec();
     }
 
@@ -1125,7 +1165,7 @@ if ($_GET['op'] == "deletereply") {
 if ($_GET['op'] == "deletereply2") {
 
     /*** verification securite ***/
-    if ($grade['a'] != 'a' || $grade['b'] != 'b' || $grade['m'] != 'm') {
+    if ($grade['a'] != 'a' && $grade['b'] != 'b' && $grade['m'] != 'm') {
         js_goto("?page=index.php");
     }
 
@@ -1135,12 +1175,12 @@ if ($_GET['op'] == "deletereply2") {
     $titre = $_GET['titre'];
 
     if (is_numeric($topid)) {
-        $db->delete("${dbprefix}forum_message");
-        $db->where("topid = $topid");
+        $db->delete("{$dbprefix}forum_message");
+        $db->where("topid = '$topid'");
         $db->exec();
 
-        $db->delete("${dbprefix}forum");
-        $db->where("topid = $topid");
+        $db->delete("{$dbprefix}forum");
+        $db->where("topid = '$topid'");
         $db->exec();
     }
 
@@ -1161,7 +1201,7 @@ if ($_GET['op'] == "editreply") {
     $nbtop = $_GET['nbtop'];
 
     $db->select("*");
-    $db->from("${dbprefix}forum_message WHERE id=$id ORDER by id");
+    $db->from("{$dbprefix}forum_message WHERE id='$id' ORDER by id");
     $resr = $db->exec();
 
     while ($datar = $db->fetch($resr)) {
@@ -1223,8 +1263,8 @@ if ($_GET['op'] == "edit_reply") {
 
         $date = time();
 
-        $db->update("${dbprefix}forum_message");
-        $db->set("edit_date='$date',topid='$topid',message='$contenu',edit='O',edit_by='$s_joueur' WHERE id=$id");
+        $db->update("{$dbprefix}forum_message");
+        $db->set("edit_date='$date',topid='$topid',message='$contenu',edit='O',edit_by='$s_joueur' WHERE id='$id'");
         $db->exec();
 
         /*** redirection ***/
@@ -1244,7 +1284,7 @@ if ($_GET['op'] == "editreply2") {
     $nbtop = $_GET['nbtop'];
 
     $db->select("*");
-    $db->from("${dbprefix}forum_message WHERE id=$id ORDER by id");
+    $db->from("{$dbprefix}forum_message WHERE id='$id' ORDER by id");
     $resr = $db->exec();
 
     while ($datar = $db->fetch($resr)) {
@@ -1315,13 +1355,13 @@ if ($_GET['op'] == "edit_reply2") {
 
         $date = time();
 
-        $db->update("${dbprefix}forum_message");
+        $db->update("{$dbprefix}forum_message");
 
-        $db->set("edit_date='$date',topid='$topid',message='$contenu',topic='$titre',edit='O',edit_by='$s_joueur' WHERE id=$id");
+        $db->set("edit_date='$date',topid='$topid',message='$contenu',topic='$titre',edit='O',edit_by='$s_joueur' WHERE id='$id'");
         $db->exec();
 
-        $db->update("${dbprefix}forum");
-        $db->set("topic='$titre' WHERE topid=$topid");
+        $db->update("{$dbprefix}forum");
+        $db->set("topic='$titre' WHERE topid='$topid'");
         $db->exec();
 
         /*** redirection ***/
@@ -1395,7 +1435,7 @@ if ($_GET['op'] == "add_cat") {
     } else {
 
         $db->select("cattopic");
-        $db->from("${dbprefix}forum ORDER by cattopic");
+        $db->from("{$dbprefix}forum ORDER by cattopic");
         $resr = $db->exec();
 
         while ($datar = $db->fetch($resr)) {
@@ -1412,7 +1452,7 @@ if ($_GET['op'] == "add_cat") {
             $idcat = '1';
         }
 
-        $db->insert("${dbprefix}forum (cattitle,descri,cattopic,reserved,idcat)");
+        $db->insert("{$dbprefix}forum (cattitle,descri,cattopic,reserved,idcat)");
         $db->values("'$titre','$contenu','$cattopic','$reserved',idcat");
         $db->exec();
 
@@ -1426,19 +1466,19 @@ if ($_GET['op'] == "add_cat") {
 if ($_GET['op'] == "deletecat") {
 
     /*** verification securite ***/
-    if ($grade['a'] != 'a' || $grade['b'] != 'b' || $grade['m'] != 'm') {
+    if ($grade['a'] != 'a' && $grade['b'] != 'b' && $grade['m'] != 'm') {
         js_goto("?page=index.php");
     }
 
 
     if ($ok == "dep") {
 
-        $db->update("${dbprefix}forum");
+        $db->update("{$dbprefix}forum");
         $db->set("cattopic='$deplacer' WHERE cattopic='$cattopic'");
         $db->exec();
 
-        $db->delete("${dbprefix}forum");
-        $db->where("id = $id");
+        $db->delete("{$dbprefix}forum");
+        $db->where("id = '$id'");
         $db->exec();
 
         /*** redirection ***/
@@ -1448,8 +1488,8 @@ if ($_GET['op'] == "deletecat") {
     } else if ($ok == "ok") {
 
         $db->select("topid");
-        $db->from("${dbprefix}forum");
-        $db->where("cattopic = $cattopic");
+        $db->from("{$dbprefix}forum");
+        $db->where("cattopic = '$cattopic'");
         $db->where("topid != ''");
         $db->where("topid != '0'");
         $db->where("topid != 0");
@@ -1460,15 +1500,15 @@ if ($_GET['op'] == "deletecat") {
             $topid = $datar->topid;
 
 
-            $db->delete("${dbprefix}forum_message");
-            $db->where("topid = $topid");
+            $db->delete("{$dbprefix}forum_message");
+            $db->where("topid = '$topid'");
             $db->exec();
 
         }
 
 
-        $db->delete("${dbprefix}forum");
-        $db->where("cattopic = $cattopic");
+        $db->delete("{$dbprefix}forum");
+        $db->where("cattopic = '$cattopic'");
         $db->exec();
 
         /*** redirection ***/
@@ -1489,7 +1529,7 @@ if ($_GET['op'] == "deletecat") {
         echo "<td class=titlefiche>$strFdep :</td>";
 
         $db->select("*");
-        $db->from("${dbprefix}forum");
+        $db->from("{$dbprefix}forum");
         $db->where("cattitle != ''");
         $resr = $db->exec();
 
@@ -1536,7 +1576,7 @@ if ($_GET['op'] == "edicat") {
     $cat = $_GET['cat'];
 
     $db->select("*");
-    $db->from("${dbprefix}forum WHERE id=$id");
+    $db->from("{$dbprefix}forum WHERE id='$id'");
     $resr = $db->exec();
 
     while ($datar = $db->fetch($resr)) {
@@ -1633,7 +1673,7 @@ if ($_GET['op'] == "edi_cat") {
             $idcat = '1';
         }
 
-        $db->update("${dbprefix}forum");
+        $db->update("{$dbprefix}forum");
         $db->set("cattitle='$titre',descri='$contenu',reserved='$reserved',idcat='$idcat' WHERE id='$id'");
         $db->exec();
 
@@ -1649,7 +1689,7 @@ if ($_GET['op'] == "dej_topic") {
     $topid = $_GET['topid'];
 
     $db->select("idcat,cattitle,cattopic");
-    $db->from("${dbprefix}forum ORDER by idcat desc");
+    $db->from("{$dbprefix}forum ORDER by idcat desc");
     //$db->where("cattitle != ''"); connard de where de mes deux
     $resr = $db->exec();
 
@@ -1678,11 +1718,11 @@ if ($_GET['op'] == "dej_topic") {
 if ($_GET['op'] == "dej_topic_end") {
 
 
-    $db->update("${dbprefix}forum_message");
+    $db->update("{$dbprefix}forum_message");
     $db->set("cattopic='$new_cat' WHERE topid='$topid'");
     $db->exec();
 
-    $db->update("${dbprefix}forum");
+    $db->update("{$dbprefix}forum");
     $db->set("cattopic='$new_cat' WHERE topid='$topid'");
     $db->exec();
 
@@ -1696,7 +1736,7 @@ if ($_GET['op'] == "dej_topic_end") {
 if ($_GET['op'] == "iwtl") {
 
 
-    $db->update("${dbprefix}forum_message");
+    $db->update("{$dbprefix}forum_message");
     $db->set("locking='1' WHERE topid='$topid'");
     $db->exec();
 
@@ -1710,7 +1750,7 @@ if ($_GET['op'] == "iwtl") {
 if ($_GET['op'] == "iwtul") {
 
 
-    $db->update("${dbprefix}forum_message");
+    $db->update("{$dbprefix}forum_message");
     $db->set("locking='0' WHERE topid='$topid'");
     $db->exec();
 

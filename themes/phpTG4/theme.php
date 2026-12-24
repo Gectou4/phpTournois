@@ -274,7 +274,7 @@ function theme_menu_left()
 
     if ($config['phpt_type'] != 'lan') {
 
-        $sql = "SELECT * FROM ${dbprefix}menu WHERE titre!='' AND align='G' ORDER BY orde";
+        $sql = "SELECT * FROM {$dbprefix}menu WHERE titre!='' AND align='G' ORDER BY orde";
         $req = $db->query($sql);
 
         while ($data = $db->fetch_array($req)) {
@@ -282,7 +282,7 @@ function theme_menu_left()
 
             theme_openblock("$titre");
 
-            $sql2 = "SELECT * FROM ${dbprefix}page WHERE lien!='' AND nmenu='$titre' ORDER BY orde";
+            $sql2 = "SELECT * FROM {$dbprefix}page WHERE lien!='' AND nmenu='$titre' ORDER BY orde";
             $req2 = $db->query($sql2);
 
             while ($data2 = $db->fetch_array($req2)) {
@@ -329,7 +329,7 @@ function theme_menu_right()
     global $config, $db, $dbprefix, $s_membre;
 
     if ($config['phpt_type'] != 'lan') {
-        $sql = "SELECT * FROM ${dbprefix}menu WHERE titre!='' AND align='D' ORDER BY orde";
+        $sql = "SELECT * FROM {$dbprefix}menu WHERE titre!='' AND align='D' ORDER BY orde";
         $req = $db->query($sql);
 
         while ($data = $db->fetch_array($req)) {
@@ -337,7 +337,7 @@ function theme_menu_right()
 
             theme_openblock("$titre");
 
-            $sql2 = "SELECT * FROM ${dbprefix}page WHERE lien!='' AND nmenu='$titre' ORDER BY orde";
+            $sql2 = "SELECT * FROM {$dbprefix}page WHERE lien!='' AND nmenu='$titre' ORDER BY orde";
             $req2 = $db->query($sql2) or die('Erreur SQL !<br>' . $sql2 . '<br>' . $db->getError());
 
             while ($data2 = $db->fetch_array($req2)) {

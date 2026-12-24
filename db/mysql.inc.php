@@ -39,6 +39,16 @@ define("LOG_ERROR", "red");
 define("LOG_DEFAULT", "black");
 define('SQL_DATESTRING', '%Y-%m-%d %H:%M:%S');
 
+/** Ligne de résultat, lisible comme objet ou comme tableau : l'application mélange les deux. */
+#[AllowDynamicProperties]
+class db_row implements ArrayAccess
+{
+    public function offsetExists(mixed $offset): bool { return isset($this->$offset); }
+    public function offsetGet(mixed $offset): mixed { return $this->$offset ?? null; }
+    public function offsetSet(mixed $offset, mixed $value): void { $this->$offset = $value; }
+    public function offsetUnset(mixed $offset): void { unset($this->$offset); }
+}
+
 class database
 {
     public $dbhost;
@@ -73,7 +83,7 @@ class database
      * @param $dbname
      * @param $dbport
      */
-    public function __construct($dbhost, $dbuser, $dbpass, $dbname, $dbport = null)
+    public function __construct($dbhost = '', $dbuser = '', $dbpass = '', $dbname = '', $dbport = null)
     {
         if (!$dbport) {
             $dbport = ini_get("mysqli.default_port");
@@ -90,12 +100,29 @@ class database
     /**
      *
      */
-    public function connect()
+    public function connect($dbhost = null, $dbuser = null, $dbpass = null, $dbname = null)
     {
+        // Bases externes MatchMod et AdminBot : les paramètres sont donnés ici.
+        if ($dbhost !== null) {
+            $this->dbhost = $dbhost;
+            $this->dbuser = $dbuser;
+            $this->dbpass = $dbpass;
+            $this->dbname = $dbname;
+        }
         if ($this->debuglevel >= 3)
             $this->winlog("Connexion a {$this->dbuser}@{$this->dbhost}", LOG_SYSTEM);
-        $this->link = mysqli_connect($this->dbhost, $this->dbuser, $this->dbpass, $this->dbname, $this->dbport) or die();
-        $this->link->set_charset("utf8");
+        // Depuis PHP 8.1, mysqli lève des exceptions ; l'application teste les valeurs de retour.
+        mysqli_report(MYSQLI_REPORT_OFF);
+        $this->link = @mysqli_connect($this->dbhost, $this->dbuser, $this->dbpass, $this->dbname, (int)$this->dbport);
+        if (!$this->link) {
+            error_log('phpTournois : connexion MySQL impossible : ' . mysqli_connect_error());
+            http_response_code(503);
+            die('Base de données indisponible.');
+        }
+        $this->link->set_charset("utf8mb4");
+        // Le schéma d'origine suppose l'ancien mode permissif de MySQL.
+        // NO_BACKSLASH_ESCAPES doit rester absent : l'échappement repose sur addslashes.
+        mysqli_query($this->link, "SET SESSION sql_mode=''");
         if ($this->debuglevel >= 1)
             $this->error();
 
@@ -135,7 +162,7 @@ class database
             $msg = $this->sql . "<br>";
             $msg .= "-> Error " . mysqli_errno($this->link) . " : " . mysqli_error($this->link);
             $this->winlog($msg, LOG_ERROR);
-            ob_flush();
+            if (ob_get_level()) ob_flush();
         }
     }
 
@@ -175,8 +202,8 @@ class database
         else
             $res = func_get_arg(0);
 
-        if ($res) {
-            $tuple = mysqli_fetch_object($res);
+        if ($res instanceof mysqli_result) {
+            $tuple = mysqli_fetch_object($res, 'db_row');
             if ($this->debuglevel >= 1)
                 $this->error();
         }
@@ -192,7 +219,7 @@ class database
         else
             $res = func_get_arg(0);
 
-        if ($res) {
+        if ($res instanceof mysqli_result) {
             $tuple = mysqli_fetch_array($res);
             if ($this->debuglevel >= 1)
                 $this->error();
@@ -218,7 +245,7 @@ class database
         else
             $res = func_get_arg(0);
 
-        if ($res) {
+        if ($res instanceof mysqli_result) {
             $num = mysqli_num_rows($res);
             if ($this->debuglevel >= 1)
                 $this->error();
@@ -423,6 +450,8 @@ class database
                 $this->winlog($sql, LOG_EXEC);
             $this->res = mysqli_query($this->link, $sql);
             $this->nbquery++;
+            if (!$this->res)
+                error_log('phpTournois SQL : ' . mysqli_error($this->link) . ' | ' . $sql);
             if ($this->debuglevel >= 1)
                 $this->error();
         }

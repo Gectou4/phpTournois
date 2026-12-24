@@ -67,6 +67,27 @@ if (preg_match("/ladder.php/i", $_SERVER['PHP_SELF'])) {
 }
 
 
+/** Le match, si le visiteur y joue ou administre l'échelle ; sinon retour à la liste. */
+function lad_verif_match($lad_id, $m_id)
+{
+    global $db, $dbprefix, $s_joueur, $grade;
+
+    $lad_id = (int)$lad_id;
+    $m_id = (int)$m_id;
+    $db->select("*");
+    $db->from("{$dbprefix}ladder_match");
+    $db->where("id = '$m_id'");
+    $db->where("ladder_id = '$lad_id'");
+    $match = $db->fetch($db->exec());
+
+    $admin = ($grade['a'] == 'a' || $grade['b'] == 'b' || $grade['u'] == 'u');
+    if (!$match || (!$admin && (!$s_joueur || ($match->j1 != $s_joueur && $match->j2 != $s_joueur)))) {
+        js_goto("?page=ladder&op=match_lad&lad_id=$lad_id");
+    }
+
+    return $match;
+}
+
 //
 // ################# [  ADMIN ]  ################
 //
@@ -276,7 +297,7 @@ else if ($op == "do_add_lad") {
         show_erreur_saisie($str);
     } else {
 
-        $db->insert("${dbprefix}ladder_data (id,ladder_name,ladder_type,jeux,reglement,pourcent,maps,def_pts,pourcent_type,close,s_manche,s_round,s_frag,f_round_win,f_round_loose,f_frag_win,f_frag_loose,f_manche_win,f_manche_loose,f_manche_null,mail)");
+        $db->insert("{$dbprefix}ladder_data (id,ladder_name,ladder_type,jeux,reglement,pourcent,maps,def_pts,pourcent_type,close,s_manche,s_round,s_frag,f_round_win,f_round_loose,f_frag_win,f_frag_loose,f_manche_win,f_manche_loose,f_manche_null,mail)");
         $db->values("'','$ladder_name','$ladder_type','$jeux','$reglement','$pourcent','$maps','$def_pts','$pourcent_type','$close','$s_manche','$s_round','$s_frag','$f_round_win','$f_round_loose','$f_frag_win','$f_frag_loose','$f_manche_win','$f_manche_loose','$f_manche_null','$mail'");
         $db->exec();
 
@@ -304,12 +325,12 @@ else if ($op == "admin_versus") {
 
     if ($type_lad == '2') {
         $db->select("t1_id");
-        $db->from("${dbprefix}lad_part WHERE ladder_id='$lad_id' AND joueur_id ='$j1v'");
+        $db->from("{$dbprefix}lad_part WHERE ladder_id='$lad_id' AND joueur_id ='$j1v'");
         $db->exec();
         $lad_t1 = $db->fetch();
 
         $db->select("t1_id");
-        $db->from("${dbprefix}lad_part WHERE ladder_id='$lad_id' AND joueur_id ='$j1v'");
+        $db->from("{$dbprefix}lad_part WHERE ladder_id='$lad_id' AND joueur_id ='$j1v'");
         $db->exec();
         $lad_t2 = $db->fetch();
 
@@ -319,10 +340,10 @@ else if ($op == "admin_versus") {
         $t1_id = '';
         $t2_id = '';
     }
-    $nb_manche_d = sizeof($maps);
-    for ($i = 0; $i < sizeof($maps); $i++) {
+    $nb_manche_d = sizeof((array)$maps);
+    for ($i = 0; $i < sizeof((array)$maps); $i++) {
 
-        if ($i < sizeof($maps) - 1) {
+        if ($i < sizeof((array)$maps) - 1) {
             $map_s .= $maps[$i] . ',';
         } else {
             $map_s .= $maps[$i];
@@ -344,21 +365,21 @@ else if ($op == "admin_versus") {
     }
 
 
-    $db->insert("${dbprefix}ladder_match (rapport,valide,date_up,j1,j2,t1_id,t2_id,maps,date,date_x,server,ladder_id,manche)");
+    $db->insert("{$dbprefix}ladder_match (rapport,valide,date_up,j1,j2,t1_id,t2_id,maps,date,date_x,server,ladder_id,manche)");
     $db->values("'$rapport_end','B','$date','$j1v','$j2v','$t1_id','$t2_id','$map_s','$date_match','$date_x','$server','$lad_id','$nb_manche_d'");
     $db->exec();
 
-    $db->insert("${dbprefix}messages (emetteur,destinataire,titre,message,date)");
+    $db->insert("{$dbprefix}messages (emetteur,destinataire,titre,message,date)");
     $db->values("'$j1v','$j2v','Ladder : $strLAD_incom2 ','$rapport_end','$date'");
     $db->exec();
 
-    $db->insert("${dbprefix}messages (emetteur,destinataire,titre,message,date)");
+    $db->insert("{$dbprefix}messages (emetteur,destinataire,titre,message,date)");
     $db->values("'$j2v','$j1v','Ladder : $strLAD_incom2 ','$rapport_end','$date'");
     $db->exec();
 
 
     $db->select("mail");
-    $db->from("${dbprefix}ladder_data");
+    $db->from("{$dbprefix}ladder_data");
     $db->where("id = '$lad_id'");
     $db->exec();
     $lad_while = $db->fetch();
@@ -368,14 +389,14 @@ else if ($op == "admin_versus") {
 
         if ($type_lad == '1') {
             $db->select("email");
-            $db->from("${dbprefix}joueurs");
+            $db->from("{$dbprefix}joueurs");
             $db->where("id = '$j1v'");
             $db->exec();
             $lad_j1 = $db->fetch();
             $email1 = $lad_j1->email;
 
             $db->select("email");
-            $db->from("${dbprefix}joueurs");
+            $db->from("{$dbprefix}joueurs");
             $db->where("id = '$j2v'");
             $db->exec();
             $lad_j2 = $db->fetch();
@@ -383,14 +404,14 @@ else if ($op == "admin_versus") {
 
         } else {
             $db->select("email");
-            $db->from("${dbprefix}equipes");
+            $db->from("{$dbprefix}equipes");
             $db->where("manager = '$j1v'");
             $db->exec();
             $lad_j1 = $db->fetch();
             $email1 = $lad_j1->email;
 
             $db->select("email");
-            $db->from("${dbprefix}equipes");
+            $db->from("{$dbprefix}equipes");
             $db->where("manager = '$j2v'");
             $db->exec();
             $lad_j2 = $db->fetch();
@@ -435,7 +456,7 @@ else if ($op == "mod_lad") {
     }
 
     $db->select("*");
-    $db->from("${dbprefix}ladder_data WHERE id='$lad_id'");
+    $db->from("{$dbprefix}ladder_data WHERE id='$lad_id'");
     $db->exec();
     $lad_mod = $db->fetch();
 
@@ -443,11 +464,11 @@ else if ($op == "mod_lad") {
     if ($lad_mod->ladder_type == '1') {
 
         $db->select("*");
-        $db->from("${dbprefix}lad_part WHERE ladder_id='$lad_id'");
+        $db->from("{$dbprefix}lad_part WHERE ladder_id='$lad_id'");
         $res = $db->exec();
 
         $db->select("*");
-        $db->from("${dbprefix}lad_part WHERE ladder_id='$lad_id'");
+        $db->from("{$dbprefix}lad_part WHERE ladder_id='$lad_id'");
         $res2 = $db->exec();
 
         echo '<hr><form method="post" name="formulaire1" action="?page=ladder&op=admin_versus&lad_id=' . $lad_id . '">';
@@ -521,7 +542,7 @@ else if ($op == "mod_lad") {
     } else {
 
         $db->select("*");
-        $db->from("${dbprefix}lad_part WHERE ladder_id='$lad_id'");
+        $db->from("{$dbprefix}lad_part WHERE ladder_id='$lad_id'");
         $res = $db->exec();
 
         echo '<hr><form method="post" name="formulaire1" action="?page=ladder&op=admin_versus&lad_id=' . $lad_id . '">';
@@ -823,10 +844,10 @@ else if ($op == "do_mod_lad") {
         show_erreur_saisie($str);
     } else {
 
-        $db->update("${dbprefix}ladder_data");
+        $db->update("{$dbprefix}ladder_data");
         $db->set("ladder_name='$ladder_name',ladder_type='$ladder_type',jeux='$jeux',reglement='$reglement',pourcent='$pourcent',maps='$maps',def_pts='$def_pts',pourcent_type='$pourcent_type',close='$close',mail='$mail'");
         $db->set("s_frag='$s_frag',s_round='$s_round',s_manche='$s_manche',f_frag_win='$f_frag_win',f_frag_loose='$f_frag_loose',f_round_win='$f_round_win',f_round_loose='$f_round_loose',f_manche_win='$f_manche_win',f_manche_loose='$f_manche_loose',f_manche_null='$f_manche_null'");
-        $db->where("id = $id ");
+        $db->where("id = '$id' ");
         $db->exec();
 
         /*** redirection ***/
@@ -843,9 +864,9 @@ else if ($op == "mod_rep") {
         js_goto('?page=login');
     }
 
-    $db->select("${dbprefix}ladder_data.*,${dbprefix}ladder_match.rapport");
-    $db->from("${dbprefix}ladder_data LEFT JOIN ${dbprefix}ladder_match on (${dbprefix}ladder_data.id = ${dbprefix}ladder_match.ladder_id)");
-    $db->where("${dbprefix}ladder_data.id = $lad_id AND ${dbprefix}ladder_match.ladder_id = $lad_id AND ${dbprefix}ladder_match.id = $m_id");
+    $db->select("{$dbprefix}ladder_data.*,{$dbprefix}ladder_match.rapport");
+    $db->from("{$dbprefix}ladder_data LEFT JOIN {$dbprefix}ladder_match on ({$dbprefix}ladder_data.id = {$dbprefix}ladder_match.ladder_id)");
+    $db->where("{$dbprefix}ladder_data.id = '$lad_id' AND {$dbprefix}ladder_match.ladder_id = '$lad_id' AND {$dbprefix}ladder_match.id = '$m_id'");
     $db->exec();
     //$lad_while= $db->fetch();
     $lad_mod = $db->fetch();
@@ -894,9 +915,9 @@ else if ($op == "do_mod_rep") {
         show_erreur_saisie($str);
     } else {
 
-        $db->update("${dbprefix}ladder_match");
+        $db->update("{$dbprefix}ladder_match");
         $db->set("rapport='$rapport'");
-        $db->where("id = $m_id AND ladder_id = $lad_id ");
+        $db->where("id = '$m_id' AND ladder_id = '$lad_id' ");
         $db->exec();
 
         /*** redirection ***/
@@ -913,16 +934,16 @@ else if ($op == "del_lad") {
     }
 
 
-    $db->delete("${dbprefix}ladder_data WHERE id = '$lad_id'");
+    $db->delete("{$dbprefix}ladder_data WHERE id = '$lad_id'");
     $db->exec();
 
-    $db->delete("${dbprefix}ladder WHERE ladder_id = '$lad_id'");
+    $db->delete("{$dbprefix}ladder WHERE ladder_id = '$lad_id'");
     $db->exec();
 
-    $db->delete("${dbprefix}ladder_match WHERE ladder_id = '$lad_id'");
+    $db->delete("{$dbprefix}ladder_match WHERE ladder_id = '$lad_id'");
     $db->exec();
 
-    $db->delete("${dbprefix}lad_comment WHERE ladder_id = '$lad_id'");
+    $db->delete("{$dbprefix}lad_comment WHERE ladder_id = '$lad_id'");
     $db->exec();
 
 
@@ -940,7 +961,7 @@ else if ($op == "del_m") {
     }
 
 
-    $db->delete("${dbprefix}ladder_match WHERE ladder_id = '$lad_id' AND m_id = '$m_id'");
+    $db->delete("{$dbprefix}ladder_match WHERE ladder_id = '$lad_id' AND m_id = '$m_id'");
     $db->exec();
 
 
@@ -964,7 +985,7 @@ else if ($op == "join_lad" && is_numeric($lad_id)) {
 
 
     $db->select("ladder_type,def_pts");
-    $db->from("${dbprefix}ladder_data WHERE id='$lad_id'");
+    $db->from("{$dbprefix}ladder_data WHERE id='$lad_id'");
     $db->exec();
     $lad_mod = $db->fetch();
 
@@ -979,8 +1000,8 @@ else if ($op == "join_lad" && is_numeric($lad_id)) {
             $define_pts = 0;
         }
 
-        $db->insert("${dbprefix}lad_part (ladder_id,name,pts,joueur_id)");
-        $db->values("'$lad_id','$s_j','$define_pts','$s_joueur'");
+        $db->insert("{$dbprefix}lad_part (ladder_id,name,pts,joueur_id)");
+        $db->values("'$lad_id','" . addslashes($s_j) . "','$define_pts','$s_joueur'");
         $db->exec();
 
         /*** redirection ***/
@@ -992,7 +1013,7 @@ else if ($op == "join_lad" && is_numeric($lad_id)) {
         } else {
 
             $db->select("nom");
-            $db->from("${dbprefix}equipes WHERE manager='$s_joueur'");
+            $db->from("{$dbprefix}equipes WHERE manager='$s_joueur'");
             $res = $db->exec();
 
             echo '<br>' . $strLAD_whosteam . '<br>
@@ -1015,13 +1036,13 @@ else if ($op == "join_lad" && is_numeric($lad_id)) {
         } else {
 
             $db->select("id");
-            $db->from("${dbprefix}equipes WHERE manager='$s_joueur' AND nom='$team'");
+            $db->from("{$dbprefix}equipes WHERE manager='$s_joueur' AND nom='$team'");
             $db->exec();
             $teamid = $db->fetch();
             $s_j = show_equipe($teamid->id, "", "", "", "left", "player_lad_name");
 
-            $db->insert("${dbprefix}lad_part (ladder_id,name,pts,joueur_id,team,teamid)");
-            $db->values("'$lad_id','$s_j','$define_pts','$s_joueur','$team','$teamid->id'");
+            $db->insert("{$dbprefix}lad_part (ladder_id,name,pts,joueur_id,team,teamid)");
+            $db->values("'$lad_id','" . addslashes($s_j) . "','$define_pts','$s_joueur','$team','$teamid->id'");
             $db->exec();
         }
         /*** redirection ***/
@@ -1037,12 +1058,12 @@ else if ($op == "join_lad" && is_numeric($lad_id)) {
 else if ($op == "left_lad" && is_numeric($lad_id)) {
 
 
-    $db->delete("${dbprefix}ladder_match");
-    $db->where("(j1 = $s_joueur or j2 = $s_joueur) AND ladder_id = $lad_id");
+    $db->delete("{$dbprefix}ladder_match");
+    $db->where("(j1 = '$s_joueur' or j2 = '$s_joueur') AND ladder_id = '$lad_id'");
     $db->exec();
 
-    $db->delete("${dbprefix}lad_part");
-    $db->where("joueur_id = $s_joueur and ladder_id = $lad_id");
+    $db->delete("{$dbprefix}lad_part");
+    $db->where("joueur_id = '$s_joueur' and ladder_id = '$lad_id'");
     $db->exec();
 
     js_goto("?page=ladder&op=$oldop&lad_id=$lad_id");
@@ -1130,13 +1151,13 @@ else if ($op == "duel") {
 									<td class="textfiche" rowspan="2">
 									<select name="maps[]" style="width:120" MULTIPLE SIZE="5" >';
     $db->select("maps");
-    $db->from("${dbprefix}ladder_data");
-    $db->where("${dbprefix}ladder_data.id = $lad_id");
+    $db->from("{$dbprefix}ladder_data");
+    $db->where("{$dbprefix}ladder_data.id = '$lad_id'");
     $db->exec();
     $lad_while = $db->fetch();
     $map_array = array();
     $map_array = preg_split('/,/', $lad_while->maps);
-    for ($i = 0; $i < sizeof($map_array); $i++) {
+    for ($i = 0; $i < sizeof((array)$map_array); $i++) {
         if ($map_array[$i] != 0 || $map_array[$i] != NULL) {
             echo '<option value="' . $map_array[$i] . '">' . $map_array[$i] . '</option>';
         } else {
@@ -1233,10 +1254,10 @@ else if ($op == "do_duel") {
     if ($erreur == 1) {
         show_erreur_saisie($str);
     } else {
-        $nb_manche_d = sizeof($maps);
-        for ($i = 0; $i < sizeof($maps); $i++) {
+        $nb_manche_d = sizeof((array)$maps);
+        for ($i = 0; $i < sizeof((array)$maps); $i++) {
 
-            if ($i < sizeof($maps) - 1) {
+            if ($i < sizeof((array)$maps) - 1) {
                 $map_s .= $maps[$i] . ',';
             } else {
                 $map_s .= $maps[$i];
@@ -1256,7 +1277,7 @@ else if ($op == "do_duel") {
         if (!$map_s) {
             $map_s = "/";
         }
-        $name = nom_joueur($s_joueur);
+        $name = addslashes((string)nom_joueur($s_joueur));
 
         $message = remove_XSS($message);
         $rapport = '
@@ -1269,7 +1290,7 @@ else if ($op == "do_duel") {
 			<hr>';
 
         $db->select("ladder_type");
-        $db->from("${dbprefix}ladder_data");
+        $db->from("{$dbprefix}ladder_data");
         $db->where("id = '$lad_id'");
         $db->exec();
         $lad_type = $db->fetch();
@@ -1279,8 +1300,8 @@ else if ($op == "do_duel") {
         if ($lad_type->ladder_type == '2') {
 
             $db->select("teamid");
-            $db->from("${dbprefix}lad_part");
-            $db->where("ladder_id = '$lad_id' and joueur_id = $s_joueur ");
+            $db->from("{$dbprefix}lad_part");
+            $db->where("ladder_id = '$lad_id' and joueur_id = '$s_joueur' ");
             $db->exec();
             $lad_t1 = $db->fetch();
 
@@ -1288,8 +1309,8 @@ else if ($op == "do_duel") {
 
             //ici on reçoit l'id team il faut l'id manager
             $db->select("joueur_id");
-            $db->from("${dbprefix}lad_part");
-            $db->where("ladder_id = '$lad_id' and teamid = $adv");
+            $db->from("{$dbprefix}lad_part");
+            $db->where("ladder_id = '$lad_id' and teamid = '$adv'");
             $db->exec();
             $lad_t2 = $db->fetch();
 
@@ -1301,13 +1322,13 @@ else if ($op == "do_duel") {
             $t2_id = '';
         }
 
-        $db->insert("${dbprefix}ladder_match (id,j1,j2,valide,date,date_up,server,ladder_id,maps,rapport,date_x,t1_id,t2_id,manche)");
+        $db->insert("{$dbprefix}ladder_match (id,j1,j2,valide,date,date_up,server,ladder_id,maps,rapport,date_x,t1_id,t2_id,manche)");
         $db->values("'','$s_joueur','$adv','D','$date_match','$date','$server','$lad_id','$map_s','$rapport','$date_x','$t1_id','$t2_id','$nb_manche_d'");
         $db->exec();
 
 
         $db->select("id");
-        $db->from("${dbprefix}ladder_match");
+        $db->from("{$dbprefix}ladder_match");
         $db->where("ladder_id = '$lad_id' AND j1 = '$s_joueur' AND j2 = '$adv' AND valide = 'D' AND date_up = '$date'");
         $db->exec();
         $lad_while = $db->fetch();
@@ -1315,13 +1336,13 @@ else if ($op == "do_duel") {
         $rapport_msg = $rapport . '<br/><br />' . $strLAD_msgMatch . '<br /><a href="?page=ladder&op=agree&lad_id=' . $lad_id . '&m_id=' . $lad_while->id . '">[URL]</a>';
         $rapport_mail = $rapport . '<br/><br />' . $strLAD_msgMatch . '<br /><a href="' . $config["urlsite"] . '?page=ladder&op=agree&lad_id=' . $lad_id . '&m_id=' . $lad_while->id . '"><i>' . $config["urlsite"] . '?page=ladder&op=agree&lad_id=' . $lad_id . '&m_id=' . $lad_while->id . '</i></a>';
 
-        $db->insert("${dbprefix}messages (emetteur,destinataire,titre,message,date)");
+        $db->insert("{$dbprefix}messages (emetteur,destinataire,titre,message,date)");
         $db->values("'$s_joueur','$adv','Ladder : $strLAD_incom','$rapport_msg','$date'");
         $db->exec();
 
 
         $db->select("mail");
-        $db->from("${dbprefix}ladder_data");
+        $db->from("{$dbprefix}ladder_data");
         $db->where("id = '$lad_id'");
         $db->exec();
         $lad_while = $db->fetch();
@@ -1331,14 +1352,14 @@ else if ($op == "do_duel") {
 
             if ($type_lad == '1') {
                 $db->select("email");
-                $db->from("${dbprefix}joueurs");
+                $db->from("{$dbprefix}joueurs");
                 $db->where("id = '$s_joueur'");
                 $db->exec();
                 $lad_j1 = $db->fetch();
                 $email1 = $lad_j1->email;
 
                 $db->select("email");
-                $db->from("${dbprefix}joueurs");
+                $db->from("{$dbprefix}joueurs");
                 $db->where("id = '$adv'");
                 $db->exec();
                 $lad_j2 = $db->fetch();
@@ -1346,14 +1367,14 @@ else if ($op == "do_duel") {
 
             } else {
                 $db->select("email");
-                $db->from("${dbprefix}equipes");
+                $db->from("{$dbprefix}equipes");
                 $db->where("manager = '$j1v'");
                 $db->exec();
                 $lad_j1 = $db->fetch();
                 $email1 = $lad_j1->email;
 
                 $db->select("email");
-                $db->from("${dbprefix}equipes");
+                $db->from("{$dbprefix}equipes");
                 $db->where("manager = '$j2v'");
                 $db->exec();
                 $lad_j2 = $db->fetch();
@@ -1398,7 +1419,7 @@ else if ($op == "do_duel") {
 //
 else if ($op == "agree") {
     $db->select("*");
-    $db->from("${dbprefix}ladder_match WHERE ladder_id='$lad_id' AND id='$m_id'");
+    $db->from("{$dbprefix}ladder_match WHERE ladder_id='$lad_id' AND id='$m_id'");
     $db->exec();
     $lad_while = $db->fetch();
 
@@ -1415,7 +1436,7 @@ else if ($op == "agree") {
         $str = $strLAD_youdontabletodothis;
 
         $db->select("id");
-        $db->from("${dbprefix}joueurs WHERE grade LIKE '%a%' or grade LIKE '%b%' ");
+        $db->from("{$dbprefix}joueurs WHERE grade LIKE '%a%' or grade LIKE '%b%' ");
         $db->exec();
         $res = $db->exec();
 
@@ -1423,7 +1444,7 @@ else if ($op == "agree") {
 
         while ($lad_while = $db->fetch($res)) {
 
-            $db->insert("${dbprefix}messages (emetteur,destinataire,titre,message,date)");
+            $db->insert("{$dbprefix}messages (emetteur,destinataire,titre,message,date)");
             $db->values("'-2','" . $lad_while->id . "','Ladder : $strLAD_admin_title','$rapport_admin','$date'");
             $db->exec();
 
@@ -1559,13 +1580,13 @@ else if ($op == "agree") {
 									<td class="textfiche" rowspan="2">
 									<select name="map_s[]" id="map_s[]" style="width:120" MULTIPLE SIZE="5" DISABLED>';
         $db->select("maps");
-        $db->from("${dbprefix}ladder_data");
-        $db->where("${dbprefix}ladder_data.id = $lad_id");
+        $db->from("{$dbprefix}ladder_data");
+        $db->where("{$dbprefix}ladder_data.id = '$lad_id'");
         $db->exec();
         $lad_while = $db->fetch();
         $map_array = array();
         $map_array = preg_split('/,/', $lad_while->maps);
-        for ($i = 0; $i < sizeof($map_array); $i++) {
+        for ($i = 0; $i < sizeof((array)$map_array); $i++) {
             //pregmatch de $maps pour trouver les map == si c le cas selected=true
             echo '<option value="' . $map_array[$i] . '">' . $map_array[$i] . '</option>';
         }
@@ -1647,8 +1668,8 @@ else if ($op == "del_match") {
     }
 
     if (is_numeric($m_id) and is_numeric($lad_id)) {
-        $db->delete("${dbprefix}ladder_match");
-        $db->where("id = $m_id");
+        $db->delete("{$dbprefix}ladder_match");
+        $db->where("id = '$m_id'");
         $db->exec();
     }
 
@@ -1659,12 +1680,11 @@ else if ($op == "del_match") {
 //
 else if ($op == "del_match_j") {
 
-    //	if ($grade['a']!='a'&&$grade['b']!='b'&&$grade['u']!='u') {js_goto('?page=login');}
-
     $m_id_w = $_POST['m_id'];
+    lad_verif_match($lad_id, $m_id_w);
     if (is_numeric($m_id_w) and is_numeric($lad_id)) {
-        $db->delete("${dbprefix}ladder_match");
-        $db->where("id = $m_id_w");
+        $db->delete("{$dbprefix}ladder_match");
+        $db->where("id = '$m_id_w'");
         $db->exec();
     }
 
@@ -1676,12 +1696,19 @@ else if ($op == "del_match_j") {
 //
 else if ($op == "do_agree_duel") {
 
+    $lad_m = lad_verif_match($lad_id, $m_id);
+    if ($ad != 'ad') {
+        // Seul le joueur défié répond, et seulement tant que le défi est ouvert.
+        if ($lad_m->j2 != $s_joueur || $lad_m->valide != 'D') js_goto("?page=ladder&op=match_lad&lad_id=$lad_id");
+    }
+    $adv = $lad_m->j1;
+
     $str = '';
     $erreur = 0;
 
-    for ($i = 0; $i < sizeof($map_s); $i++) {
+    for ($i = 0; $i < sizeof((array)$map_s); $i++) {
 
-        if ($i < sizeof($map_s) - 1) {
+        if ($i < sizeof((array)$map_s) - 1) {
             $maps .= $map_s[$i] . ',';
         } else {
             $maps .= $map_s[$i];
@@ -1693,18 +1720,18 @@ else if ($op == "do_agree_duel") {
         $name = 'Admin';
 
         $db->select("*");
-        $db->from("${dbprefix}ladder_match WHERE ladder_id='$lad_id' AND id='$m_id'");
+        $db->from("{$dbprefix}ladder_match WHERE ladder_id='$lad_id' AND id='$m_id'");
         $db->exec();
         $lad_while = $db->fetch();
 
         $sender = $lad_while->j2;
     } else {
-        $name = nom_joueur($s_joueur);
+        $name = addslashes((string)nom_joueur($s_joueur));
         $sender = $s_joueur;
     }
 
     $db->select("ladder_type");
-    $db->from("${dbprefix}ladder_data");
+    $db->from("{$dbprefix}ladder_data");
     $db->where("id = '$lad_id'");
     $db->exec();
     $lad_while = $db->fetch();
@@ -1734,16 +1761,16 @@ else if ($op == "do_agree_duel") {
         }
 
 
-        $db->delete("${dbprefix}ladder_match");
-        $db->where("id = $m_id");
+        $db->delete("{$dbprefix}ladder_match");
+        $db->where("id = '$m_id'");
         $db->exec();
 
-        $db->insert("${dbprefix}messages (emetteur,destinataire,titre,message,date)");
+        $db->insert("{$dbprefix}messages (emetteur,destinataire,titre,message,date)");
         $db->values("'$sender','$adv','Ladder : $strLAD_incom4','$rapport_end','$date'");
         $db->exec();
 
         $db->select("mail");
-        $db->from("${dbprefix}ladder_data");
+        $db->from("{$dbprefix}ladder_data");
         $db->where("id = '$lad_id'");
         $db->exec();
         $lad_while = $db->fetch();
@@ -1754,14 +1781,14 @@ else if ($op == "do_agree_duel") {
 
             if ($type_lad == '1') {
                 $db->select("email");
-                $db->from("${dbprefix}joueurs");
+                $db->from("{$dbprefix}joueurs");
                 $db->where("id = '$sender'");
                 $db->exec();
                 $lad_j1 = $db->fetch();
                 $email1 = $lad_j1->email;
 
                 $db->select("email");
-                $db->from("${dbprefix}joueurs");
+                $db->from("{$dbprefix}joueurs");
                 $db->where("id = '$adv'");
                 $db->exec();
                 $lad_j2 = $db->fetch();
@@ -1769,14 +1796,14 @@ else if ($op == "do_agree_duel") {
 
             } else {
                 $db->select("email");
-                $db->from("${dbprefix}equipes");
+                $db->from("{$dbprefix}equipes");
                 $db->where("manager = '$j1v'");
                 $db->exec();
                 $lad_j1 = $db->fetch();
                 $email1 = $lad_j1->email;
 
                 $db->select("email");
-                $db->from("${dbprefix}equipes");
+                $db->from("{$dbprefix}equipes");
                 $db->where("manager = '$j2v'");
                 $db->exec();
                 $lad_j2 = $db->fetch();
@@ -1874,18 +1901,18 @@ else if ($op == "do_agree_duel") {
                 $rapport_end .= $name . ':<br />' . $message . '<hr>';
             }
 
-            $db->update("${dbprefix}ladder_match");
+            $db->update("{$dbprefix}ladder_match");
             $db->set("rapport='$rapport',valide='D',j1='$s_joueur',j2='$adv',date='$date_match',date_up='$date',server='$server',maps='$maps',rapport='$rapport_end',date_x='$date_x'");
-            $db->where("id = $m_id AND ladder_id = $lad_id ");
+            $db->where("id = '$m_id' AND ladder_id = '$lad_id' ");
             $db->exec();
 
-            $db->insert("${dbprefix}messages (emetteur,destinataire,titre,message,date)");
+            $db->insert("{$dbprefix}messages (emetteur,destinataire,titre,message,date)");
             $db->values("'$sender','$adv','Ladder : $strLAD_incom3','$rapport','$date'");
             $db->exec();
 
             //mail
             $db->select("mail");
-            $db->from("${dbprefix}ladder_data");
+            $db->from("{$dbprefix}ladder_data");
             $db->where("id = '$lad_id'");
             $db->exec();
             $lad_while = $db->fetch();
@@ -1895,14 +1922,14 @@ else if ($op == "do_agree_duel") {
 
                 if ($type_lad == '1') {
                     $db->select("email");
-                    $db->from("${dbprefix}joueurs");
+                    $db->from("{$dbprefix}joueurs");
                     $db->where("id = '$sender'");
                     $db->exec();
                     $lad_j1 = $db->fetch();
                     $email1 = $lad_j1->email;
 
                     $db->select("email");
-                    $db->from("${dbprefix}joueurs");
+                    $db->from("{$dbprefix}joueurs");
                     $db->where("id = '$adv'");
                     $db->exec();
                     $lad_j2 = $db->fetch();
@@ -1910,14 +1937,14 @@ else if ($op == "do_agree_duel") {
 
                 } else {
                     $db->select("email");
-                    $db->from("${dbprefix}equipes");
+                    $db->from("{$dbprefix}equipes");
                     $db->where("manager = '$j1v'");
                     $db->exec();
                     $lad_j1 = $db->fetch();
                     $email1 = $lad_j1->email;
 
                     $db->select("email");
-                    $db->from("${dbprefix}equipes");
+                    $db->from("{$dbprefix}equipes");
                     $db->where("manager = '$j2v'");
                     $db->exec();
                     $lad_j2 = $db->fetch();
@@ -1963,17 +1990,17 @@ else if ($op == "do_agree_duel") {
                 $rapport_end .= $name . ':<br />' . $message . '<hr>';
             }
             $date_up = time();
-            $db->update("${dbprefix}ladder_match");
+            $db->update("{$dbprefix}ladder_match");
             $db->set("rapport='$rapport_end',valide='B',date_up='$date_up'");
-            $db->where("id = $m_id AND ladder_id = $lad_id ");
+            $db->where("id = '$m_id' AND ladder_id = '$lad_id' ");
             $db->exec();
 
-            $db->insert("${dbprefix}messages (emetteur,destinataire,titre,message,date)");
+            $db->insert("{$dbprefix}messages (emetteur,destinataire,titre,message,date)");
             $db->values("'$sender','$adv','Ladder : $strLAD_incom2 ','$rapport_end','$date'");
             $db->exec();
 
             $db->select("mail");
-            $db->from("${dbprefix}ladder_data");
+            $db->from("{$dbprefix}ladder_data");
             $db->where("id = '$lad_id'");
             $db->exec();
             $lad_while = $db->fetch();
@@ -1983,14 +2010,14 @@ else if ($op == "do_agree_duel") {
 
                 if ($type_lad == '1') {
                     $db->select("email");
-                    $db->from("${dbprefix}joueurs");
+                    $db->from("{$dbprefix}joueurs");
                     $db->where("id = '$sender'");
                     $db->exec();
                     $lad_j1 = $db->fetch();
                     $email1 = $lad_j1->email;
 
                     $db->select("email");
-                    $db->from("${dbprefix}joueurs");
+                    $db->from("{$dbprefix}joueurs");
                     $db->where("id = '$adv'");
                     $db->exec();
                     $lad_j2 = $db->fetch();
@@ -1998,14 +2025,14 @@ else if ($op == "do_agree_duel") {
 
                 } else {
                     $db->select("email");
-                    $db->from("${dbprefix}equipes");
+                    $db->from("{$dbprefix}equipes");
                     $db->where("manager = '$j1v'");
                     $db->exec();
                     $lad_j1 = $db->fetch();
                     $email1 = $lad_j1->email;
 
                     $db->select("email");
-                    $db->from("${dbprefix}equipes");
+                    $db->from("{$dbprefix}equipes");
                     $db->where("manager = '$j2v'");
                     $db->exec();
                     $lad_j2 = $db->fetch();
@@ -2053,14 +2080,14 @@ else if ($op == "do_agree_duel") {
 //
 else if ($op == "maps" && is_numeric($lad_id)) {
 
-    if ($grade['a'] != 'a' || $grade['b'] != 'b' || $grade['u'] != 'u') {
+    if ($grade['a'] != 'a' && $grade['b'] != 'b' && $grade['u'] != 'u') {
         js_goto('?page=login');
     }
     echo '<br>' . $strAdminMaps . '<br>' . $strLADAdminMaps;
 
-    $db->select("${dbprefix}jeux.id");
-    $db->from("${dbprefix}jeux LEFT JOIN ${dbprefix}ladder_data on (${dbprefix}ladder_data.jeux = ${dbprefix}jeux.icone)");
-    $db->where("${dbprefix}ladder_data.id = $lad_id");
+    $db->select("{$dbprefix}jeux.id");
+    $db->from("{$dbprefix}jeux LEFT JOIN {$dbprefix}ladder_data on ({$dbprefix}ladder_data.jeux = {$dbprefix}jeux.icone)");
+    $db->where("{$dbprefix}ladder_data.id = '$lad_id'");
     $db->exec();
     $lad_while = $db->fetch();
 
@@ -2070,17 +2097,17 @@ else if ($op == "maps" && is_numeric($lad_id)) {
 									<br><select name="maps[]" style="width:150" multiple="multiple" SIZE="10">';
 
     $db->select("nom");
-    $db->from("${dbprefix}maps");
+    $db->from("{$dbprefix}maps");
 
     if ($lad_while->id == '') {
-        $db->where("jeux = $lad_while->id");
+        $db->where("jeux = '$lad_while->id'");
     }
 
     $res = $db->exec();
 
     $db->select("maps");
-    $db->from("${dbprefix}ladder_data");
-    $db->where("${dbprefix}ladder_data.id = $lad_id");
+    $db->from("{$dbprefix}ladder_data");
+    $db->where("{$dbprefix}ladder_data.id = '$lad_id'");
     $db->exec();
     $lad_map = $db->fetch();
     $map_array = array();
@@ -2107,7 +2134,7 @@ else if ($op == "maps" && is_numeric($lad_id)) {
 								  <input type="submit" value="' . $strValider . '" />
 								  </form>
 								  <br>';
-    for ($i = 0; $i < sizeof($map_array); $i++) {
+    for ($i = 0; $i < sizeof((array)$map_array); $i++) {
         if ($map_array[$i] != 0 || $map_array[$i] != NULL) {
             echo $map_array[$i] . '<br>';
         }
@@ -2121,14 +2148,14 @@ else if ($op == "maps" && is_numeric($lad_id)) {
 //
 else if ($op == "do_maps" && is_numeric($lad_id)) {
 
-    if ($grade['a'] != 'a' || $grade['b'] != 'b' || $grade['u'] != 'u') {
+    if ($grade['a'] != 'a' && $grade['b'] != 'b' && $grade['u'] != 'u') {
         js_goto('?page=login');
     }
 
 
-    for ($i = 0; $i < sizeof($maps); $i++) {
+    for ($i = 0; $i < sizeof((array)$maps); $i++) {
 
-        if ($i < sizeof($maps) - 1) {
+        if ($i < sizeof((array)$maps) - 1) {
             $map_s .= $maps[$i] . ',';
         } else {
             $map_s .= $maps[$i];
@@ -2136,9 +2163,9 @@ else if ($op == "do_maps" && is_numeric($lad_id)) {
 
     }
 
-    $db->update("${dbprefix}ladder_data");
+    $db->update("{$dbprefix}ladder_data");
     $db->set("maps='$map_s'");
-    $db->where("id = $lad_id ");
+    $db->where("id = '$lad_id' ");
     $db->exec();
 
 
@@ -2154,8 +2181,8 @@ else if ($op == "check_lad" && is_numeric($lad_id)) {
     //test d'appartenance
     if ($s_joueur) {
         $db->select("ladder_id,joueur_id");
-        $db->from("${dbprefix}lad_part");
-        $db->where("ladder_id = $lad_id AND joueur_id = $s_joueur");
+        $db->from("{$dbprefix}lad_part");
+        $db->where("ladder_id = '$lad_id' AND joueur_id = '$s_joueur'");
         $res = $db->exec();
         if ($db->num_rows($res) != 0) {
             $lad_ap = "oui";
@@ -2169,7 +2196,7 @@ else if ($op == "check_lad" && is_numeric($lad_id)) {
 
     //faire un JOIN avec player et match
     $db->select("*");
-    $db->from("${dbprefix}ladder_data WHERE id='$lad_id'");
+    $db->from("{$dbprefix}ladder_data WHERE id='$lad_id'");
     $db->exec();
     $lad_while = $db->fetch();
     if ($lad_while->close) {
@@ -2269,8 +2296,8 @@ else if ($op == "check_lad" && is_numeric($lad_id)) {
 
     $lad_while = $db->fetch();
     $db->select("*");
-    $db->from("${dbprefix}lad_part");
-    $db->where("ladder_id= $lad_id ");
+    $db->from("{$dbprefix}lad_part");
+    $db->where("ladder_id= '$lad_id' ");
     $db->order_by("pts DESC LIMIT 0,3");
     $res = $db->exec();
 
@@ -2331,8 +2358,8 @@ else if ($op == "check_lad" && is_numeric($lad_id)) {
         if ($lad_type == '1') {
             $lad_joueurs = "";
             $db->select("*");
-            $db->from("${dbprefix}joueurs");
-            $db->where("id= $lad_while->joueur_id ");
+            $db->from("{$dbprefix}joueurs");
+            $db->where("id= '$lad_while->joueur_id' ");
             $res_joueurs = $db->exec();
             $lad_joueurs = $db->fetch($res_joueurs);
             echo '
@@ -2341,8 +2368,8 @@ else if ($op == "check_lad" && is_numeric($lad_id)) {
         } else {
             $lad_team = "";
             $db->select("*");
-            $db->from("${dbprefix}equipes");
-            $db->where("id= $lad_while->teamid ");
+            $db->from("{$dbprefix}equipes");
+            $db->where("id= '$lad_while->teamid' ");
             $res_team = $db_team->exec();
             $lad_team = $db->fetch($res_team);
             echo '
@@ -2427,8 +2454,8 @@ else if ($op == "check_lad" && is_numeric($lad_id)) {
 
     $lad_while = $db->fetch();
     $db->select("*");
-    $db->from("${dbprefix}ladder_match");
-    $db->where("ladder_id= $lad_id");
+    $db->from("{$dbprefix}ladder_match");
+    $db->where("ladder_id= '$lad_id'");
     $db->where("valide= 'B'");
     $db->order_by("date_x LIMIT 0,10");
     $res = $db->exec();
@@ -2527,8 +2554,8 @@ else if ($op == "check_lad" && is_numeric($lad_id)) {
 
     $lad_while = $db->fetch();
     $db->select("*");
-    $db->from("${dbprefix}ladder_match");
-    $db->where("ladder_id= $lad_id");
+    $db->from("{$dbprefix}ladder_match");
+    $db->where("ladder_id= '$lad_id'");
     $db->where("valide= 'V'");
     $db->order_by("date_x LIMIT 0,10");
     $res = $db->exec();
@@ -2675,7 +2702,7 @@ else if ($op == "see_mylad" && is_numeric($lad_id)) {
 
 
     $db->select("*");
-    $db->from("${dbprefix}ladder_data WHERE id='$lad_id'");
+    $db->from("{$dbprefix}ladder_data WHERE id='$lad_id'");
     $db->exec();
     $lad_while = $db->fetch();
     if ($lad_while->close) {
@@ -2752,9 +2779,9 @@ else if ($op == "see_mylad" && is_numeric($lad_id)) {
 
     $lad_while = $db->fetch();
     $db->select("*");
-    $db->from("${dbprefix}ladder_match");
-    $db->where("ladder_id= $lad_id");
-    $db->where("(j1= $s_joueur or j2= $s_joueur)and valide= 'D'");
+    $db->from("{$dbprefix}ladder_match");
+    $db->where("ladder_id= '$lad_id'");
+    $db->where("(j1= '$s_joueur' or j2= '$s_joueur')and valide= 'D'");
     $db->order_by("date_x DESC");
     $res = $db->exec();
 
@@ -2860,9 +2887,9 @@ else if ($op == "see_mylad" && is_numeric($lad_id)) {
 
     $lad_while = $db->fetch();
     $db->select("*");
-    $db->from("${dbprefix}ladder_match");
-    $db->where("ladder_id= $lad_id");
-    $db->where("(j1= $s_joueur or j2= $s_joueur) and (valide= 'X' or valide = 'A')");
+    $db->from("{$dbprefix}ladder_match");
+    $db->where("ladder_id= '$lad_id'");
+    $db->where("(j1= '$s_joueur' or j2= '$s_joueur') and (valide= 'X' or valide = 'A')");
     $db->order_by("date_x DESC");
     $res = $db->exec();
 
@@ -2965,9 +2992,9 @@ else if ($op == "see_mylad" && is_numeric($lad_id)) {
 
     $lad_while = $db->fetch();
     $db->select("*");
-    $db->from("${dbprefix}ladder_match");
-    $db->where("ladder_id= $lad_id");
-    $db->where("(j1= $s_joueur or j2= $s_joueur) and valide= 'B'");
+    $db->from("{$dbprefix}ladder_match");
+    $db->where("ladder_id= '$lad_id'");
+    $db->where("(j1= '$s_joueur' or j2= '$s_joueur') and valide= 'B'");
     $db->order_by("date_x DESC");
     $res = $db->exec();
 
@@ -3069,9 +3096,9 @@ else if ($op == "see_mylad" && is_numeric($lad_id)) {
 
     $lad_while = $db->fetch();
     $db->select("*");
-    $db->from("${dbprefix}ladder_match");
-    $db->where("ladder_id= $lad_id");
-    $db->where("(j1= $s_joueur or j2= $s_joueur) and valide= 'V' ");
+    $db->from("{$dbprefix}ladder_match");
+    $db->where("ladder_id= '$lad_id'");
+    $db->where("(j1= '$s_joueur' or j2= '$s_joueur') and valide= 'V' ");
     $db->order_by("date_x DESC");
     $res = $db->exec();
 
@@ -3197,8 +3224,8 @@ else if ($op == "match_lad" && is_numeric($lad_id)) {
     //test d'appartenance
     if ($s_joueur) {
         $db->select("ladder_id,joueur_id");
-        $db->from("${dbprefix}lad_part");
-        $db->where("ladder_id = $lad_id AND joueur_id = $s_joueur");
+        $db->from("{$dbprefix}lad_part");
+        $db->where("ladder_id = '$lad_id' AND joueur_id = '$s_joueur'");
         $res = $db->exec();
         if ($db->num_rows($res) != 0) {
             $lad_ap = "oui";
@@ -3209,7 +3236,7 @@ else if ($op == "match_lad" && is_numeric($lad_id)) {
         $lad_ap = "no";
     }
     $db->select("*");
-    $db->from("${dbprefix}ladder_data");
+    $db->from("{$dbprefix}ladder_data");
     $db->where("id='$lad_id'");
     $res = $db->exec();
 
@@ -3276,8 +3303,8 @@ else if ($op == "match_lad" && is_numeric($lad_id)) {
     }//while
     $lad_while = $db->fetch();
     $db->select("*");
-    $db->from("${dbprefix}ladder_match");
-    $db->where("ladder_id= $lad_id ");
+    $db->from("{$dbprefix}ladder_match");
+    $db->where("ladder_id= '$lad_id' ");
     $db->order_by("date_x DESC");
     $res = $db->exec();
 
@@ -3420,8 +3447,8 @@ else if ($op == "player_lad" && is_numeric($lad_id)) {
     //test d'appartenance
     if ($s_joueur) {
         $db->select("ladder_id,joueur_id");
-        $db->from("${dbprefix}lad_part");
-        $db->where("ladder_id = $lad_id AND joueur_id = $s_joueur");
+        $db->from("{$dbprefix}lad_part");
+        $db->where("ladder_id = '$lad_id' AND joueur_id = '$s_joueur'");
         $res = $db->exec();
         if ($db->num_rows($res) != 0) {
             $lad_ap = "oui";
@@ -3439,7 +3466,7 @@ else if ($op == "player_lad" && is_numeric($lad_id)) {
     //$db->exec();
     //$lad_while= $db->fetch();
     $db->select("*");
-    $db->from("${dbprefix}ladder_data");
+    $db->from("{$dbprefix}ladder_data");
     $db->where("id='$lad_id'");
     $res = $db->exec();
 
@@ -3538,8 +3565,8 @@ else if ($op == "player_lad" && is_numeric($lad_id)) {
     }//while
     $lad_while = $db->fetch();
     $db->select("*");
-    $db->from("${dbprefix}lad_part");
-    $db->where("ladder_id= $lad_id ");
+    $db->from("{$dbprefix}lad_part");
+    $db->where("ladder_id= '$lad_id' ");
     $db->order_by("pts DESC");
     $res = $db->exec();
 
@@ -3564,42 +3591,42 @@ else if ($op == "player_lad" && is_numeric($lad_id)) {
 
                 $lvl = '2';
 
-                $db->update("${dbprefix}ladder_data");
+                $db->update("{$dbprefix}ladder_data");
                 $db->set("new_data='0'");
-                $db->where("id = $lad_id");
+                $db->where("id = '$lad_id'");
                 $db->exec();
 
-                $db->update("${dbprefix}lad_part");
+                $db->update("{$dbprefix}lad_part");
                 $db->set("lvl='$lvl'");
-                $db->where("ladder_id = $lad_id AND joueur_id = $lad_while->joueur_id");
+                $db->where("ladder_id = '$lad_id' AND joueur_id = '$lad_while->joueur_id'");
                 $db->exec();
 
             } else if ($lad_while->rank < $i AND $new_data == '1') {
 
                 $lvl = '1';
 
-                $db->update("${dbprefix}ladder_data");
+                $db->update("{$dbprefix}ladder_data");
                 $db->set("new_data='0'");
-                $db->where("id = $lad_id");
+                $db->where("id = '$lad_id'");
                 $db->exec();
 
-                $db->update("${dbprefix}lad_part");
+                $db->update("{$dbprefix}lad_part");
                 $db->set("lvl='$lvl'");
-                $db->where("ladder_id = $lad_id AND joueur_id = $lad_while->joueur_id");
+                $db->where("ladder_id = '$lad_id' AND joueur_id = '$lad_while->joueur_id'");
                 $db->exec();
 
             } else if ($new_data == '1') {
 
                 $lvl = '0';
 
-                $db->update("${dbprefix}ladder_data");
+                $db->update("{$dbprefix}ladder_data");
                 $db->set("new_data='0'");
-                $db->where("id = $lad_id");
+                $db->where("id = '$lad_id'");
                 $db->exec();
 
-                $db->update("${dbprefix}lad_part");
+                $db->update("{$dbprefix}lad_part");
                 $db->set("lvl='$lvl'");
-                $db->where("ladder_id = $lad_id AND joueur_id = $lad_while->joueur_id");
+                $db->where("ladder_id = '$lad_id' AND joueur_id = '$lad_while->joueur_id'");
                 $db->exec();
 
             } else {
@@ -3609,9 +3636,9 @@ else if ($op == "player_lad" && is_numeric($lad_id)) {
             $rank = $i;
 
 
-            $db->update("${dbprefix}lad_part");
+            $db->update("{$dbprefix}lad_part");
             $db->set("rank='$i',lvl='$lvl'");
-            $db->where("ladder_id = $lad_id AND joueur_id = $lad_while->joueur_id");
+            $db->where("ladder_id = '$lad_id' AND joueur_id = '$lad_while->joueur_id'");
             $db->exec();
 
 
@@ -3652,8 +3679,8 @@ else if ($op == "player_lad" && is_numeric($lad_id)) {
         if ($lad_type == '1') {
             $lad_joueurs = "";
             $db->select("*");
-            $db->from("${dbprefix}joueurs");
-            $db->where("id= $lad_while->joueur_id ");
+            $db->from("{$dbprefix}joueurs");
+            $db->where("id= '$lad_while->joueur_id' ");
             $res_joueurs = $db->exec();
             $lad_joueurs = $db->fetch($res_joueurs);
             echo '
@@ -3662,8 +3689,8 @@ else if ($op == "player_lad" && is_numeric($lad_id)) {
         } else {
             $lad_team = "";
             $db->select("*");
-            $db->from("${dbprefix}equipes");
-            $db->where("id= $lad_while->teamid ");
+            $db->from("{$dbprefix}equipes");
+            $db->where("id= '$lad_while->teamid' ");
             $res_team = $db->exec();
             $lad_team = $db->fetch($res_team);
             echo '
@@ -3804,8 +3831,8 @@ else if ($op == "rules_lad" && is_numeric($lad_id)) {
     //test d'appartenance
     if ($s_joueur) {
         $db->select("ladder_id,joueur_id");
-        $db->from("${dbprefix}lad_part");
-        $db->where("ladder_id = $lad_id AND joueur_id = $s_joueur");
+        $db->from("{$dbprefix}lad_part");
+        $db->where("ladder_id = '$lad_id' AND joueur_id = '$s_joueur'");
         $res = $db->exec();
         if ($db->num_rows($res) != 0) {
             $lad_ap = "oui";
@@ -3817,8 +3844,8 @@ else if ($op == "rules_lad" && is_numeric($lad_id)) {
     }
     //left join lad_part et ladder_data
     $db->select("*");
-    $db->from("${dbprefix}ladder_data");
-    $db->where("id = $lad_id");
+    $db->from("{$dbprefix}ladder_data");
+    $db->where("id = '$lad_id'");
     $db->exec();
     $lad_while = $db->fetch();
     //$db->select("*");
@@ -3967,9 +3994,9 @@ else if ($op == "report_lad" && is_numeric($lad_id) && is_numeric($m_id)) {
     $lad_test = "0";
 
     //left join lad_part et ladder_data
-    $db->select("${dbprefix}ladder_data.*,${dbprefix}ladder_match.rapport");
-    $db->from("${dbprefix}ladder_data LEFT JOIN ${dbprefix}ladder_match on (${dbprefix}ladder_data.id = ${dbprefix}ladder_match.ladder_id)");
-    $db->where("${dbprefix}ladder_data.id = $lad_id AND ${dbprefix}ladder_match.ladder_id = $lad_id AND ${dbprefix}ladder_match.id = $m_id");
+    $db->select("{$dbprefix}ladder_data.*,{$dbprefix}ladder_match.rapport");
+    $db->from("{$dbprefix}ladder_data LEFT JOIN {$dbprefix}ladder_match on ({$dbprefix}ladder_data.id = {$dbprefix}ladder_match.ladder_id)");
+    $db->where("{$dbprefix}ladder_data.id = '$lad_id' AND {$dbprefix}ladder_match.ladder_id = '$lad_id' AND {$dbprefix}ladder_match.id = '$m_id'");
     $db->exec();
     $lad_while = $db->fetch();
 
@@ -4107,9 +4134,9 @@ else if ($op == "report_lad" && is_numeric($lad_id) && is_numeric($m_id)) {
 else if ($op == "match_report" && is_numeric($lad_id) && is_numeric($m_id)) {
 
 
-    $db->select("${dbprefix}ladder_match.t1_id,${dbprefix}ladder_match.t2_id,${dbprefix}ladder_match.fpj2,${dbprefix}ladder_match.save_j1,${dbprefix}ladder_match.fpj1,${dbprefix}ladder_match.rapport,${dbprefix}ladder_data.ladder_name,${dbprefix}ladder_data.ladder_type,${dbprefix}ladder_data.jeux,${dbprefix}ladder_match.manche,${dbprefix}ladder_match.j1,${dbprefix}ladder_match.j2,${dbprefix}ladder_match.valide,${dbprefix}ladder_match.date,${dbprefix}ladder_match.maps,${dbprefix}ladder_match.server,${dbprefix}ladder_match.s1,${dbprefix}ladder_match.s2,${dbprefix}ladder_data.f_frag_loose,${dbprefix}ladder_data.f_frag_win,${dbprefix}ladder_data.f_round_loose,${dbprefix}ladder_data.f_round_win,${dbprefix}ladder_data.f_manche_loose,${dbprefix}ladder_data.f_manche_win,${dbprefix}ladder_data.s_frag,${dbprefix}ladder_data.s_round,${dbprefix}ladder_data.s_manche,${dbprefix}ladder_data.f_manche_null");
-    $db->from("${dbprefix}ladder_data LEFT JOIN ${dbprefix}ladder_match on (${dbprefix}ladder_data.id = ${dbprefix}ladder_match.ladder_id)");
-    $db->where("${dbprefix}ladder_data.id = $lad_id AND ${dbprefix}ladder_match.ladder_id = $lad_id AND ${dbprefix}ladder_match.id = $m_id");
+    $db->select("{$dbprefix}ladder_match.t1_id,{$dbprefix}ladder_match.t2_id,{$dbprefix}ladder_match.fpj2,{$dbprefix}ladder_match.save_j1,{$dbprefix}ladder_match.fpj1,{$dbprefix}ladder_match.rapport,{$dbprefix}ladder_data.ladder_name,{$dbprefix}ladder_data.ladder_type,{$dbprefix}ladder_data.jeux,{$dbprefix}ladder_match.manche,{$dbprefix}ladder_match.j1,{$dbprefix}ladder_match.j2,{$dbprefix}ladder_match.valide,{$dbprefix}ladder_match.date,{$dbprefix}ladder_match.maps,{$dbprefix}ladder_match.server,{$dbprefix}ladder_match.s1,{$dbprefix}ladder_match.s2,{$dbprefix}ladder_data.f_frag_loose,{$dbprefix}ladder_data.f_frag_win,{$dbprefix}ladder_data.f_round_loose,{$dbprefix}ladder_data.f_round_win,{$dbprefix}ladder_data.f_manche_loose,{$dbprefix}ladder_data.f_manche_win,{$dbprefix}ladder_data.s_frag,{$dbprefix}ladder_data.s_round,{$dbprefix}ladder_data.s_manche,{$dbprefix}ladder_data.f_manche_null");
+    $db->from("{$dbprefix}ladder_data LEFT JOIN {$dbprefix}ladder_match on ({$dbprefix}ladder_data.id = {$dbprefix}ladder_match.ladder_id)");
+    $db->where("{$dbprefix}ladder_data.id = '$lad_id' AND {$dbprefix}ladder_match.ladder_id = '$lad_id' AND {$dbprefix}ladder_match.id = '$m_id'");
     $db->exec();
     $lad_while = $db->fetch();
 
@@ -4142,7 +4169,7 @@ else if ($op == "match_report" && is_numeric($lad_id) && is_numeric($m_id)) {
         $save_j1_split = array();
         $save_j1_split = preg_split('/!/', $lad_while->save_j1);
 
-        for ($i = 0; $i < count($save_j1_split); $i++) {
+        for ($i = 0; $i < count((array)$save_j1_split); $i++) {
 
             $save_j1_split[$i] = preg_split('/,/', $save_j1_split[$i]);
 
@@ -4178,8 +4205,8 @@ else if ($op == "match_report" && is_numeric($lad_id) && is_numeric($m_id)) {
 
     if ($map_array[0] == "/") {
         $db->select("maps");
-        $db->from("${dbprefix}ladder_data");
-        $db->where("id = $lad_id");
+        $db->from("{$dbprefix}ladder_data");
+        $db->where("id = '$lad_id'");
         $db->exec();
         $lad_while_m = $db->fetch();
 
@@ -4279,26 +4306,26 @@ else if ($op == "match_report" && is_numeric($lad_id) && is_numeric($m_id)) {
 
         if ($lad_type == '1') {
             $db->select("avatar");
-            $db->from("${dbprefix}joueurs");
-            $db->where("id=" . $lad_while->j1 . "");
+            $db->from("{$dbprefix}joueurs");
+            $db->where("id = '$lad_while->j1'");
             $db->exec();
             $avatar_j1 = $db->fetch();
 
             $db->select("avatar");
-            $db->from("${dbprefix}joueurs");
-            $db->where("id=" . $lad_while->j2 . "");
+            $db->from("{$dbprefix}joueurs");
+            $db->where("id = '$lad_while->j2'");
             $db->exec();
             $avatar_j2 = $db->fetch();
         } else {
             $db->select("avatar");
-            $db->from("${dbprefix}equipes");
-            $db->where("id=" . $lad_while->t1_id . "");
+            $db->from("{$dbprefix}equipes");
+            $db->where("id = '$lad_while->t1_id'");
             $db->exec();
             $avatar_j1 = $db->fetch();
 
             $db->select("avatar");
-            $db->from("${dbprefix}equipe");
-            $db->where("id=" . $lad_while->t2_id . "");
+            $db->from("{$dbprefix}equipe");
+            $db->where("id = '$lad_while->t2_id'");
             $db->exec();
             $avatar_j2 = $db->fetch();
         }
@@ -4422,12 +4449,12 @@ else if ($op == "match_report" && is_numeric($lad_id) && is_numeric($m_id)) {
 						
 								<td class="ladder_header_rule" colspan="7" align="right"> ' . $strMaps . ' : ';
 
-                if (sizeof($map_array) >> 1) {
+                if (sizeof((array)$map_array) >> 1) {
 
                     echo '<select name="mapss" onchange="javascript:document.formulaire.maps' . $i . '.value=this.value">';
 
                     $map_test = 1;
-                    for ($j = 0; $j < sizeof($map_array); $j++) {
+                    for ($j = 0; $j < sizeof((array)$map_array); $j++) {
                         //pregmatch de $maps pour trouver les map == si c le cas selected=true
                         echo '<option value="' . $map_array[$j] . '">' . $map_array[$j] . '</option>';
                         $map_test++;
@@ -4808,18 +4835,41 @@ else if ($op == "match_report" && is_numeric($lad_id) && is_numeric($m_id)) {
 // Traitement des données des résultat du rapport de fin de match, l'usine à gaz quoi Oo
 //
 else if ($op == "do_match_report" && is_numeric($lad_id) && is_numeric($m_id)) {
-//if (!empty($ad) AND ($garde['a']!='a' && $garde['b']!='b' && $garde['u']!='u')){js_goto('?page=INDEX');}
+
+    $lad_m = lad_verif_match($lad_id, $m_id);
+    if ($ad != 'ad') {
+        // B : aucun score saisi. A : saisi par j1, j2 répond. X : saisi par j2, j1 répond.
+        $lad_tour = ($lad_m->valide == 'B' && empty($agree))
+            || ($lad_m->valide == 'A' && $lad_m->j2 == $s_joueur)
+            || ($lad_m->valide == 'X' && $lad_m->j1 == $s_joueur);
+        if (!$lad_tour) js_goto("?page=ladder&op=match_lad&lad_id=$lad_id");
+    }
+
+    // Joueurs, barème et score déjà saisi : lus en base, pas dans les champs cachés du formulaire.
+    $j1 = $lad_m->j1;
+    $j2 = $lad_m->j2;
+    $save = $lad_m->save_j1;
+    $fpj1 = $lad_m->fpj1;
+    $fpj2 = $lad_m->fpj2;
+    $db->select("*");
+    $db->from("{$dbprefix}ladder_data");
+    $db->where("id = '$lad_id'");
+    $lad_bareme = $db->fetch($db->exec());
+    foreach (array('f_frag_win', 'f_frag_loose', 'f_round_win', 'f_round_loose', 'f_manche_win', 'f_manche_loose', 'f_manche_null', 's_frag', 's_round', 's_manche') as $lad_champ) {
+        $$lad_champ = $lad_bareme->$lad_champ;
+    }
+    $nb_manche = max(1, (int)$lad_m->manche);
 
 
     $db->select("*");
-    $db->from("${dbprefix}lad_part");
-    $db->where("joueur_id=" . $j1 . " and ladder_id =" . $lad_id . "");
+    $db->from("{$dbprefix}lad_part");
+    $db->where("joueur_id = '$j1' and ladder_id = '$lad_id'");
     $db->exec();
     $d_j1 = $db->fetch();
 
     $db->select("*");
-    $db->from("${dbprefix}lad_part");
-    $db->where("joueur_id=" . $j2 . " and ladder_id =" . $lad_id . "");
+    $db->from("{$dbprefix}lad_part");
+    $db->where("joueur_id = '$j2' and ladder_id = '$lad_id'");
     $db->exec();
     $d_j2 = $db->fetch();
     $date = time();
@@ -4840,7 +4890,7 @@ else if ($op == "do_match_report" && is_numeric($lad_id) && is_numeric($m_id)) {
         $s_j1 = $d_j1->s;
         $s_j2 = $d_j2->s;
 
-        for ($i = 0; $i < count($save_split); $i++) {
+        for ($i = 0; $i < count((array)$save_split); $i++) {
 
             $save_split[$i] = preg_split('/,/', $save_split[$i]);
 
@@ -4987,43 +5037,43 @@ else if ($op == "do_match_report" && is_numeric($lad_id) && is_numeric($m_id)) {
 
         }
 
-        $db->update("${dbprefix}lad_part");
+        $db->update("{$dbprefix}lad_part");
         $db->set("pts='$e_pts_1',w='$t_j1_m_w',l='$t_j1_m_l',d='$t_j1_m_n',s='$s_j1',mort='$t_j1_k',death='$t_j1_d',round_w='$t_j1_r_w',round_l='$t_j1_r_l',total_match='$t_m_j1',fairplay='$fair_play_j1'");
         $db->where("ladder_id = '$lad_id' AND joueur_id = '$j1'");
         $db->exec();
 
-        $db->update("${dbprefix}lad_part");
+        $db->update("{$dbprefix}lad_part");
         $db->set("pts='$e_pts_2',w='$t_j2_m_w',l='$t_j2_m_l',d='$t_j2_m_n',s='$s_j2',mort='$t_j2_k',death='$t_j2_d',round_w='$t_j2_r_w',round_l='$t_j2_r_l',total_match='$t_m_j2',fairplay='$fair_play_j2'");
         $db->where("ladder_id = '$lad_id' AND joueur_id = '$j2'");
         $db->exec();
 
-        $db->update("${dbprefix}ladder_data");
+        $db->update("{$dbprefix}ladder_data");
         $db->set("new_data='1'");
         $db->where("id = '$lad_id'");
         $db->exec();
 
         if ($s_round == '1') {
-            $db->update("${dbprefix}ladder_match");
+            $db->update("{$dbprefix}ladder_match");
             $db->set("s1='$j1_r',s2='$j2_r',valide='V',date_up='$date',rapport='$rapport'");
             $db->where("ladder_id = '$lad_id' AND id = '$m_id'");
             $db->exec();
         } else if ($s_manche == '1') {
-            $db->update("${dbprefix}ladder_match");
+            $db->update("{$dbprefix}ladder_match");
             $db->set("s1='$1_m_w',s2='$j2_m_w',valide='V',date_up='$date',rapport='$rapport'");
             $db->where("ladder_id = '$lad_id' AND id = '$m_id'");
             $db->exec();
         } else if ($s_frag == '1') {
-            $db->update("${dbprefix}ladder_match");
+            $db->update("{$dbprefix}ladder_match");
             $db->set("s1='$j1_f',s2='$j2_f',valide='V',date_up='$date',rapport='$rapport'");
             $db->where("ladder_id = '$lad_id' AND id = '$m_id'");
             $db->exec();
         } else if (($p_j2_m_w + $p_j2_m_l + $p_j2_m_n + $p_j2_f + $p_j2_f + $p_j2_r_w + $p_j2_r_l) < ($p_j1_m_w + $p_j1_m_l + $p_j1_m_n + $p_j1_f + $p_j1_f + $p_j1_r_w + $p_j1_r_l)) {
-            $db->update("${dbprefix}ladder_match");
+            $db->update("{$dbprefix}ladder_match");
             $db->set("s1='1',s2='0',valide='V',date_up='$date',rapport='$rapport'");
             $db->where("ladder_id = '$lad_id' AND id = '$m_id'");
             $db->exec();
         } else {
-            $db->update("${dbprefix}ladder_match");
+            $db->update("{$dbprefix}ladder_match");
             $db->set("s1='0',s2='1',valide='V',date_up='$date',rapport='$rapport'");
             $db->where("ladder_id = '$lad_id' AND id = '$m_id'");
             $db->exec();
@@ -5035,34 +5085,34 @@ else if ($op == "do_match_report" && is_numeric($lad_id) && is_numeric($m_id)) {
         $log = '<hr>' . $strLAD_logresult . '<br />' . $strDate . ' : ' . strftime(DATESTRING1, $date) . '<hr>';
 
         //mod joueur
-        $n_j1 = nom_joueur($j1);
-        $n_j2 = nom_joueur($j2);
+        $n_j1 = addslashes((string)nom_joueur($j1));
+        $n_j2 = addslashes((string)nom_joueur($j2));
 
 
         for ($i = 1; $i < $nb_manche + 1; $i++) {
 
 
-            $log .= '<u><b>' . $strManche . ' ' . $i . '</b> :</u> ' . ${maps . $i} . '<br/><br/>';
+            $log .= '<u><b>' . $strManche . ' ' . $i . '</b> :</u> ' . ${'maps' . $i} . '<br/><br/>';
 
             if ($s_frag) {
                 //calcule du total de point de frag
-                $p_total_frag_j1_w += ${fs_j1_ . $i} * $f_frag_win;
-                $p_total_frag_j2_w += ${fs_j2_ . $i} * $f_frag_win;
-                $t_total_frag_j1_w += ${fs_j1_ . $i};
-                $t_total_frag_j2_w += ${fs_j2_ . $i};
+                $p_total_frag_j1_w += (float)${'fs_j1_' . $i} * $f_frag_win;
+                $p_total_frag_j2_w += (float)${'fs_j2_' . $i} * $f_frag_win;
+                $t_total_frag_j1_w += (float)${'fs_j1_' . $i};
+                $t_total_frag_j2_w += (float)${'fs_j2_' . $i};
 
                 //calcule du total de point de death
-                $p_total_frag_j1_l += (${ds_j1_ . $i} * $f_frag_loose);
-                $p_total_frag_j2_l += (${ds_j2_ . $i} * $f_frag_loose);
-                $t_total_frag_j1_l += ${ds_j1_ . $i};
-                $t_total_frag_j2_l += ${ds_j2_ . $i};
+                $p_total_frag_j1_l += ((float)${'ds_j1_' . $i} * $f_frag_loose);
+                $p_total_frag_j2_l += ((float)${'ds_j2_' . $i} * $f_frag_loose);
+                $t_total_frag_j1_l += (float)${'ds_j1_' . $i};
+                $t_total_frag_j2_l += (float)${'ds_j2_' . $i};
 
 
-                $save_j1 .= ${fs_j1_ . $i} . ',' . ${ds_j1_ . $i} . ',' . ${fs_j2_ . $i} . ',' . ${ds_j2_ . $i} . ',';
+                $save_j1 .= ${'fs_j1_' . $i} . ',' . ${'ds_j1_' . $i} . ',' . ${'fs_j2_' . $i} . ',' . ${'ds_j2_' . $i} . ',';
                 //$save_j2 .= ${fs_j2_.$i}.','.${ds_j2_.$i}.',';
 
                 $log .= '<u>' . $strFrags . ' : </u><br/>';
-                $log .= $n_j1 . ' K[' . ${fs_j1_ . $i} . '] D[' . ${ds_j1_ . $i} . '] - [' . ${ds_j2_ . $i} . ']D [' . ${fs_j2_ . $i} . ']K  ' . $n_j2;
+                $log .= $n_j1 . ' K[' . ${'fs_j1_' . $i} . '] D[' . ${'ds_j1_' . $i} . '] - [' . ${'ds_j2_' . $i} . ']D [' . ${'fs_j2_' . $i} . ']K  ' . $n_j2;
                 $log .= '<br/><br/>';
             } else {
 
@@ -5074,10 +5124,10 @@ else if ($op == "do_match_report" && is_numeric($lad_id) && is_numeric($m_id)) {
 
             if ($s_round) {
                 //calcule du total de point de round
-                $p_total_round_j1_w += (${rs_j1_ . $i} * $f_round_win);
-                $p_total_round_j2_w += (${rs_j2_ . $i} * $f_round_win);
-                $t_total_round_j1_w += ${rs_j1_ . $i};
-                $t_total_round_j2_w += ${rs_j2_ . $i};
+                $p_total_round_j1_w += ((float)${'rs_j1_' . $i} * $f_round_win);
+                $p_total_round_j2_w += ((float)${'rs_j2_' . $i} * $f_round_win);
+                $t_total_round_j1_w += (float)${'rs_j1_' . $i};
+                $t_total_round_j2_w += (float)${'rs_j2_' . $i};
 
                 //calcule du total de point de round perdu
                 $p_total_round_j1_l += $t_total_round_j2_w * $f_round_loose;
@@ -5086,11 +5136,11 @@ else if ($op == "do_match_report" && is_numeric($lad_id) && is_numeric($m_id)) {
                 $t_total_round_j2_l += $t_total_round_j1_w;
 
 
-                $save_j1 .= ${rs_j1_ . $i} . ',' . ${rs_j2_ . $i} . '!';
+                $save_j1 .= ${'rs_j1_' . $i} . ',' . ${'rs_j2_' . $i} . '!';
                 //$save_j2 .= ${rs_j2_.$i}.','.${rs_j1_.$i};
 
                 $log .= '<u>' . $strLAD_round . ' : </u><br/>';
-                $log .= $n_j1 . ' W[' . ${rs_j1_ . $i} . '] L[' . ${rs_j2_ . $i} . '] - [' . ${rs_j1_ . $i} . ']L [' . ${rs_j2_ . $i} . ']W  ' . $n_j2;
+                $log .= $n_j1 . ' W[' . ${'rs_j1_' . $i} . '] L[' . ${'rs_j2_' . $i} . '] - [' . ${'rs_j1_' . $i} . ']L [' . ${'rs_j2_' . $i} . ']W  ' . $n_j2;
                 $log .= '<br/><br/>';
             } else {
 
@@ -5247,9 +5297,9 @@ else if ($op == "do_match_report" && is_numeric($lad_id) && is_numeric($m_id)) {
 
         }
 
-        $db->update("${dbprefix}ladder_match");
+        $db->update("{$dbprefix}ladder_match");
         $db->set("save_j1='$save_j1',valide='$valide',rapport='$rapport',date_up='$date',fpj1='$fpj1',fpj2='$fpj2'");
-        $db->where("ladder_id = $lad_id AND id = $m_id");
+        $db->where("ladder_id = '$lad_id' AND id = '$m_id'");
         $db->exec();
 
     }
@@ -5270,7 +5320,7 @@ else {
     $lad_test = "0";
 
     $db->select("*");
-    $db->from("${dbprefix}ladder_data");
+    $db->from("{$dbprefix}ladder_data");
     $res = $db->exec();
 
     while ($lad_while = $db->fetch($res)) {

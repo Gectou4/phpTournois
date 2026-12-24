@@ -1,286 +1,234 @@
 <?php
 /***
 * fichier Member.class.php : gestion des utilisateurs
-* 
+*
 * @author: Gectou4
 * @package: phpT 4.0
 * @since: 15 december 2006
-* @version: 1.0
+* @version: 2.0
 *
-*  © phpTournois  
+*  © phpTournois
 *
+* La session est identifiée par un jeton aléatoire gardé dans un cookie.
+* La base n'en contient que le condensat : lire la table ne permet pas d'usurper une session.
 ***/
-//TODO : Ajouter where clause de l'état de validation membre
-//TODO : DATA VARS
-class Member{
- 
-	public  $m_ip;	 	 // IP membre
-	public  $m_id=0;	 // ID membre
-	public  $s_tournois=null;
-	public  $s_lang='english';
-	//private $m_pwd=null;	 // Pass membre
-	
-	public function __construct($user=null,$pass=null,$remember=null,$logout=false) {
-	 
-	 if ($_SERVER['HTTP_CLIENT_IP']) {
-		$this->m_ip = $_SERVER['HTTP_CLIENT_IP'];
-	}else if ($_SERVER['HTTP_X_FORWARDED_FOR']) {
-		$this->m_ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
-	}else if ($_SERVER['REMOTE_ADDR']) {
-		$this->m_ip = $_SERVER['REMOTE_ADDR']; 
-	}else {
-		$this->m_ip = null;
-	}
-		
-		/***	Test de la présence d'une session  => Login/Purge ***/
-		$loguer = $this->member_check();
-		/*** Maj de la Session ***/
-		
-		if($logout){
-			$this->logout($this->m_id);
-			$this->m_id = 0;			
-		}else{
-			if(verif($user)&&verif($pass)){
-				$this->login($user,$pass);
-			}else if ($loguer === true && $this->m_id !=0){
-				$this->login_sess();
-			}else{
-				$this->login(0);
-			}
-		$this->sess_up($remember);
-		}
-		
-		return $this->getMember();
-	}
+require_once __DIR__ . '/security.inc.php';
 
-	public function member_check(){
-	    global $Configs,$db,$dbprefix;	
+#[AllowDynamicProperties]
+class Member
+{
+    const COOKIE = 'phpt_session';
+    const DUREE = 3600;                  // une heure sans activité
+    const DUREE_LONGUE = 2592000;        // 30 jours, avec « se rappeler de moi »
+    const ESSAIS_MAX = 10;               // échecs tolérés par adresse IP...
+    const ESSAIS_PERIODE = 900;          // ...sur 15 minutes
 
-	    $idip = md5($this->m_ip);
-		$r = false;
-		
-		// Renvoie le temps actuel - temps de session max, si la dernière date de login est inférieur à ce temps alors la session à expiré
-		$sess_out = time() - 3600; 
-		
-		/*** On purge la DB ***/
-		$db->delete("${dbprefix}sessions");
-		$db->where("date < '$sess_out'");
-		$db->exec();
-		
-		if (verif($_COOKIE['phpt_idip']) && $_COOKIE['phpt_idip'] == $idip){
-			$r = true;
-			$idip = $_COOKIE['phpt_idip'];
-			
-			if(verif($_COOKIE['phpt_m_id'])){
-				$this->m_id=$_COOKIE['phpt_m_id'];
-			}
-	    }
-		if (verif($this->m_ip) && $Configs->session_time > 0){
-			
-			$req=null;
-			$result=null;
-			
-			$db->select("id,joueur,tournois");
-			$db->from("${dbprefix}sessions");
-			$db->where("id = '$idip' AND date >= '$sess_out'");
-			$req=$db->exec();
+    public $m_ip;                        // IP membre
+    public $m_id = 0;                    // ID membre
+    public $s_tournois = null;
+    public $s_lang = 'english';
 
-	        $result=$db->fetch($res);
-	        if (!empty($result)){
-	            $r = true;
-				$this->m_id = $result->membre;
-				$this->s_tournois = $result->tournois;
-	        } 
-	    }
-				
-    return $r;
-	} 
-	
-	public function sess_up($remember=''){
-	
-	 global $Configs,$db,$dbprefix;	
-	
-	    $idip = md5($this->m_ip);
-		$data ='';
-				
-			if ($remember == 'ok'){
-		        setcookie('phpt_idip', $idip, 'phpt_time');
-		        setcookie('phpt_m_id', $this->m_id, 'phpt_time');        
-			}else{
-		        setcookie('phpt_idip', $idip);
-		        setcookie('phpt_m_id', $this->m_id);
-		    } 
-			
-			$db->query("INSERT INTO ${dbprefix}sessions ( `id` , `joueur` , `date` , `last_used`, `ip` , `vars` )
-						VALUES ( '".$idip."' , '".$this->m_id."' , '".time()."', 0, '".base64_encode($this->m_ip)."', '".$data."' )
-						ON DUPLICATE KEY UPDATE vars='".$data."', date='".time()."', joueur='".$this->m_id."';
-						");
-				
-			$db->exec();
-		return true;
-	}
-		
-	public function login($user=0,$pass=null){
-	
-		global $Configs,$db,$dbprefix,$u_prefix,$u_prefixID,$u_pseudo;	
-		
-		$req = null;
-		$valide=null;
+    private $sid = null;                 // condensat du jeton, clé de la table sessions
+    private $longue = false;
 
-		if(verif($user) && verif($pass)){
-			$valide=true;
-			
-			$db->select("*");
-			$db->from("${dbprefix}joueurs");
-			$db->where("pseudo = '$user' AND passwd = '".md5($pass)."' AND passwd != '' AND passwd is not null");
-			$req=$db->exec();	
-							
-		}else if ($user===0 && $pass===null){
-			$valide=false;
-			
-			$db->select("*");
-			$db->from("${dbprefix}joueurs");
-			$db->where("id = '0'");
-			$req=$db->exec();
-			
-		}
-		if ($valide!==null){
-			$result = null;
-			$result = $db->fetch($req);
-				
-				if(!empty($result->id)){
-					$r = true;
-					foreach($result as $k=>$v)
-					{
-						$this->$k=$v;
-					}
-					$this->m_id = $result->id;
-				}
-			$req=null;
-			$result = null;
-			
-			if($valide===true){
-				$db->update("${dbprefix}joueurs");
-				$db->set("ext_ip = '".$this->m_ip."'");
-				$db->set("datelogin = '".time()."'");
-				$db->where("pseudo = '$user' AND passwd = '".md5($pass)."' AND passwd != '' AND passwd is not null");
-				$db->exec();
-			}
-		}
-			
-		return $valide;
-	}
-	
-	public function login_sess(){
-	
-		global $Configs,$db,$dbprefix,$u_prefix,$u_prefixID,$u_pseudo;	
-		
-		$req=null;
-		$r=false;
-			
-			$db->select("*");
-			$db->from("${dbprefix}joueurs");
-			//$db->where("id= '".$this->m_id."' && ext_ip='".$this->m_ip."'");
-			$db->where("id= '".$this->m_id."'");
-			$req=$db->exec();
-			
-			$result=null;		
-			$result = $db->fetch($req);
-			
-			if(!empty($result->id)){
-					$r=true;
-				foreach($result as $k=>$v)
-				{
-					$this->$k=$v;
-				}	
-			}
-		$result=null;
-		$req=null;
-		return $r;
-	}
-	
-	public function getMember(){
-		
-		/*foreach($this as $key => $value) 
-		{
-		 $Member->$key = $value;
-		}*/
-		
-		return $this;
-	}
-	
-	public function logout($m_id){
-		global $db,$dbprefix;
-		
-		$db->delete("${dbprefix}sessions");
-		$db->where("joueur = '".$this->m_id."'");
-		$db->exec();
-		
-		 setcookie('phpt_idip', '','-99999');
-		 setcookie('phpt_m_id', '','-99999');
-				
-		
-		return true;
-	}
-	
-	public function tournois($id,$j_id){
-		global $db,$dbprefix;
-				
-				// $ j_id is used for fx a bug on ifrance type site where a pub (shit) is upper the kernel on the displaying herarchie
-				$db->update("${dbprefix}sessions");
-				$db->set("tournois = '".$id."'");
-				$db->where("joueur = '".$j_id."'");
-				$db->exec();
-				$this->s_tournois = $id;
-		
-		return true;
-	}
-	
-	public function getTournois(){
-		global $db,$dbprefix;
-			$req=null;
-			$result=null;
-			$db->select("tournois");
-			$db->from("${dbprefix}sessions");
-			$db->where("joueur= '".$this->m_id."'");
-			$req=$db->exec();
-			$result = $db->fetch($req);
-			//echo $result;
-		return $result;
-	}
-	
-	public function lang($lang,$j_id){
-		global $db,$dbprefix;
-				
-				$db->update("${dbprefix}sessions");
-				$db->set("lang = '".$lang."'");
-				$db->where("joueur = '".$j_id."'");
-				$db->exec();
-				$this->s_lang = $lang;
-				
-				if ($j_id != 0){
-					$db->update("${dbprefix}joueurs");
-					$db->set("langue = '".$lang."'");
-					$db->where("id = '".$j_id."'");
-					$db->exec();
-					$this->s_lang = $lang;
-				}
-		
-		return true;
-	}
-	
-	public function getLang(){
-		global $db,$dbprefix;
-			$req=null;
-			$result=null;
-			$db->select("lang");
-			$db->from("${dbprefix}sessions");
-			$db->where("joueur= '".$this->m_id."'");
-			$req=$db->exec();
-			$result = $db->fetch($req);
-			//echo $result;
-		return $result;
-	}
-	
+    public function __construct($user = null, $pass = null, $remember = null, $logout = false)
+    {
+        // Les en-têtes X-Forwarded-For et Client-IP sont falsifiables : on ne les lit pas.
+        $this->m_ip = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+
+        $this->member_check();
+
+        if ($logout) {
+            $this->logout($this->m_id);
+            $this->m_id = 0;
+        } elseif (is_string($user) && is_string($pass) && $user !== '' && $pass !== '' && ($this->m_id == 0 || $GLOBALS['op'] === 'login')) {
+            if ($this->login($user, $pass)) {
+                // Nouveau jeton à chaque connexion, contre la fixation de session.
+                $this->effacer_session();
+                $this->longue = ($remember == 'ok');
+            }
+        } elseif ($this->m_id != 0) {
+            if (!$this->login_sess()) $this->m_id = 0;
+        }
+
+        $this->sess_up();
+    }
+
+    /*** Retrouve la session à partir du cookie ***/
+    public function member_check()
+    {
+        global $db, $dbprefix;
+
+        $db->delete("{$dbprefix}sessions");
+        $db->where("(vars != 'longue' AND date < '" . (time() - self::DUREE) . "') OR date < '" . (time() - self::DUREE_LONGUE) . "'");
+        $db->exec();
+
+        $token = isset($_COOKIE[self::COOKIE]) ? $_COOKIE[self::COOKIE] : '';
+        if (!is_string($token) || !preg_match('/^[0-9a-f]{64}$/', $token)) return false;
+
+        $sid = hash('sha256', $token);
+        $db->select("joueur,tournois,lang,vars");
+        $db->from("{$dbprefix}sessions");
+        $db->where("id = '$sid'");
+        $result = $db->fetch($db->exec());
+        if (empty($result)) return false;
+
+        $this->sid = $sid;
+        $this->m_id = (int)$result->joueur;
+        $this->s_tournois = $result->tournois;
+        $this->longue = ($result->vars == 'longue');
+        return true;
+    }
+
+    /*** Crée la session ou la prolonge ***/
+    public function sess_up($remember = '')
+    {
+        global $db, $dbprefix;
+
+        $vars = $this->longue ? 'longue' : '';
+        if ($this->sid !== null) {
+            $db->query("UPDATE {$dbprefix}sessions SET date='" . time() . "', joueur='" . (int)$this->m_id . "', vars='$vars' WHERE id='$this->sid'");
+            return true;
+        }
+
+        $token = bin2hex(random_bytes(32));
+        $this->sid = hash('sha256', $token);
+        $db->query("INSERT INTO {$dbprefix}sessions (`id`,`joueur`,`tournois`,`date`,`last_used`,`ip`,`lang`,`vars`)
+                    VALUES ('$this->sid','" . (int)$this->m_id . "','" . (int)$this->s_tournois . "','" . time() . "',0,'','','$vars')");
+        $this->cookie($token, $this->longue ? time() + self::DUREE_LONGUE : 0);
+        return true;
+    }
+
+    private function cookie($value, $expires)
+    {
+        setcookie(self::COOKIE, $value, array(
+            'expires' => $expires,
+            'path' => '/',
+            'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
+            'httponly' => true,
+            // Beaucoup d'actions passent par de simples liens : « Strict » empêche un autre site de les déclencher.
+            'samesite' => 'Strict',
+        ));
+    }
+
+    private function effacer_session()
+    {
+        global $db, $dbprefix;
+
+        if ($this->sid !== null) {
+            $db->query("DELETE FROM {$dbprefix}sessions WHERE id='$this->sid'");
+            $this->sid = null;
+        }
+    }
+
+    private function charger($result)
+    {
+        foreach ($result as $k => $v) {
+            if ($k !== 'passwd') $this->$k = $v;
+        }
+        $this->m_id = $result->id;
+    }
+
+    public function login($user = 0, $pass = null)
+    {
+        global $db, $dbprefix;
+
+        // Hors session, m_id revient à zéro tant que la vérification n'a pas réussi.
+        $this->m_id = 0;
+        $ip = addslashes($this->m_ip);
+        $limite = time() - self::ESSAIS_PERIODE;
+
+        $db->query("DELETE FROM {$dbprefix}login_essais WHERE date < '$limite'");
+        $essais = $db->fetch($db->query("SELECT COUNT(*) AS nb FROM {$dbprefix}login_essais WHERE ip='$ip'"));
+        if ($essais && $essais->nb >= self::ESSAIS_MAX) return false;
+
+        $result = $db->fetch($db->query("SELECT * FROM {$dbprefix}joueurs WHERE pseudo='$user' AND id != 0"));
+        if (empty($result) || !phpt_password_verify($pass, $result->passwd)) {
+            $db->query("INSERT INTO {$dbprefix}login_essais (ip,date) VALUES ('$ip','" . time() . "')");
+            return false;
+        }
+
+        $id = (int)$result->id;
+        $set = "ext_ip='" . substr($ip, 0, 45) . "', datelogin='" . time() . "'";
+        // Les anciens condensats MD5 sont remplacés à la première connexion réussie.
+        if (phpt_password_needs_rehash($result->passwd)) $set .= ", passwd='" . phpt_password_hash($pass) . "'";
+        $db->query("UPDATE {$dbprefix}joueurs SET $set WHERE id='$id'");
+
+        $this->charger($result);
+        return true;
+    }
+
+    public function login_sess()
+    {
+        global $db, $dbprefix;
+
+        $db->select("*");
+        $db->from("{$dbprefix}joueurs");
+        $db->where("id = '" . (int)$this->m_id . "'");
+        $result = $db->fetch($db->exec());
+        if (empty($result->id)) return false;
+
+        $this->charger($result);
+        return true;
+    }
+
+    public function getMember()
+    {
+        return $this;
+    }
+
+    public function logout($m_id)
+    {
+        $this->effacer_session();
+        $this->longue = false;
+        $this->s_tournois = null;
+        return true;
+    }
+
+    /*** Ferme toutes les sessions d'un joueur (changement de mot de passe) ***/
+    public function fermer_sessions($joueur, $garder_courante = false)
+    {
+        global $db, $dbprefix;
+
+        $db->delete("{$dbprefix}sessions");
+        $db->where("joueur = '" . (int)$joueur . "'");
+        if ($garder_courante) $db->where("id != '$this->sid'");
+        $db->exec();
+    }
+
+    public function tournois($id, $j_id)
+    {
+        global $db, $dbprefix;
+
+        $db->query("UPDATE {$dbprefix}sessions SET tournois='" . (int)$id . "' WHERE id='$this->sid'");
+        $this->s_tournois = $id;
+        return true;
+    }
+
+    public function getTournois()
+    {
+        global $db, $dbprefix;
+
+        return $db->fetch($db->query("SELECT tournois FROM {$dbprefix}sessions WHERE id='$this->sid'"));
+    }
+
+    /*** $lang doit avoir été validée par phpt_langue() ***/
+    public function lang($lang, $j_id)
+    {
+        global $db, $dbprefix;
+
+        $db->query("UPDATE {$dbprefix}sessions SET lang='$lang' WHERE id='$this->sid'");
+        $this->s_lang = $lang;
+        if ($j_id != 0) {
+            $db->query("UPDATE {$dbprefix}joueurs SET langue='$lang' WHERE id='" . (int)$j_id . "'");
+        }
+        return true;
+    }
+
+    public function getLang()
+    {
+        global $db, $dbprefix;
+
+        return $db->fetch($db->query("SELECT lang FROM {$dbprefix}sessions WHERE id='$this->sid'"));
+    }
 }
-?>

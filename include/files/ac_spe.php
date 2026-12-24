@@ -74,9 +74,9 @@ if ($_GET['op'] == "admin") {
         }
 
         if ($_GET['art'] == "oui") {
-            $sqldel = "DELETE FROM `${dbprefix}listarticle` WHERE ";
+            $sqldel = "DELETE FROM `{$dbprefix}listarticle` WHERE ";
         } else {
-            $sqldel = "DELETE FROM `${dbprefix}article` WHERE ";
+            $sqldel = "DELETE FROM `{$dbprefix}article` WHERE ";
         }
         $sqldel = $sqldel . $idel;
         $reqdel = $db->query($sqldel) or die('Erreur SQL !<br>' . $sqldel . '<br>' . $db->getError());
@@ -99,7 +99,7 @@ if ($_GET['op'] == "admin") {
                 $idel = $idel . " OR id='" . $array_chaine[$w] . "'";
             }
         }
-        $sqldel = "UPDATE `${dbprefix}article` SET regle='O' WHERE ";
+        $sqldel = "UPDATE `{$dbprefix}article` SET regle='O' WHERE ";
         $sqldel = $sqldel . $idel;
         $reqdel = $db->query($sqldel) or die('Erreur SQL !<br>' . $sqldel . '<br>' . $db->getError());
 
@@ -121,7 +121,7 @@ if ($_GET['op'] == "admin") {
                 $idel = $idel . " OR id='" . $array_chaine[$w] . "'";
             }
         }
-        $sqldel = "UPDATE `${dbprefix}article` SET arrive='O' WHERE ";
+        $sqldel = "UPDATE `{$dbprefix}article` SET arrive='O' WHERE ";
         $sqldel = $sqldel . $idel;
         $reqdel = $db->query($sqldel) or die('Erreur SQL !<br>' . $sqldel . '<br>' . $db->getError());
 
@@ -143,7 +143,7 @@ if ($_GET['op'] == "admin") {
                 $idel = $idel . " OR id='" . $array_chaine[$w] . "'";
             }
         }
-        $sqldel = "UPDATE `${dbprefix}article` SET arrive='X', regle='O' WHERE ";
+        $sqldel = "UPDATE `{$dbprefix}article` SET arrive='X', regle='O' WHERE ";
         $sqldel = $sqldel . $idel;
         $reqdel = $db->query($sqldel) or die('Erreur SQL !<br>' . $sqldel . '<br>' . $db->getError());
 
@@ -154,7 +154,7 @@ if ($_GET['op'] == "admin") {
     if ($_GET['admin'] == "add") {
         if ($_GET['up'] == "addX") {
 
-            $sqllistaddx = "SELECT article FROM ${dbprefix}listarticle WHERE article='" . $_POST['addarticle'] . "'";
+            $sqllistaddx = "SELECT article FROM {$dbprefix}listarticle WHERE article='" . $_POST['addarticle'] . "'";
             $reqlistaddx = $db->query($sqllistaddx) or die('Erreur SQL !<br>' . $sqllistaddx . '<br>' . $db->getError());
 
             while ($datalistaddx = $db->fetch_array($reqlistaddx)) {
@@ -182,7 +182,7 @@ if ($_GET['op'] == "admin") {
                 $add1 = $_POST['addprix'];
                 $add2 = $_POST['addingred'];
                 $add3 = $_POST['addarticle'];
-                $sqladd = "INSERT INTO ${dbprefix}listarticle(id,article,prix,ingred) Values('','$add3','$add1','$add2')";
+                $sqladd = "INSERT INTO {$dbprefix}listarticle(id,article,prix,ingred) Values('','$add3','$add1','$add2')";
                 $reqadd = $db->query($sqladd) or die('Erreur SQL !<br>' . $sqladd . '<br>' . $db->getError());
             }
         }
@@ -209,7 +209,7 @@ if ($_GET['op'] == "admin") {
      */
     if ($_GET['allprit'] != "") {
         $lcid = $_GET['allprit'];
-        $sqldel = "UPDATE `${dbprefix}article` SET arrive='X', regle='O' WHERE cid='$lcid'";
+        $sqldel = "UPDATE `{$dbprefix}article` SET arrive='X', regle='O' WHERE cid='$lcid'";
         $reqdel = $db->query($sqldel) or die('Erreur SQL !<br>' . $sqldel . '<br>' . $db->getError());
     }
     /********************************************************
@@ -217,7 +217,7 @@ if ($_GET['op'] == "admin") {
      */
     if ($_GET['allarrive'] != "") {
         $lcid = $_GET['allarrive'];
-        $sqldel = "UPDATE `${dbprefix}article` SET arrive='O', regle='O' WHERE cid='$lcid' AND arrive!='X'";
+        $sqldel = "UPDATE `{$dbprefix}article` SET arrive='O', regle='O' WHERE cid='$lcid' AND arrive!='X'";
         $reqdel = $db->query($sqldel) or die('Erreur SQL !<br>' . $sqldel . '<br>' . $db->getError());
     }
     /********************************************************
@@ -225,7 +225,7 @@ if ($_GET['op'] == "admin") {
      */
     if ($_GET['allregle'] != "") {
         $lcid = $_GET['allregle'];
-        $sqldel = "UPDATE `${dbprefix}article` SET regle='O' WHERE cid='$lcid' AND arrive!='X'";
+        $sqldel = "UPDATE `{$dbprefix}article` SET regle='O' WHERE cid='$lcid' AND arrive!='X'";
         $reqdel = $db->query($sqldel) or die('Erreur SQL !<br>' . $sqldel . '<br>' . $db->getError());
     }
 
@@ -297,7 +297,7 @@ if ($_GET['op'] == "admin") {
         $lcid = $_GET['wtl'];
 
     } else if ($_GET['wtl'] == "") {
-        $sqllistc = "SELECT article_config FROM ${dbprefix}config";
+        $sqllistc = "SELECT article_config FROM {$dbprefix}config";
         $reqlistc = $db->query($sqllistc) or die('Erreur SQL !<br>' . $sqllistc . '<br>' . $db->getError());
 
         while ($datalistc = $db->fetch_array($reqlistc)) {
@@ -317,23 +317,23 @@ if ($_GET['op'] == "admin") {
      */
 
     if ($_GET['admin'] == "statuson") {
-        $sqllustss = "UPDATE `${dbprefix}config` SET article='on'";
+        $sqllustss = "UPDATE `{$dbprefix}config` SET article='on'";
         $reqlustss = $db->query($sqllustss) or die('Erreur SQL !<br>' . $sqllustss . '<br>' . $db->getError());
     } else if ($_GET['admin'] == "statusoff") {
-        $sqllustss = "UPDATE `${dbprefix}config` SET article='off'";
+        $sqllustss = "UPDATE `{$dbprefix}config` SET article='off'";
         $reqlustss = $db->query($sqllustss) or die('Erreur SQL !<br>' . $sqllustss . '<br>' . $db->getError());
 
         if ($_GET['annule'] != "") {
             $delt_id = $_GET['annule'];
-            $sqldelt = "DELETE FROM `${dbprefix}article` WHERE cid='$delt_id'";
+            $sqldelt = "DELETE FROM `{$dbprefix}article` WHERE cid='$delt_id'";
             $reqdelt = $db->query($sqldelt) or die('Erreur SQL !<br>' . $sqldelt . '<br>' . $db->getError());
         }
     } else if ($_GET['admin'] == "statusok") {
-        $sqllustss = "UPDATE `${dbprefix}config` SET article='ok'";
+        $sqllustss = "UPDATE `{$dbprefix}config` SET article='ok'";
         $reqlustss = $db->query($sqllustss) or die('Erreur SQL !<br>' . $sqllustss . '<br>' . $db->getError());
 
         if ($_GET['cid'] == "ok") {
-            $sqllistc2 = "SELECT article_config FROM ${dbprefix}config";
+            $sqllistc2 = "SELECT article_config FROM {$dbprefix}config";
             $reqlistc2 = $db->query($sqllistc2) or die('Erreur SQL !<br>' . $sqllistc2 . '<br>' . $db->getError());
 
             while ($datalistc2 = $db->fetch_array($reqlistc2)) {
@@ -341,13 +341,13 @@ if ($_GET['op'] == "admin") {
             }
 
             $lcid2 = $lcid2 + 1;
-            $sqllustss2 = "UPDATE `${dbprefix}config` SET article_config='$lcid2'";
+            $sqllustss2 = "UPDATE `{$dbprefix}config` SET article_config='$lcid2'";
             $reqlustss2 = $db->query($sqllustss2) or die('Erreur SQL !<br>' . $sqllustss2 . '<br>' . $db->getError());
         }
     }
 
 
-    $sqlst = "SELECT article FROM ${dbprefix}config";
+    $sqlst = "SELECT article FROM {$dbprefix}config";
     $reqst = $db->query($sqlst) or die('Erreur SQL !<br>' . $sqlst . '<br>' . $db->getError());
 
     while ($datast = $db->fetch_array($reqst)) {
@@ -467,7 +467,7 @@ if ($_GET['op'] == "admin") {
         echo "$strS";
         echo '</font></td></tr>';
 
-        $sqldell = "SELECT * FROM ${dbprefix}listarticle ORDER BY id";
+        $sqldell = "SELECT * FROM {$dbprefix}listarticle ORDER BY id";
         $reqdell = $db->query($sqldell) or die('Erreur SQL !<br>' . $sqldell . '<br>' . $db->getError());
         $di = 0;
         while ($datadell = $db->fetch_array($reqdell)) {
@@ -585,7 +585,7 @@ if ($_GET['op'] == "admin") {
         echo '<select name="menu1" onChange="MM_jumpMenu(\'parent\',this,1)" style="font-size :14px; font-family : courrier;background-color : yellow; color=gold">';
         echo '<option value="?page=ac_spe&op=admin&admin=list&wtl=' . $lcid . '" style="background-color : #0000DD" selected><b>' . $lcid . '</b></option>';
 
-        $sqlliwt = "SELECT DISTINCT cid FROM ${dbprefix}article";
+        $sqlliwt = "SELECT DISTINCT cid FROM {$dbprefix}article";
         $reqliwt = $db->query($sqlliwt) or die('Erreur SQL !<br>' . $sqlliwt . '<br>' . $db->getError());
 
         while ($dataliwt = $db->fetch_array($reqliwt)) {
@@ -605,7 +605,7 @@ if ($_GET['op'] == "admin") {
 
 
         $total_prix = 0;
-        $sqllist = "SELECT * FROM ${dbprefix}article WHERE cid='$lcid' ORDER BY pseudo";
+        $sqllist = "SELECT * FROM {$dbprefix}article WHERE cid='$lcid' ORDER BY pseudo";
         $reqlist = $db->query($sqllist) or die('Erreur SQL !<br>' . $sqllist . '<br>' . $db->getError());
         $pt = $db->num_rows($reqlist);
 
@@ -810,7 +810,7 @@ if ($_GET['op'] == "admin") {
             if ($pseudo != "*") {
 
                 $db->select("id, pseudo");
-                $db->from("${dbprefix}joueurs WHERE pseudo='$pseudo'");
+                $db->from("{$dbprefix}joueurs WHERE pseudo='$pseudo'");
                 $res = $db->exec();
 
                 while ($rech_joueur = $db->fetch($res)) {
@@ -823,11 +823,11 @@ if ($_GET['op'] == "admin") {
                     $conca = "%";
                     $pseudo = $conca . $pseudo . $conca;
                     $db->select("id, pseudo");
-                    $db->from("${dbprefix}joueurs WHERE pseudo LIKE '$pseudo'");
+                    $db->from("{$dbprefix}joueurs WHERE pseudo LIKE '$pseudo'");
                     $res = $db->exec();
                 } else if ($pseudo == "*") {
                     $db->select("*");
-                    $db->from("${dbprefix}joueurs ORDER BY pseudo ASC");
+                    $db->from("{$dbprefix}joueurs ORDER BY pseudo ASC");
                     $res = $db->exec();
                 }
 
@@ -895,7 +895,7 @@ if ($_GET['op'] == "admin") {
                 $iidel = $iidel . " OR id='" . $iarray_chaine[$iw] . "'";
             }
         }
-        $isqldel = "DELETE FROM `${dbprefix}article` WHERE ";
+        $isqldel = "DELETE FROM `{$dbprefix}article` WHERE ";
         $isqldel = $isqldel . $iidel;
         $ireqdel = $db->query($isqldel) or die('Erreur SQL !<br>' . $isqldel . '<br>' . $db->getError());
 
@@ -915,7 +915,7 @@ if ($_GET['op'] == "admin") {
                 $pidel = $pidel . " OR id='" . $parray_chaine[$pw] . "'";
             }
         }
-        $psqldel = "UPDATE `${dbprefix}article` SET regle='O' WHERE ";
+        $psqldel = "UPDATE `{$dbprefix}article` SET regle='O' WHERE ";
         $psqldel = $psqldel . $pidel;
         $preqdel = $db->query($psqldel) or die('Erreur SQL !<br>' . $psqldel . '<br>' . $db->getError());
 
@@ -936,7 +936,7 @@ if ($_GET['op'] == "admin") {
                 $xidel = $xidel . " OR id='" . $xarray_chaine[$xw] . "'";
             }
         }
-        $xsqldel = "UPDATE `${dbprefix}article` SET arrive='O' WHERE ";
+        $xsqldel = "UPDATE `{$dbprefix}article` SET arrive='O' WHERE ";
         $xsqldel = $xsqldel . $xidel;
         $xreqdel = $db->query($xsqldel) or die('Erreur SQL !<br>' . $xsqldel . '<br>' . $db->getError());
 
@@ -957,7 +957,7 @@ if ($_GET['op'] == "admin") {
                 $ridel = $ridel . " OR id='" . $rarray_chaine[$rw] . "'";
             }
         }
-        $rsqldel = "UPDATE `${dbprefix}article` SET arrive='X', regle='O' WHERE ";
+        $rsqldel = "UPDATE `{$dbprefix}article` SET arrive='X', regle='O' WHERE ";
         $rsqldel = $rsqldel . $ridel;
         $rreqdel = $db->query($rsqldel) or die('Erreur SQL !<br>' . $rsqldel . '<br>' . $db->getError());
 
@@ -1001,7 +1001,7 @@ if ($_GET['op'] == "admin") {
         echo '<td width="20" align="center"><div align="center"><strong>[<font color="red">A</font>]</strong></div></td>';
         echo '</tr>';
 
-        $sqlrech = "SELECT * FROM ${dbprefix}article WHERE pseudo='$pseudo' ORDER BY cid";
+        $sqlrech = "SELECT * FROM {$dbprefix}article WHERE pseudo='$pseudo' ORDER BY cid";
         $reqrech = $db->query($sqlrech) or die('Erreur SQL !<br>' . $sqlrech . '<br>' . $db->getError());
 
         while ($datarech = $db->fetch_array($reqrech)) {

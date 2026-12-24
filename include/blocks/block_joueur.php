@@ -99,13 +99,13 @@ else {
 		echo "<li class=\"lib\"><a href=\"?page=joueurs&id=$s_joueur\">$strMaFiche</a><br />";
 		$mesequipes=equipes_joueur($s_joueur);
 				
-		if(count($mesequipes)==1) {
+		if(count((array)$mesequipes)==1) {
 			echo '<li class="lib"><a href="?page=equipes&id='.$mesequipes[0]['id']."\">$strMonEquipe ".stripslashes($mesequipes[0]['tag']).'</a><br />';
 		}
-		elseif(count($mesequipes)>1) {
+		elseif(count((array)$mesequipes)>1) {
 			echo "<br /><img src=\"themes/$s_theme/images/icon_equipes.gif\" align=absmiddle> <u>$strMesEquipes</u> :<br />";
 		
-			for($i=0;$i<count($mesequipes);$i++) {
+			for($i=0;$i<count((array)$mesequipes);$i++) {
 				echo '<li class="lib"><a href="?page=equipes&id='.$mesequipes[$i]['id'].'">'.stripslashes($mesequipes[$i]['tag']).'</a><br />';
 			}
 		}

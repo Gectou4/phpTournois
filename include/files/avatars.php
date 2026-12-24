@@ -53,7 +53,7 @@ if ($mode == 'J') {
 } elseif ($mode == 'E') {
 
     //if(!admin_general($s_joueur) && (empty($s_joueur) || !equipe_manager($id,$s_joueur))) js_goto("?page=index");
-    if (($grade['a'] != 'a' || $grade['b'] != 'b' || $grade['j'] != 'j') && ($grade['z'] == '' || !equipe_manager($id, $s_joueur))) {
+    if (($grade['a'] != 'a' && $grade['b'] != 'b' && $grade['j'] != 'j') && ($grade['z'] == '' || !equipe_manager($id, $s_joueur))) {
         js_goto("?page=index");
     }
 
@@ -102,8 +102,10 @@ function avatar_gallery($avatar_filename)
 {
     global $config;
 
+    $return = "avatar = '', avatar_type = 'N'";
+    $avatar_filename = phpt_safe_path($avatar_filename);
     if (file_exists($config['avatars_path'] . "/gallerie/$avatar_filename")) {
-        $return = "avatar = '" . str_replace("\'", "''", $avatar_filename) . "', avatar_type = 'G'";
+        $return = "avatar = '" . addslashes(stripslashes($avatar_filename)) . "', avatar_type = 'G'";
     }
 
     return $return;
@@ -124,7 +126,7 @@ function avatar_url($avatar_filename, &$avatar_error)
         return;
     }
 
-    return "avatar = '" . str_replace("\'", "''", $avatar_filename) . "', avatar_type = 'R'";
+    return "avatar = '" . addslashes(stripslashes($avatar_filename)) . "', avatar_type = 'R'";
 
 }
 
@@ -146,7 +148,11 @@ function avatar_upload($avatar_mode, &$current_avatar, &$current_type, $avatar_f
         $base_get = '/' . $url_ary[4];
         $port = (!empty($url_ary[3])) ? $url_ary[3] : 80;
 
-        if (!($fsock = @fsockopen($url_ary[2], $port, $errno, $errstr))) {
+        // Adresses publiques seulement : pas d'accès au réseau interne par ce biais.
+        $ip = gethostbyname($url_ary[2]);
+        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE)
+            || !in_array((int)$port, array(80, 8080))
+            || !($fsock = @fsockopen($ip, $port, $errno, $errstr))) {
             $avatar_error = true;
             show_erreur($strAvatarErreurConnexion);
             return;
@@ -214,7 +220,7 @@ function avatar_upload($avatar_mode, &$current_avatar, &$current_type, $avatar_f
         return;
     }
 
-    if ($width <= $config['avatar_x_max'] && $height <= $config['avatar_y_max']) {
+    if ($width && $width <= $config['avatar_x_max'] && $height <= $config['avatar_y_max']) {
 
         $new_filename = uniqid(rand()) . $imgtype;
 
@@ -232,7 +238,7 @@ function avatar_upload($avatar_mode, &$current_avatar, &$current_type, $avatar_f
             @move_uploaded_file($avatar_filename, $config['avatars_path'] . "/$new_filename");
         }
 
-        @chmod($config['avatars_path'] . "/$new_filename", 0777);
+        @chmod($config['avatars_path'] . "/$new_filename", 0644);
 
         $avatar_sql = "avatar = '$new_filename', avatar_type = 'U'";
     } else {
@@ -287,9 +293,9 @@ if ($op == "modify") {
 
     if (!$avatar_error) {
         if ($avatar_sql) {
-            $db->update("${dbprefix}$type");
+            $db->update("{$dbprefix}$type");
             $db->set("$avatar_sql");
-            $db->where("id = $id");
+            $db->where("id = '$id'");
             $db->exec();
         }
 
@@ -308,9 +314,9 @@ elseif ($op == "delete") {
 
     $avatar_sql = avatar_delete($ficheX['avatar_type'], $ficheX['avatar']);
 
-    $db->update("${dbprefix}$type");
+    $db->update("{$dbprefix}$type");
     $db->set("$avatar_sql");
-    $db->where("id = $id");
+    $db->where("id = '$id'");
     $db->exec();
 
     js_goto("?page=avatars&id=$id&mode=$mode");
@@ -349,26 +355,26 @@ elseif ($op == "galerie") {
     @reset($avatar_images);
 
     if (empty($cat)) {
-        list($cat,) = each($avatar_images);
+        $cat = key($avatar_images);
     }
     @reset($avatar_images);
 
     echo "$strCategorie : <select name=cat onchange=select_avatar_cat(this.value,'&mode=$mode&id=$id')>";
-    while (list($key) = each($avatar_images)) {
+    foreach (array_keys((array)$avatar_images) as $key) {
         $selected = ($key == $cat) ? ' selected="selected"' : '';
 
-        if (count($avatar_images[$key])) {
+        if (count((array)$avatar_images[$key])) {
             echo '<option value="' . $key . '"' . $selected . '>' . ucfirst($key) . '</option>';
         }
     }
     echo '</select>';
 
     /** reinit des colonne a 1 ***/
-    if (count($avatar_images[$cat]) < $config['col_avatar_gallerie'])
+    if (count((array)$avatar_images[$cat]) < $config['col_avatar_gallerie'])
         $config['col_avatar_gallerie'] = 1;
 
 
-    if (count($avatar_images[$cat]) != 0) {
+    if (count((array)$avatar_images[$cat]) != 0) {
 
         echo "<table class=liste><tr valign=top>";
 
@@ -382,7 +388,7 @@ elseif ($op == "galerie") {
             echo "<td>";
             echo "<table cellspacing=0 cellpadding=4 border=0>";
 
-            for ($j = $i; $j < count($avatar_images[$cat]); $j = $j + $config['col_avatar_gallerie']) {
+            for ($j = $i; $j < count((array)$avatar_images[$cat]); $j = $j + $config['col_avatar_gallerie']) {
                 echo "<tr>";
                 echo "<td align=center>";
 
