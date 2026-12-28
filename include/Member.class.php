@@ -143,19 +143,36 @@ class Member
         if ($essais && $essais->nb >= self::ESSAIS_MAX) return false;
 
         $result = $db->fetch($db->query("SELECT * FROM {$dbprefix}joueurs WHERE pseudo='$user' AND id != 0"));
-        if (empty($result) || !phpt_password_verify($pass, $result->passwd)) {
+        if (empty($result) || !phpt_password_verify($pass, $result->passwd) || !$this->renforcer($result, $pass)) {
             $db->query("INSERT INTO {$dbprefix}login_essais (ip,date) VALUES ('$ip','" . time() . "')");
             return false;
         }
 
         $id = (int)$result->id;
-        $set = "ext_ip='" . substr($ip, 0, 45) . "', datelogin='" . time() . "'";
-        // Les anciens condensats MD5 sont remplacés à la première connexion réussie.
-        if (phpt_password_needs_rehash($result->passwd)) $set .= ", passwd='" . phpt_password_hash($pass) . "'";
-        $db->query("UPDATE {$dbprefix}joueurs SET $set WHERE id='$id'");
+        $db->query("UPDATE {$dbprefix}joueurs SET ext_ip='" . substr($ip, 0, 45) . "', datelogin='" . time() . "' WHERE id='$id'");
 
         $this->charger($result);
         return true;
+    }
+
+    /**
+     * Remplace un ancien condensat MD5 à la première connexion réussie, seulement s'il est toujours
+     * celui qui vient d'être vérifié : sinon, un changement de mot de passe simultané serait annulé.
+     * Renvoie faux si le mot de passe fourni n'est plus le bon.
+     */
+    private function renforcer($result, $pass)
+    {
+        global $db, $dbprefix;
+
+        if (!phpt_password_needs_rehash($result->passwd)) return true;
+
+        $id = (int)$result->id;
+        $db->query("UPDATE {$dbprefix}joueurs SET passwd='" . phpt_password_hash($pass) . "'
+                    WHERE id='$id' AND passwd='" . addslashes($result->passwd) . "'");
+        if ($db->affected_rows() === 1) return true;
+
+        $actuel = $db->fetch($db->query("SELECT passwd FROM {$dbprefix}joueurs WHERE id='$id'"));
+        return !empty($actuel) && phpt_password_verify($pass, $actuel->passwd);
     }
 
     public function login_sess()
