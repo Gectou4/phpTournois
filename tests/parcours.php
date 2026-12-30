@@ -81,6 +81,36 @@ $ok(!$connecte($j), 'déconnexion');
 $j->post('?page=login&op=login', ['pseudo' => "D'Artagnan", 'passwd' => $mdp3]);
 $ok($connecte($j) && str_starts_with($val("SELECT passwd FROM phpt_joueurs WHERE id=$idj"), '$argon2id$'), 'ancien MD5 accepté puis remplacé');
 
+// Le mot de passe change entre la vérification et le remplacement du MD5 : le verrou force cet ordre.
+$pendant = function (string $nouveau) use ($sql, $racine, $idj, $mdp3) {
+    $sql->query("UPDATE phpt_joueurs SET passwd='" . md5($mdp3) . "' WHERE id=$idj");
+    $sql->begin_transaction();
+    $sql->query("UPDATE phpt_joueurs SET passwd='" . password_hash($nouveau, PASSWORD_ARGON2ID) . "' WHERE id=$idj");
+    $h = curl_init("$racine/index.php?page=login&op=login");
+    curl_setopt_array($h, [CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEFILE => '', CURLOPT_TIMEOUT => 20, CURLOPT_POSTFIELDS => http_build_query(['pseudo' => "D'Artagnan", 'passwd' => $mdp3])]);
+    $m = curl_multi_init();
+    curl_multi_add_handle($m, $h);
+    $attend = false; $fin = microtime(true) + 10;
+    do {
+        curl_multi_exec($m, $actif);
+        $attend = (int)$sql->query("SELECT COUNT(*) FROM information_schema.processlist WHERE info LIKE 'UPDATE phpt_joueurs%'")->fetch_row()[0] > 0;
+        usleep(5000);
+    } while (!$attend && $actif && microtime(true) < $fin);
+    $sql->commit();
+    do { curl_multi_exec($m, $actif); curl_multi_select($m, 0.05); } while ($actif);
+    // Un visiteur a aussi une session : seule compte celle qui appartient au joueur.
+    preg_match('/phpt_session\t([0-9a-f]{64})/', implode("\n", curl_getinfo($h, CURLINFO_COOKIELIST)), $jeton);
+    $joueur = $sql->query("SELECT joueur FROM phpt_sessions WHERE id='" . hash('sha256', $jeton[1] ?? '') . "'")->fetch_row();
+    return [$attend, $joueur ? $joueur[0] == $idj : null];
+};
+$mdp4 = bin2hex(random_bytes(6));
+[$attend, $entre] = $pendant($mdp4);
+$passwd = $val("SELECT passwd FROM phpt_joueurs WHERE id=$idj");
+$ok($attend && password_verify($mdp4, $passwd), "une connexion simultanée ne rétablit pas l'ancien mot de passe");
+$ok($attend && $entre === false, "l'ancien mot de passe est alors refusé");
+[$attend, $entre] = $pendant($mdp3);
+$ok($attend && $entre, 'deux premières connexions simultanées sont acceptées');
+
 echo "-- Tournoi\n";
 $noms = ['Alpha', "L'Ours", 'Gamma', 'Delta'];
 foreach ($noms as $p) $a->post('?page=joueurs&op=add', ['pseudo' => $p]);
